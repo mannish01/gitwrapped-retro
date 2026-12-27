@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
@@ -53,6 +53,26 @@ export default function SlideCardExport({ data }) {
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copiedMd, setCopiedMd] = useState(false);
+
+  const handleDownloadJson = () => {
+    const payload = {
+      username: data.username,
+      year: s.selectedYear || 'last_365_days',
+      stats: s,
+      gamified: g,
+      prAnalytics: pr,
+      repoAnalytics: repo,
+      languages: data.languages || [],
+      yearOverYear: data.yearOverYear || [],
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `gitwrapped-${data.username}.json`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleCopyMarkdown = async () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
@@ -634,6 +654,14 @@ export default function SlideCardExport({ data }) {
         >
           {copiedMd ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />}
           {copiedMd ? 'copied md' : 'copy md'}
+        </button>
+        <button
+          onClick={handleDownloadJson}
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          title="Download calculated summary as JSON"
+        >
+          <FileJson className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
+          json
         </button>
         <button
           onClick={() => window.print()}

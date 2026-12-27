@@ -5,6 +5,23 @@ import { useTheme } from '../lib/ThemeContext';
 import { applyThemeToDocument } from '../lib/themes';
 import { playSwitch } from '../lib/sfx';
 
+function luminance(hex) {
+  const clean = (hex || '#000000').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const n = parseInt(full, 16);
+  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(hexA, hexB) {
+  const l1 = luminance(hexA);
+  const l2 = luminance(hexB);
+  return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 10) / 10;
+}
+
 export default function ThemePicker({
   isOpen: controlledOpen,
   onClose: controlledClose,
@@ -226,8 +243,24 @@ export default function ThemePicker({
                 className="px-4 py-3 border-b space-y-2.5"
                 style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--sub-alt-color)' }}
               >
-                <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--main-color)' }}>
-                  custom theme builder (live apply)
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-widest">
+                  <span style={{ color: 'var(--main-color)' }}>custom theme builder (live apply)</span>
+                  {(() => {
+                    const ratio = contrastRatio(customColors.bg, customColors.text);
+                    const badge = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'LOW';
+                    return (
+                      <span
+                        className="px-1.5 py-0.5 rounded font-bold"
+                        style={{
+                          backgroundColor: ratio >= 4.5 ? 'var(--main-color)' : 'var(--error-color)',
+                          color: 'var(--bg-color)',
+                        }}
+                        title="WCAG contrast ratio between background and text"
+                      >
+                        {ratio}:1 {badge}
+                      </span>
+                    );
+                  })()}
                 </div>
                 <div className="grid grid-cols-5 gap-2 text-center text-[9px]" style={{ color: 'var(--sub-color)' }}>
                   {[

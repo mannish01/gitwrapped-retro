@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { GitPullRequest, FolderGit2, Star, GitFork, ExternalLink, Clock, MessageSquareCode } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { GitPullRequest, FolderGit2, Star, GitFork, ExternalLink, Clock, MessageSquareCode, Copy, Check, X } from 'lucide-react';
 
 export default function SlideDeepDive({ data }) {
   const [tab, setTab] = useState('pr'); // 'pr' | 'repo' | 'craft'
+  const [selectedRepo, setSelectedRepo] = useState(null);
+  const [copiedClone, setCopiedClone] = useState(false);
   const pr = data.prAnalytics || {};
   const repo = data.repoAnalytics || {};
   const langs = data.languages || [];
@@ -288,12 +290,14 @@ export default function SlideDeepDive({ data }) {
               const healthScore = (r.stars || 0) * 2 + (r.forks || 0) * 4 + (r.description && r.description !== 'No description provided.' ? 20 : 0);
               const grade = healthScore >= 250 ? 'S' : healthScore >= 80 ? 'A' : healthScore >= 25 ? 'B' : 'C';
               return (
-              <a
+              <button
                 key={r.name}
-                href={r.url}
-                target="_blank"
-                rel="noreferrer"
-                className="retro-panel rounded-xl p-3.5 block hover:translate-y-[-2px] transition-transform"
+                type="button"
+                onClick={() => {
+                  setSelectedRepo(r);
+                  setCopiedClone(false);
+                }}
+                className="retro-panel rounded-xl p-3.5 block text-left w-full cursor-pointer hover:translate-y-[-2px] transition-transform"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm truncate" style={{ color: 'var(--main-color)' }}>
@@ -325,13 +329,87 @@ export default function SlideDeepDive({ data }) {
                   <span className="inline-flex items-center gap-1">
                     <GitFork className="w-3 h-3" style={{ color: 'var(--sub-color)' }} /> {r.forks}
                   </span>
+                  <span className="ml-auto text-[10px]" style={{ color: 'var(--sub-color)' }}>inspect →</span>
                 </div>
-              </a>
+              </button>
               );
             })}
           </div>
         </div>
       )}
+
+      {/* Interactive Repo Inspector Modal */}
+      <AnimatePresence>
+        {selectedRepo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedRepo(null)}
+            className="fixed inset-0 z-[320] flex items-center justify-center p-4"
+            style={{ backgroundColor: 'rgba(0,0,0,0.58)', backdropFilter: 'blur(6px)' }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="retro-panel rounded-xl w-full max-w-md p-5 text-left font-mono space-y-3"
+              style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--main-color)' }}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+                    repo inspector
+                  </div>
+                  <div className="text-lg font-bold" style={{ color: 'var(--main-color)' }}>
+                    {selectedRepo.name}
+                  </div>
+                </div>
+                <button onClick={() => setSelectedRepo(null)} className="cursor-pointer" style={{ color: 'var(--sub-color)' }}>
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-color)' }}>
+                {selectedRepo.description}
+              </p>
+              <div className="flex flex-wrap gap-3 text-xs">
+                <span className="inline-flex items-center gap-1"><Star className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> {selectedRepo.stars} stars</span>
+                <span className="inline-flex items-center gap-1"><GitFork className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} /> {selectedRepo.forks} forks</span>
+                <span style={{ color: 'var(--caret-color)' }}>{selectedRepo.language}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-[11px]" style={{ backgroundColor: 'var(--sub-alt-color)', borderColor: 'var(--border-color)' }}>
+                <code className="truncate">git clone {selectedRepo.url}.git</code>
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(`git clone ${selectedRepo.url}.git`);
+                      setCopiedClone(true);
+                      setTimeout(() => setCopiedClone(false), 1800);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  className="shrink-0 cursor-pointer flex items-center gap-1"
+                  style={{ color: 'var(--main-color)' }}
+                >
+                  {copiedClone ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <a
+                  href={selectedRepo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="retro-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5"
+                >
+                  open on github <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

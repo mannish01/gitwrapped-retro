@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
 const TIERS = [
@@ -13,9 +13,14 @@ const TIERS = [
 
 export default function SlideArchetype({ data }) {
   const g = data.gamified || {};
-  const score = g.powerScore || 0;
+  const baseScore = g.powerScore || 0;
+  const [extraCommits, setExtraCommits] = useState(0);
+  const [extraPRs, setExtraPRs] = useState(0);
+  const [extraStreak, setExtraStreak] = useState(0);
+  const score = Math.round(baseScore + extraCommits * 1.2 + extraPRs * 10 + extraStreak * 2.5);
   const maxScore = 12000;
   const pct = Math.min(100, Math.round((score / maxScore) * 100));
+  const projectedTier = [...TIERS].reverse().find((t) => score >= t.min)?.name || 'Novice';
 
   return (
     <motion.div
@@ -79,6 +84,39 @@ export default function SlideArchetype({ data }) {
       <p className="text-[11px] max-w-lg" style={{ color: 'var(--sub-color)' }}>
         power = commits×1.2 + prs×4 + merged×6 + stars×5 + streak×2.5
       </p>
+
+      {/* Interactive Goal / Tier Simulator */}
+      <div className="retro-panel rounded-xl p-4 w-full max-w-2xl text-left space-y-2.5">
+        <div className="flex items-center justify-between text-[10px] uppercase tracking-widest">
+          <span style={{ color: 'var(--sub-color)' }}>tier goal simulator</span>
+          <span style={{ color: 'var(--main-color)' }}>
+            projected: {projectedTier} ({score.toLocaleString()})
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
+          <label className="space-y-1">
+            <div className="flex justify-between">
+              <span style={{ color: 'var(--sub-color)' }}>+commits</span>
+              <span style={{ color: 'var(--text-color)' }}>+{extraCommits}</span>
+            </div>
+            <input type="range" min="0" max="1500" step="25" value={extraCommits} onChange={(e) => setExtraCommits(Number(e.target.value))} className="w-full accent-[var(--main-color)] cursor-pointer" />
+          </label>
+          <label className="space-y-1">
+            <div className="flex justify-between">
+              <span style={{ color: 'var(--sub-color)' }}>+prs merged</span>
+              <span style={{ color: 'var(--text-color)' }}>+{extraPRs}</span>
+            </div>
+            <input type="range" min="0" max="100" step="2" value={extraPRs} onChange={(e) => setExtraPRs(Number(e.target.value))} className="w-full accent-[var(--main-color)] cursor-pointer" />
+          </label>
+          <label className="space-y-1">
+            <div className="flex justify-between">
+              <span style={{ color: 'var(--sub-color)' }}>+streak days</span>
+              <span style={{ color: 'var(--text-color)' }}>+{extraStreak}</span>
+            </div>
+            <input type="range" min="0" max="180" step="5" value={extraStreak} onChange={(e) => setExtraStreak(Number(e.target.value))} className="w-full accent-[var(--main-color)] cursor-pointer" />
+          </label>
+        </div>
+      </div>
     </motion.div>
   );
 }
