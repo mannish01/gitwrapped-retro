@@ -37,21 +37,38 @@ export async function onRequestPost({ request, env }) {
 
     const apiUrl = useOpenRouter ? OPENROUTER_URL : GROQ_URL;
     const apiKey = useOpenRouter ? env.OPENROUTER_API_KEY : env.GROQ_API_KEY;
-    const modelsToTry = useOpenRouter
-      ? [
-          ...(env.OPENROUTER_MODEL ? [env.OPENROUTER_MODEL] : []),
-          'openrouter/free',
-          'meta-llama/llama-3.2-3b-instruct:free',
-          'google/gemma-3-4b-it:free',
-        ]
-      : [
-          ...(env.GROQ_MODEL ? [env.GROQ_MODEL] : []),
-          'llama-3.3-70b-versatile',
-          'openai/gpt-oss-20b',
-          'openai/gpt-oss-120b',
-          'qwen/qwen3-32b',
-          'meta-llama/llama-4-scout-17b-16e-instruct',
-        ];
+    let modelsToTry;
+    if (useOpenRouter) {
+      modelsToTry = [
+        ...(env.OPENROUTER_MODEL ? [env.OPENROUTER_MODEL] : []),
+        'openrouter/free',
+        'meta-llama/llama-3.2-3b-instruct:free',
+        'google/gemma-3-4b-it:free',
+      ];
+    } else {
+      // Auto-discover available live models directly from Groq API so we never 404 on deprecated names
+      let discovered = [];
+      try {
+        const modelsRes = await fetch('https://api.groq.com/openai/v1/models', {
+          headers: { Authorization: `Bearer ${apiKey}` },
+        });
+        if (modelsRes.ok) {
+          const modelsJson = await modelsRes.json();
+          const ids = (modelsJson.data || [])
+            .map((m) => m.id)
+            .filter((id) => !/whisper|tts|guard|embed|playai|orpheus/i.test(id));
+          discovered = ids.slice(0, 6);
+        }
+      } catch {
+        // ignore discovery error and fall back to static list
+      }
+      modelsToTry = [
+        ...(env.GROQ_MODEL ? [env.GROQ_MODEL] : []),
+        ...discovered,
+        'llama-3.3-70b-versatile',
+        'openai/gpt-oss-20b',
+      ];
+    }
 
     const headers = {
       Authorization: `Bearer ${apiKey}`,
