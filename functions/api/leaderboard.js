@@ -80,6 +80,31 @@ export async function onRequestPost({ request, env }) {
       : '';
 
     const board = await readBoard(env);
+    const existing = board.find((item) => item.username.toLowerCase() === username.toLowerCase());
+
+    // Skip redundant KV write when score/profile metadata is unchanged
+    if (
+      existing &&
+      existing.powerScore === powerScore &&
+      existing.commits === commits &&
+      existing.streak === streak &&
+      existing.tier === tier &&
+      existing.topLang === topLang &&
+      existing.avatarUrl === avatarUrl
+    ) {
+      const rank = board
+        .slice()
+        .sort((a, b) => (b.powerScore || 0) - (a.powerScore || 0))
+        .findIndex((item) => item.username.toLowerCase() === username.toLowerCase()) + 1;
+      return json({
+        ok: true,
+        rank: rank > 0 ? rank : null,
+        total: board.length,
+        persistent: !!env.LEADERBOARD_KV,
+        skipped: true,
+      });
+    }
+
     const filtered = board.filter((item) => item.username.toLowerCase() !== username.toLowerCase());
     filtered.push({
       username,

@@ -219,28 +219,31 @@ export default function App() {
             return next;
           });
 
-          // Auto-record real 365d profiles onto the global leaderboard
+          // Auto-record real 365d profiles onto the global leaderboard (deferred so slide load stays instant)
           if (!year) {
-            fetch('/api/leaderboard', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                username: result.username,
-                avatarUrl: result.avatarUrl || '',
-                powerScore: result.gamified?.powerScore || 0,
-                commits: result.stats?.totalCommits || 0,
-                streak: result.stats?.longestStreak || 0,
-                tier: result.gamified?.tier || 'Builder',
-                topLang: result.languages?.[0]?.name || 'Code',
-              }),
-            })
-              .then((r) => (r.ok ? r.json() : null))
-              .then((json) => {
-                if (json?.ok && typeof json.rank === 'number') setUserRank(json.rank);
+            const payload = {
+              username: result.username,
+              avatarUrl: result.avatarUrl || '',
+              powerScore: result.gamified?.powerScore || 0,
+              commits: result.stats?.totalCommits || 0,
+              streak: result.stats?.longestStreak || 0,
+              tier: result.gamified?.tier || 'Builder',
+              topLang: result.languages?.[0]?.name || 'Code',
+            };
+            setTimeout(() => {
+              fetch('/api/leaderboard', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
               })
-              .catch(() => {
-                // silent — never block user experience
-              });
+                .then((r) => (r.ok ? r.json() : null))
+                .then((json) => {
+                  if (json?.ok && typeof json.rank === 'number') setUserRank(json.rank);
+                })
+                .catch(() => {
+                  // silent — never block user experience
+                });
+            }, 1500);
           }
         } else {
           setUserRank(null);
