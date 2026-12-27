@@ -258,7 +258,7 @@ export default function SlideCardExport({ data }) {
       <div ref={cardRef} className="inline-block max-w-full p-2">
         {style === 'identity' && (
           <div
-            className="relative w-[348px] sm:w-[430px] rounded-[24px] p-6 text-left font-mono overflow-hidden"
+            className="relative w-full max-w-[348px] sm:max-w-[430px] sm:w-[430px] rounded-[24px] p-5 sm:p-6 text-left font-mono overflow-hidden"
             style={{
               background: `
                 radial-gradient(circle at 12% 8%, color-mix(in srgb, ${activeTheme.main} 32%, transparent), transparent 50%),
@@ -426,7 +426,7 @@ export default function SlideCardExport({ data }) {
         )}
 
         {style === 'receipt' && (
-          <div className="relative w-[320px] sm:w-[360px] drop-shadow-2xl">
+          <div className="relative w-full max-w-[320px] sm:max-w-[360px] sm:w-[360px] drop-shadow-2xl">
             {/* Sawtooth Top Edge */}
             <div
               className="h-3 w-full"
@@ -543,7 +543,7 @@ export default function SlideCardExport({ data }) {
 
         {style === 'trading' && (
           <div
-            className="relative w-[326px] sm:w-[356px] rounded-[24px] p-[3px] shadow-2xl"
+            className="relative w-full max-w-[326px] sm:max-w-[356px] sm:w-[356px] rounded-[24px] p-[3px] shadow-2xl"
             style={{
               background: `linear-gradient(135deg, ${activeTheme.main}, ${activeTheme.caret}, ${activeTheme.main})`,
               boxShadow: `0 22px 55px -16px color-mix(in srgb, ${activeTheme.main} 55%, #000000)`,

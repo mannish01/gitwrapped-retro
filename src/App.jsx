@@ -481,15 +481,15 @@ export default function App() {
             : 'transparent',
         }}
       >
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
         <button
           onClick={() => setWrapped(null)}
-          className="flex flex-col items-start leading-none cursor-pointer group"
+          className="flex flex-col items-start leading-none cursor-pointer group shrink-0"
         >
-          <span className="font-pixel font-bold text-2xl sm:text-3xl tracking-tight leading-none" style={{ color: 'var(--main-color)' }}>
+          <span className="font-pixel font-bold text-lg sm:text-2xl md:text-3xl tracking-tight leading-none" style={{ color: 'var(--main-color)' }}>
             gitwrapped
           </span>
-          <span className="text-[11px] mt-1 tracking-wider font-medium" style={{ color: 'var(--sub-color)' }}>
+          <span className="text-[9px] sm:text-[11px] mt-0.5 sm:mt-1 tracking-wider font-medium" style={{ color: 'var(--sub-color)' }}>
             by @mannish01
           </span>
         </button>
@@ -509,7 +509,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
           {(wrapped || battleMode || orgMode) && (
             <button
               onClick={() => {
@@ -597,11 +597,11 @@ export default function App() {
           </a>
           <button
             onClick={openPicker}
-            className="retro-btn px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-2 cursor-pointer"
+            className="retro-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 sm:gap-2 cursor-pointer"
             title="Switch theme (T or Ctrl+K)"
           >
-            <Palette className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
-            <span>{savedTheme.name}</span>
+            <Palette className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--main-color)' }} />
+            <span className="hidden md:inline max-w-[100px] truncate">{savedTheme.name}</span>
           </button>
         </div>
         </div>
@@ -688,7 +688,7 @@ export default function App() {
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     <span>{error}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -935,14 +935,17 @@ export default function App() {
 
       {/* Minimal Footer Info Bar */}
       <footer className="w-full z-10" style={{ color: 'var(--sub-color)' }}>
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
-          <div className="flex items-center gap-3">
+        <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <div className="hidden sm:flex items-center gap-3">
             <span>[t] theme</span>
             <span>[shift+←/→] cycle</span>
             <span>[space] autoplay</span>
             <button onClick={() => setShowShortcuts(true)} className="underline cursor-pointer hover:opacity-80">
               [?] shortcuts
             </button>
+          </div>
+          <div className="sm:hidden text-[10px]" style={{ color: 'var(--sub-color)' }}>
+            swipe left/right to navigate
           </div>
           <div>
             theme: <span style={{ color: 'var(--main-color)' }}>{savedTheme.name}</span>

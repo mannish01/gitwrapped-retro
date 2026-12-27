@@ -176,7 +176,7 @@ export default function SlideOverview({ data }) {
               {guess ? 'answered' : 'pick one'}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {quizOptions.map((opt, idx) => {
               const keycap = ['A', 'B', 'C', 'D'][idx];
               const isCorrect = guess && opt === topLang;

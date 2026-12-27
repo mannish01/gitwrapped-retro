@@ -38,7 +38,7 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
       </h2>
 
       {/* Glowing Telemetry Highlight Cards */}
-      <div className="grid grid-cols-3 gap-3 w-full max-w-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full max-w-2xl">
         <div className="retro-panel rounded-2xl p-4 text-left flex flex-col gap-2">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'color-mix(in srgb, var(--main-color) 16%, transparent)' }}>
             <Crown className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
