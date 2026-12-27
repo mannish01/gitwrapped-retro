@@ -116,6 +116,19 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Sync document title dynamically with active user/mode
+  useEffect(() => {
+    if (wrapped) {
+      document.title = `@${wrapped.username} — gitwrapped`;
+    } else if (battleMode) {
+      document.title = `1v1 battle — gitwrapped`;
+    } else if (orgMode) {
+      document.title = `org wrapped — gitwrapped`;
+    } else {
+      document.title = `gitwrapped — by @mannish01`;
+    }
+  }, [wrapped, battleMode, orgMode]);
+
   // Sync procedural synth vibe whenever active theme changes
   useEffect(() => {
     retroSynth.setTheme(savedTheme.id);
@@ -378,21 +391,42 @@ export default function App() {
                   color: 'var(--text-color)',
                 }}
               />
-              <div className="flex justify-end gap-2">
-                {token && (
-                  <button
-                    onClick={() => saveToken('')}
-                    className="retro-btn px-3 py-1.5 rounded text-xs cursor-pointer"
-                  >
-                    clear
-                  </button>
-                )}
+              <div className="flex items-center justify-between gap-2 pt-2 border-t" style={{ borderColor: 'var(--border-color)' }}>
                 <button
-                  onClick={() => setShowTokenModal(false)}
-                  className="retro-btn-primary px-4 py-1.5 rounded text-xs font-bold cursor-pointer"
+                  onClick={() => {
+                    try {
+                      sessionStorage.clear();
+                      localStorage.removeItem('gw_snake_hi');
+                      localStorage.removeItem('gw_recent_users');
+                      localStorage.removeItem('gw_custom_theme');
+                      setRecentUsers([]);
+                    } catch {
+                      // ignore
+                    }
+                    setShowTokenModal(false);
+                  }}
+                  className="retro-btn px-3 py-1.5 rounded text-[11px] cursor-pointer"
+                  style={{ color: 'var(--error-color)' }}
+                  title="Clear API cache, recent history, custom theme, and Snake high score"
                 >
-                  done
+                  reset cache &amp; data
                 </button>
+                <div className="flex gap-2">
+                  {token && (
+                    <button
+                      onClick={() => saveToken('')}
+                      className="retro-btn px-3 py-1.5 rounded text-xs cursor-pointer"
+                    >
+                      clear
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowTokenModal(false)}
+                    className="retro-btn-primary px-4 py-1.5 rounded text-xs font-bold cursor-pointer"
+                  >
+                    done
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
