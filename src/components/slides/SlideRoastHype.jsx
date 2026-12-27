@@ -175,37 +175,38 @@ export default function SlideRoastHype({ data }) {
       {/* Frosted Terminal Readout */}
       <div className="retro-panel rounded-2xl w-full max-w-2xl text-left overflow-hidden">
         <div
-          className="flex items-center justify-between px-5 py-3 border-b text-[10px]"
+          className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b text-[10px]"
           style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)', color: 'var(--sub-color)' }}
         >
-          <div className="flex items-center gap-2">
-            <span className="flex gap-1.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex gap-1.5 shrink-0">
               <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--error-color)' }} />
               <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--main-color)' }} />
               <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--caret-color)' }} />
             </span>
-            <span className="ml-1 opacity-75">
+            <span className="ml-1 opacity-75 truncate">
               verdict/{data.username}/{mode}.sh{aiProvider ? ` · ${aiProvider}` : ''}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={handleGenerateAi}
               disabled={loadingAi}
-              className="hover:opacity-100 opacity-85 flex items-center gap-1 cursor-pointer disabled:opacity-40"
+              className="hover:opacity-100 opacity-85 flex items-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap"
               style={{ color: 'var(--main-color)' }}
-              title="Generate fresh AI readout via Groq"
+              title="Replay with fresh readout"
             >
               <RotateCcw className={`w-3 h-3 ${loadingAi ? 'animate-spin' : ''}`} />
-              {loadingAi ? 'generating...' : 'replay (ai)'}
+              {loadingAi ? 'generating...' : 'replay'}
             </button>
             <button
               onClick={handleCopy}
-              className="hover:opacity-100 opacity-75 flex items-center gap-1 cursor-pointer"
-              style={{ color: 'var(--main-color)' }}
+              className="hover:opacity-100 opacity-80 p-1 rounded flex items-center justify-center cursor-pointer"
+              style={{ color: copied ? 'var(--main-color)' : 'var(--text-color)' }}
+              title={copied ? 'Copied!' : 'Copy readout'}
+              aria-label="Copy readout"
             >
-              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-              {copied ? 'copied' : 'copy'}
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
