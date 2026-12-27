@@ -98,10 +98,70 @@ export default function SlideCardExport({ data }) {
     URL.revokeObjectURL(url);
   };
 
-  const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
-  const shareText = `My @${data.username} GitWrapped: ${(s.totalCommits || 0).toLocaleString()} commits, ${s.longestStreak || 0}d streak, ${g.archetype} (${g.tier})!`;
-  const xIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+  const shareUrl = `https://gitwrapped-retro.mannish01.workers.dev/?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
+
+  const xPostText = [
+    `Just unwrapped my year in code on GitWrapped 📊`,
+    ``,
+    `⚡ ${(s.totalCommits || 0).toLocaleString()} commits`,
+    `🔥 ${s.longestStreak || 0}-day streak`,
+    `💻 #1 Language: ${topLang}`,
+    `🧠 Class: ${g.archetype || 'The Developer'} (${g.tier || 'Builder'})`,
+    `🚀 PR Merge Rate: ${pr.mergeRate ?? 0}%`,
+    ``,
+    `Try yours free (with 3D Code City & AI roast):`,
+    shareUrl,
+    ``,
+    `#GitWrapped #GitHub #BuildInPublic #Dev`,
+  ].join('\n');
+
+  const linkedInPostText = [
+    `Just generated my retro GitHub Wrapped — here's a snapshot of my year in code:`,
+    ``,
+    `• ${(s.totalCommits || 0).toLocaleString()} contributions shipped`,
+    `• ${s.longestStreak || 0}-day longest coding streak`,
+    `• ${pr.mergeRate ?? 0}% pull request merge rate`,
+    `• ${(repo.totalStars || 0).toLocaleString()} stars across ${repo.totalRepos || 0} public repositories`,
+    `• Primary stack: ${topLang}`,
+    `• Developer archetype: ${g.archetype || 'The Developer'} (${g.tier || 'Builder'} · ${(g.powerScore || 0).toLocaleString()} pts)`,
+    ``,
+    `You can generate yours (includes an interactive 3D contribution skyline, Time Machine, and AI roast/hype) for free here:`,
+    shareUrl,
+    ``,
+    `#GitHub #SoftwareEngineering #OpenSource #Developer #Coding`,
+  ].join('\n');
+
+  const xIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(xPostText)}`;
+  const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(linkedInPostText)}`;
+
+  const [shareTip, setShareTip] = useState('');
+
+  const handleSmartShare = async (platform) => {
+    const targetUrl = platform === 'x' ? xIntentUrl : linkedInUrl;
+    // Open composer immediately so popup blockers never block it
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    // Simultaneously copy active card PNG to clipboard so user can just Ctrl+V!
+    try {
+      if (cardRef.current && typeof ClipboardItem !== 'undefined') {
+        const blob = await toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true });
+        if (blob) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          setShareTip(`card png copied — press ctrl+v in your ${platform === 'x' ? 'X' : 'LinkedIn'} post!`);
+          setTimeout(() => setShareTip(''), 4500);
+          return;
+        }
+      }
+    } catch {
+      // fall through to text copy
+    }
+    try {
+      await navigator.clipboard.writeText(platform === 'x' ? xPostText : linkedInPostText);
+      setShareTip(`post text copied — paste into ${platform === 'x' ? 'X' : 'LinkedIn'}!`);
+      setTimeout(() => setShareTip(''), 4000);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleCopyMarkdown = async () => {
     const md = `[![@${data.username}'s GitWrapped](./gitwrapped-${data.username}-${activeTheme.id}.svg)](${shareUrl})`;
@@ -693,25 +753,21 @@ export default function SlideCardExport({ data }) {
           <Printer className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
           print / pdf
         </button>
-        <a
-          href={xIntentUrl}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          onClick={() => handleSmartShare('x')}
           className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Share summary on X / Twitter"
+          title="Opens curated X post & copies your card PNG to clipboard"
         >
           <Share2 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
           post on x
-        </a>
-        <a
-          href={linkedInUrl}
-          target="_blank"
-          rel="noreferrer"
+        </button>
+        <button
+          onClick={() => handleSmartShare('linkedin')}
           className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Share on LinkedIn"
+          title="Opens curated LinkedIn post & copies your card PNG to clipboard"
         >
           linkedin
-        </a>
+        </button>
         <button
           onClick={() => setShowCardThemes((v) => !v)}
           className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
@@ -721,6 +777,19 @@ export default function SlideCardExport({ data }) {
           {activeTheme.name}
         </button>
       </div>
+
+      {shareTip && (
+        <div
+          className="text-[11px] font-mono px-3 py-1.5 rounded-lg border"
+          style={{
+            backgroundColor: 'var(--sub-alt-color)',
+            borderColor: 'var(--main-color)',
+            color: 'var(--main-color)',
+          }}
+        >
+          {shareTip}
+        </div>
+      )}
 
       {/* Exact same Monkeytype-style popup, scoped ONLY to the card */}
       <ThemePicker
