@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2 } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
 function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, tier, powerScore, theme }) {
@@ -26,13 +26,23 @@ function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, t
 const STYLES = [
   { id: 'identity', label: 'identity', icon: CreditCard },
   { id: 'receipt', label: 'receipt', icon: Receipt },
-  { id: 'trading', label: 'trading card', icon: Shield },
+  { id: 'trading', label: 'foil card', icon: Shield },
 ];
+
+const TIER_STARS = {
+  Novice: 1,
+  Apprentice: 2,
+  Builder: 3,
+  Senior: 3,
+  Principal: 4,
+  Legend: 5,
+  Mythic: 5,
+};
 
 export default function SlideCardExport({ data }) {
   const cardRef = useRef(null);
   const { activeTheme, openPicker } = useTheme();
-  const [style, setStyle] = useState('identity');
+  const [style, setStyle] = useState('trading');
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -40,15 +50,27 @@ export default function SlideCardExport({ data }) {
   const g = data.gamified || {};
   const pr = data.prAnalytics || {};
   const repo = data.repoAnalytics || {};
-  const topLang = data.languages?.[0]?.name || 'Polyglot';
+  const langs = (data.languages || []).slice(0, 3);
+  const topLang = langs[0]?.name || 'Polyglot';
   const topRepos = (repo.topRepos || []).slice(0, 3);
   const unlockedCount = (g.achievements || []).filter((a) => a.unlocked).length;
+  const starCount = TIER_STARS[g.tier] || 3;
+
+  // Last 14 weeks mini heatmap grid (14 cols x 7 rows) for the cards
+  const miniWeeks = useMemo(() => {
+    const days = (data.calendar || []).slice(-98);
+    const cols = [];
+    for (let i = 0; i < days.length; i += 7) cols.push(days.slice(i, i + 7));
+    return cols;
+  }, [data.calendar]);
+
+  const maxDaily = Math.max(1, s.maxDaily || 1);
 
   const handleDownload = async () => {
     if (!cardRef.current) return;
     setExporting(true);
     try {
-      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
+      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2.5, cacheBust: true });
       const link = document.createElement('a');
       link.download = `gitwrapped-${data.username}-${style}-${activeTheme.id}.png`;
       link.href = dataUrl;
@@ -90,7 +112,7 @@ export default function SlideCardExport({ data }) {
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
     >
       <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        card studio // 3 export styles
+        card studio // share-ready collectibles
       </p>
 
       {/* Style Switcher */}
@@ -117,213 +139,450 @@ export default function SlideCardExport({ data }) {
         })}
       </div>
 
-      {/* Render Selected Card Style */}
-      <div ref={cardRef} className="inline-block max-w-full">
+      {/* Exportable Card Container */}
+      <div ref={cardRef} className="inline-block max-w-full p-2">
         {style === 'identity' && (
           <div
-            className="w-[340px] sm:w-[400px] rounded-2xl p-6 text-left font-mono border-2 shadow-2xl"
+            className="relative w-[348px] sm:w-[430px] rounded-[24px] p-6 text-left font-mono overflow-hidden"
             style={{
-              backgroundColor: activeTheme.subAlt,
-              borderColor: activeTheme.main,
+              background: `
+                radial-gradient(circle at 12% 8%, color-mix(in srgb, ${activeTheme.main} 32%, transparent), transparent 50%),
+                radial-gradient(circle at 92% 94%, color-mix(in srgb, ${activeTheme.caret} 26%, transparent), transparent 52%),
+                linear-gradient(145deg, ${activeTheme.subAlt} 0%, ${activeTheme.bg} 55%, ${activeTheme.subAlt} 100%)
+              `,
+              border: `2px solid ${activeTheme.main}`,
+              boxShadow: `0 20px 55px -15px color-mix(in srgb, ${activeTheme.main} 45%, #000000), inset 0 1px 0 rgba(255,255,255,0.16)`,
               color: activeTheme.text,
             }}
           >
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-widest mb-4" style={{ color: activeTheme.sub }}>
-              <span>gitwrapped // retro</span>
-              <span style={{ color: activeTheme.main }}>{s.selectedYear || '365d'}</span>
-            </div>
+            {/* Subtle Blueprint Grid */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-25"
+              style={{
+                backgroundImage: `radial-gradient(${activeTheme.main} 1px, transparent 1px)`,
+                backgroundSize: '18px 18px',
+              }}
+            />
 
-            <div className="flex items-center gap-3.5 mb-5">
-              {data.avatarUrl ? (
-                <img
-                  src={data.avatarUrl}
-                  alt={data.username}
-                  className="w-14 h-14 rounded-xl border-2 object-cover"
-                  style={{ borderColor: activeTheme.main }}
-                  crossOrigin="anonymous"
-                />
-              ) : (
-                <div
-                  className="w-14 h-14 rounded-xl border-2 flex items-center justify-center font-pixel text-lg"
-                  style={{ borderColor: activeTheme.main, color: activeTheme.main, backgroundColor: activeTheme.bg }}
+            {/* Diagonal Foil Gloss */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: 'linear-gradient(125deg, transparent 22%, rgba(255,255,255,0.08) 42%, rgba(255,255,255,0.02) 56%, transparent 72%)',
+              }}
+            />
+
+            <div className="relative z-10">
+              {/* Top Bar */}
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] mb-5">
+                <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: activeTheme.main }}>
+                  <Sparkles className="w-3 h-3" /> GITWRAPPED // {s.selectedYear || '365D'}
+                </span>
+                <span
+                  className="px-2 py-0.5 rounded-full text-[9px] font-bold border"
+                  style={{
+                    backgroundColor: activeTheme.bg,
+                    borderColor: activeTheme.main,
+                    color: activeTheme.main,
+                  }}
                 >
-                  {data.username.slice(0, 2).toUpperCase()}
+                  {g.tier}
+                </span>
+              </div>
+
+              {/* Profile Row */}
+              <div className="flex items-center gap-4 mb-5">
+                <div
+                  className="p-[2px] rounded-2xl shrink-0"
+                  style={{ background: `linear-gradient(135deg, ${activeTheme.main}, ${activeTheme.caret})` }}
+                >
+                  {data.avatarUrl ? (
+                    <img
+                      src={data.avatarUrl}
+                      alt={data.username}
+                      className="w-16 h-16 rounded-[14px] object-cover block"
+                      crossOrigin="anonymous"
+                    />
+                  ) : (
+                    <div
+                      className="w-16 h-16 rounded-[14px] flex items-center justify-center font-pixel text-xl"
+                      style={{ color: activeTheme.main, backgroundColor: activeTheme.bg }}
+                    >
+                      {data.username.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
                 </div>
-              )}
-              <div className="min-w-0">
-                <div className="text-xl font-bold truncate" style={{ color: activeTheme.text }}>
-                  @{data.username}
-                </div>
-                <div className="text-xs font-bold" style={{ color: activeTheme.main }}>
-                  {g.archetype} · {g.tier}
+                <div className="min-w-0 flex-1">
+                  <div className="text-xl sm:text-2xl font-extrabold truncate tracking-tight">
+                    @{data.username}
+                  </div>
+                  <div className="text-xs font-bold mt-0.5" style={{ color: activeTheme.main }}>
+                    {g.archetype}
+                  </div>
+                  <div className="text-[10px] mt-1 flex items-center gap-2" style={{ color: activeTheme.sub }}>
+                    <span>{topLang}</span>
+                    <span>•</span>
+                    <span>{(repo.totalStars || 0).toLocaleString()} ★</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2.5 mb-5">
-              {[
-                { label: 'commits', value: (s.totalCommits || 0).toLocaleString() },
-                { label: 'longest streak', value: `${s.longestStreak || 0}d` },
-                { label: 'top language', value: topLang },
-                { label: 'pr merge rate', value: `${pr.mergeRate ?? 0}%` },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-lg p-3 border"
-                  style={{ backgroundColor: activeTheme.bg, borderColor: activeTheme.border }}
-                >
-                  <div className="text-[9px] uppercase tracking-wider" style={{ color: activeTheme.sub }}>
-                    {stat.label}
+              {/* Hero Stat Banner */}
+              <div
+                className="rounded-xl p-4 mb-4 border flex items-end justify-between gap-4"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${activeTheme.bg} 78%, transparent)`,
+                  borderColor: activeTheme.border,
+                }}
+              >
+                <div>
+                  <div className="text-[9px] uppercase tracking-[0.2em]" style={{ color: activeTheme.sub }}>
+                    total contributions
                   </div>
-                  <div className="text-lg font-bold mt-0.5 truncate" style={{ color: activeTheme.text }}>
-                    {stat.value}
+                  <div
+                    className="font-pixel text-3xl sm:text-4xl leading-none mt-1.5"
+                    style={{
+                      color: activeTheme.main,
+                      textShadow: `0 0 22px color-mix(in srgb, ${activeTheme.main} 45%, transparent)`,
+                    }}
+                  >
+                    {(s.totalCommits || 0).toLocaleString()}
                   </div>
                 </div>
-              ))}
-            </div>
 
-            <div className="flex items-center justify-between text-[10px] pt-3 border-t" style={{ borderColor: activeTheme.border, color: activeTheme.sub }}>
-              <span>power: <strong style={{ color: activeTheme.main }}>{(g.powerScore || 0).toLocaleString()}</strong></span>
-              <span>theme: {activeTheme.name}</span>
+                {/* Real Mini Heatmap Sparkline */}
+                <div className="flex gap-[2px] shrink-0 pb-0.5">
+                  {miniWeeks.slice(-10).map((week, wIdx) => (
+                    <div key={wIdx} className="flex flex-col gap-[2px]">
+                      {week.map((day) => {
+                        const ratio = day.count / maxDaily;
+                        const op = day.count > 0 ? 0.35 + Math.pow(ratio, 0.7) * 0.65 : 0.12;
+                        return (
+                          <div
+                            key={day.date}
+                            className="w-[6px] h-[6px] rounded-[1px]"
+                            style={{
+                              backgroundColor: day.count > 0 ? activeTheme.main : activeTheme.sub,
+                              opacity: op,
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 3 Compact Stat Tiles */}
+              <div className="grid grid-cols-3 gap-2 mb-5">
+                {[
+                  { label: 'STREAK', value: `${s.longestStreak || 0}d` },
+                  { label: 'PR MERGE', value: `${pr.mergeRate ?? 0}%` },
+                  { label: 'POWER', value: (g.powerScore || 0).toLocaleString() },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl p-2.5 border text-center"
+                    style={{
+                      backgroundColor: `color-mix(in srgb, ${activeTheme.bg} 72%, transparent)`,
+                      borderColor: activeTheme.border,
+                    }}
+                  >
+                    <div className="text-[8px] uppercase tracking-widest" style={{ color: activeTheme.sub }}>
+                      {stat.label}
+                    </div>
+                    <div className="text-sm sm:text-base font-extrabold mt-0.5" style={{ color: activeTheme.text }}>
+                      {stat.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Footer */}
+              <div
+                className="flex items-center justify-between text-[9px] uppercase tracking-widest pt-3 border-t"
+                style={{ borderColor: activeTheme.border, color: activeTheme.sub }}
+              >
+                <span>theme // {activeTheme.name}</span>
+                <span style={{ color: activeTheme.caret }}>gitwrapped-retro</span>
+              </div>
             </div>
           </div>
         )}
 
         {style === 'receipt' && (
-          <div
-            className="w-[310px] sm:w-[350px] p-5 text-left font-mono border-2 shadow-2xl"
-            style={{
-              backgroundColor: activeTheme.bg,
-              borderColor: activeTheme.main,
-              color: activeTheme.text,
-              borderStyle: 'dashed',
-            }}
-          >
-            <div className="text-center border-b pb-3 mb-3" style={{ borderColor: activeTheme.sub, borderStyle: 'dashed' }}>
-              <div className="font-pixel text-sm" style={{ color: activeTheme.main }}>GITWRAPPED</div>
-              <div className="text-[10px] mt-0.5" style={{ color: activeTheme.sub }}>
-                ORDER #{String((g.powerScore || 1000) % 9999).padStart(4, '0')} · {s.selectedYear || '365D'}
+          <div className="relative w-[320px] sm:w-[360px] drop-shadow-2xl">
+            {/* Sawtooth Top Edge */}
+            <div
+              className="h-3 w-full"
+              style={{
+                background: `linear-gradient(-45deg, ${activeTheme.bg} 6px, transparent 0), linear-gradient(45deg, ${activeTheme.bg} 6px, transparent 0)`,
+                backgroundSize: '12px 12px',
+              }}
+            />
+
+            <div
+              className="relative px-6 py-5 text-left font-mono overflow-hidden"
+              style={{
+                background: `linear-gradient(180deg, ${activeTheme.bg} 0%, ${activeTheme.subAlt} 100%)`,
+                color: activeTheme.text,
+                borderLeft: `1px solid ${activeTheme.border}`,
+                borderRight: `1px solid ${activeTheme.border}`,
+              }}
+            >
+              {/* Angled Stamp Badge */}
+              <div
+                className="absolute top-14 right-3 px-2.5 py-1 rounded border-2 font-pixel text-[8px] tracking-widest uppercase pointer-events-none select-none"
+                style={{
+                  transform: 'rotate(14deg)',
+                  borderColor: activeTheme.main,
+                  color: activeTheme.main,
+                  opacity: 0.72,
+                }}
+              >
+                VERIFIED
               </div>
-              <div className="text-xs font-bold mt-1">@{data.username}</div>
-            </div>
 
-            <div className="space-y-1.5 text-[11px] border-b pb-3 mb-3" style={{ borderColor: activeTheme.sub, borderStyle: 'dashed' }}>
-              {[
-                ['COMMITS', (s.totalCommits || 0).toLocaleString()],
-                ['ACTIVE DAYS', `${s.activeDays || 0}`],
-                ['MAX STREAK', `${s.longestStreak || 0} DAYS`],
-                ['PEAK DAY', `${s.maxDaily || 0} COMMITS`],
-                ['PRS MERGED', `${pr.mergedCount || 0}/${pr.totalSampled || 0}`],
-                ['TOTAL STARS', (repo.totalStars || 0).toLocaleString()],
-                ['TOP LANG', topLang.toUpperCase()],
-                ['TROPHIES', `${unlockedCount}/${(g.achievements || []).length}`],
-              ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-2">
-                  <span style={{ color: activeTheme.sub }}>{k}</span>
-                  <span className="font-bold">{v}</span>
+              <div className="text-center border-b-2 pb-3 mb-3.5" style={{ borderColor: activeTheme.sub, borderStyle: 'dashed' }}>
+                <div className="font-pixel text-base tracking-wide" style={{ color: activeTheme.main }}>
+                  GITWRAPPED
                 </div>
-              ))}
-            </div>
+                <div className="text-[9px] mt-1 tracking-[0.2em]" style={{ color: activeTheme.sub }}>
+                  TERMINAL RECEIPT · {s.selectedYear || '365D'}
+                </div>
+                <div className="text-[10px] mt-1" style={{ color: activeTheme.sub }}>
+                  ORD #{String((g.powerScore || 1000) % 9999).padStart(4, '0')} · {activeTheme.name.toUpperCase()}
+                </div>
+                <div className="text-sm font-extrabold mt-2" style={{ color: activeTheme.text }}>
+                  @{data.username}
+                </div>
+              </div>
 
-            {topRepos.length > 0 && (
-              <div className="space-y-1 text-[10px] border-b pb-3 mb-3" style={{ borderColor: activeTheme.sub, borderStyle: 'dashed' }}>
-                <div className="uppercase mb-1" style={{ color: activeTheme.sub }}>TOP ITEMS</div>
-                {topRepos.map((r) => (
-                  <div key={r.name} className="flex justify-between gap-2">
-                    <span className="truncate">{r.name}</span>
-                    <span style={{ color: activeTheme.main }}>★{r.stars}</span>
+              <div className="space-y-1.5 text-[11px] border-b-2 pb-3 mb-3.5" style={{ borderColor: activeTheme.sub, borderStyle: 'dashed' }}>
+                {[
+                  ['01 COMMITS', (s.totalCommits || 0).toLocaleString()],
+                  ['02 ACTIVE DAYS', `${s.activeDays || 0} D`],
+                  ['03 MAX STREAK', `${s.longestStreak || 0} D`],
+                  ['04 PEAK BURST', `${s.maxDaily || 0} /DAY`],
+                  ['05 PR MERGED', `${pr.mergedCount || 0}/${pr.totalSampled || 0}`],
+                  ['06 STARS EARNED', (repo.totalStars || 0).toLocaleString()],
+                  ['07 PRIMARY STACK', topLang.toUpperCase()],
+                  ['08 TROPHIES', `${unlockedCount}/${(g.achievements || []).length}`],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-2">
+                    <span style={{ color: activeTheme.sub }}>{k}</span>
+                    <span className="font-bold">{v}</span>
                   </div>
                 ))}
               </div>
-            )}
 
-            <div className="flex justify-between text-xs font-bold mb-2">
-              <span>POWER TOTAL</span>
-              <span style={{ color: activeTheme.main }}>{(g.powerScore || 0).toLocaleString()} PTS</span>
+              {topRepos.length > 0 && (
+                <div className="space-y-1 text-[10px] border-b-2 pb-3 mb-3.5" style={{ borderColor: activeTheme.sub, borderStyle: 'dashed' }}>
+                  <div className="text-[9px] tracking-[0.2em] mb-1.5" style={{ color: activeTheme.main }}>
+                    ★ TOP REPOSITORIES
+                  </div>
+                  {topRepos.map((r) => (
+                    <div key={r.name} className="flex justify-between gap-2">
+                      <span className="truncate">{r.name}</span>
+                      <span className="font-bold" style={{ color: activeTheme.main }}>
+                        ★{r.stars}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex justify-between items-baseline mb-1">
+                <span className="text-xs font-bold tracking-wider">POWER TOTAL</span>
+                <span className="font-pixel text-lg" style={{ color: activeTheme.main }}>
+                  {(g.powerScore || 0).toLocaleString()}
+                </span>
+              </div>
+              <div className="flex justify-between text-[9px] mb-4" style={{ color: activeTheme.sub }}>
+                <span>CLASS: {g.archetype?.toUpperCase()}</span>
+                <span>{g.tier?.toUpperCase()}</span>
+              </div>
+
+              {/* Crisp CSS Barcode */}
+              <div
+                className="h-9 w-full rounded-sm mb-2 opacity-85"
+                style={{
+                  backgroundImage: `repeating-linear-gradient(90deg, ${activeTheme.text} 0px, ${activeTheme.text} 2px, transparent 2px, transparent 4px, ${activeTheme.text} 4px, ${activeTheme.text} 5px, transparent 5px, transparent 9px, ${activeTheme.text} 9px, ${activeTheme.text} 12px, transparent 12px, transparent 14px)`,
+                }}
+              />
+              <div className="text-center text-[9px] tracking-[0.22em]" style={{ color: activeTheme.sub }}>
+                * THANK YOU FOR SHIPPING *
+              </div>
             </div>
-            <div className="text-center text-[9px] tracking-[0.25em] pt-2" style={{ color: activeTheme.sub }}>
-              ||||| |||| ||| ||||| || ||||
-            </div>
-            <div className="text-center text-[9px] mt-1" style={{ color: activeTheme.sub }}>
-              THANK YOU FOR SHIPPING · {activeTheme.name}
-            </div>
+
+            {/* Sawtooth Bottom Edge */}
+            <div
+              className="h-3 w-full"
+              style={{
+                background: `linear-gradient(135deg, ${activeTheme.subAlt} 6px, transparent 0), linear-gradient(225deg, ${activeTheme.subAlt} 6px, transparent 0)`,
+                backgroundSize: '12px 12px',
+              }}
+            />
           </div>
         )}
 
         {style === 'trading' && (
           <div
-            className="w-[310px] sm:w-[340px] rounded-2xl p-4 text-left font-mono border-[3px] shadow-2xl"
+            className="relative w-[326px] sm:w-[356px] rounded-[24px] p-[3px] shadow-2xl"
             style={{
-              backgroundColor: activeTheme.bg,
-              borderColor: activeTheme.caret,
-              color: activeTheme.text,
+              background: `linear-gradient(135deg, ${activeTheme.main}, ${activeTheme.caret}, ${activeTheme.main})`,
+              boxShadow: `0 22px 55px -16px color-mix(in srgb, ${activeTheme.main} 55%, #000000)`,
             }}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-bold truncate" style={{ color: activeTheme.text }}>
-                @{data.username}
-              </span>
-              <span className="text-xs font-pixel px-2 py-0.5 rounded" style={{ backgroundColor: activeTheme.main, color: activeTheme.bg }}>
-                {(g.powerScore || 0).toLocaleString()}
-              </span>
-            </div>
-
             <div
-              className="rounded-xl p-4 border mb-3 flex flex-col items-center justify-center gap-2"
-              style={{ backgroundColor: activeTheme.subAlt, borderColor: activeTheme.border }}
+              className="relative rounded-[21px] p-5 text-left font-mono overflow-hidden"
+              style={{
+                background: `
+                  radial-gradient(circle at 50% 22%, color-mix(in srgb, ${activeTheme.main} 24%, transparent), transparent 55%),
+                  linear-gradient(160deg, ${activeTheme.bg} 0%, ${activeTheme.subAlt} 100%)
+                `,
+                color: activeTheme.text,
+              }}
             >
-              {data.avatarUrl ? (
-                <img
-                  src={data.avatarUrl}
-                  alt={data.username}
-                  className="w-20 h-20 rounded-xl border-2 object-cover"
-                  style={{ borderColor: activeTheme.caret }}
-                  crossOrigin="anonymous"
-                />
-              ) : (
+              {/* Foil Diagonal Shine */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(118deg, transparent 20%, rgba(255,255,255,0.11) 40%, rgba(255,255,255,0.03) 50%, transparent 66%)',
+                }}
+              />
+
+              <div className="relative z-10">
+                {/* Header */}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="min-w-0">
+                    <div className="text-[9px] uppercase tracking-[0.2em]" style={{ color: activeTheme.sub }}>
+                      foil edition · {g.tier}
+                    </div>
+                    <div className="text-lg font-extrabold truncate leading-tight">
+                      @{data.username}
+                    </div>
+                  </div>
+                  <div
+                    className="px-2.5 py-1 rounded-lg font-pixel text-xs shrink-0"
+                    style={{ backgroundColor: activeTheme.main, color: activeTheme.bg }}
+                  >
+                    PWR {(g.powerScore || 0).toLocaleString()}
+                  </div>
+                </div>
+
+                {/* Avatar Pedestal with Corner Reticles */}
                 <div
-                  className="w-20 h-20 rounded-xl border-2 flex items-center justify-center font-pixel text-2xl"
-                  style={{ borderColor: activeTheme.caret, color: activeTheme.main, backgroundColor: activeTheme.bg }}
+                  className="relative rounded-2xl p-5 mb-3.5 border flex flex-col items-center gap-2.5"
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${activeTheme.bg} 78%, transparent)`,
+                    borderColor: activeTheme.border,
+                  }}
                 >
-                  {data.username.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-              <div className="font-pixel text-[11px]" style={{ color: activeTheme.main }}>
-                {g.archetype}
-              </div>
-              <div className="text-[10px] uppercase tracking-widest" style={{ color: activeTheme.sub }}>
-                {g.tier} · {topLang}
-              </div>
-            </div>
+                  {/* Corner reticles */}
+                  <span className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2" style={{ borderColor: activeTheme.caret }} />
+                  <span className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2" style={{ borderColor: activeTheme.caret }} />
+                  <span className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2" style={{ borderColor: activeTheme.caret }} />
+                  <span className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2" style={{ borderColor: activeTheme.caret }} />
 
-            <div className="space-y-1.5 text-[11px]">
-              {[
-                { label: 'ATK // COMMITS', val: s.totalCommits || 0, max: 2000 },
-                { label: 'DEF // STREAK', val: s.longestStreak || 0, max: 120 },
-                { label: 'SPD // MERGE %', val: pr.mergeRate || 0, max: 100 },
-                { label: 'REP // STARS', val: repo.totalStars || 0, max: 500 },
-              ].map((bar) => (
-                <div key={bar.label} className="space-y-0.5">
-                  <div className="flex justify-between text-[9px]">
-                    <span style={{ color: activeTheme.sub }}>{bar.label}</span>
-                    <span style={{ color: activeTheme.text }}>{bar.val.toLocaleString()}</span>
+                  <div
+                    className="p-[3px] rounded-2xl"
+                    style={{
+                      background: `linear-gradient(135deg, ${activeTheme.caret}, ${activeTheme.main})`,
+                      boxShadow: `0 0 28px color-mix(in srgb, ${activeTheme.main} 40%, transparent)`,
+                    }}
+                  >
+                    {data.avatarUrl ? (
+                      <img
+                        src={data.avatarUrl}
+                        alt={data.username}
+                        className="w-20 h-20 rounded-[13px] object-cover block"
+                        crossOrigin="anonymous"
+                      />
+                    ) : (
+                      <div
+                        className="w-20 h-20 rounded-[13px] flex items-center justify-center font-pixel text-2xl"
+                        style={{ color: activeTheme.main, backgroundColor: activeTheme.bg }}
+                      >
+                        {data.username.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
                   </div>
-                  <div className="h-2 rounded overflow-hidden" style={{ backgroundColor: activeTheme.subAlt }}>
-                    <div
-                      className="h-full rounded"
-                      style={{
-                        width: `${Math.min(100, Math.max(6, Math.round((bar.val / bar.max) * 100)))}%`,
-                        backgroundColor: activeTheme.main,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
 
-            <div className="flex justify-between items-center text-[9px] mt-3 pt-2 border-t" style={{ borderColor: activeTheme.border, color: activeTheme.sub }}>
-              <span>ED. {s.selectedYear || '365D'}</span>
-              <span>#{activeTheme.id}</span>
+                  <div className="font-pixel text-[11px] tracking-wide" style={{ color: activeTheme.main }}>
+                    {g.archetype}
+                  </div>
+
+                  {/* Rarity Stars */}
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className="w-3.5 h-3.5"
+                        style={{
+                          color: idx < starCount ? activeTheme.main : activeTheme.sub,
+                          fill: idx < starCount ? activeTheme.main : 'transparent',
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Language Pills */}
+                  {langs.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-center gap-1 mt-0.5">
+                      {langs.map((l) => (
+                        <span
+                          key={l.name}
+                          className="text-[9px] px-2 py-0.5 rounded-full border font-bold"
+                          style={{
+                            backgroundColor: activeTheme.subAlt,
+                            borderColor: activeTheme.border,
+                            color: activeTheme.text,
+                          }}
+                        >
+                          {l.name} {l.pct}%
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Power Bars */}
+                <div className="space-y-2 text-[10px]">
+                  {[
+                    { label: 'ATK // COMMITS', val: s.totalCommits || 0, max: 2000, color: activeTheme.main },
+                    { label: 'DEF // STREAK', val: s.longestStreak || 0, max: 120, color: activeTheme.caret },
+                    { label: 'SPD // MERGE %', val: pr.mergeRate || 0, max: 100, color: activeTheme.main },
+                    { label: 'REP // STARS', val: repo.totalStars || 0, max: 500, color: activeTheme.caret },
+                  ].map((bar) => (
+                    <div key={bar.label} className="space-y-1">
+                      <div className="flex justify-between">
+                        <span className="tracking-wider" style={{ color: activeTheme.sub }}>{bar.label}</span>
+                        <span className="font-bold" style={{ color: activeTheme.text }}>{bar.val.toLocaleString()}</span>
+                      </div>
+                      <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: activeTheme.bg }}>
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.min(100, Math.max(8, Math.round((bar.val / bar.max) * 100)))}%`,
+                            backgroundColor: bar.color,
+                            boxShadow: `0 0 10px color-mix(in srgb, ${bar.color} 55%, transparent)`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Serial Footer */}
+                <div
+                  className="flex justify-between items-center text-[9px] mt-4 pt-2.5 border-t uppercase tracking-widest"
+                  style={{ borderColor: activeTheme.border, color: activeTheme.sub }}
+                >
+                  <span>ED.{s.selectedYear || '365D'} // #{String(unlockedCount).padStart(2, '0')} TRF</span>
+                  <span style={{ color: activeTheme.main }}>{activeTheme.name}</span>
+                </div>
+              </div>
             </div>
           </div>
         )}
