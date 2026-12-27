@@ -7,6 +7,12 @@ directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
+[observability]
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
+
 # Set these secrets in Cloudflare Dashboard (Settings -> Variables and Secrets):
 #   GITHUB_TOKEN       = <your GitHub PAT for 5,000 req/hr>
 #   OPENROUTER_API_KEY = <free key from openrouter.ai for AI roasts/hype>
