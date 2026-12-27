@@ -1,18 +1,40 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { toPng } from 'html-to-image';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import { Swords, Trophy, Loader2, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { Swords, Trophy, Loader2, AlertTriangle, ArrowLeft, Download, Check } from 'lucide-react';
 import { fetchGitHubWrapped } from '../lib/githubApi';
 import { useTheme } from '../lib/ThemeContext';
 import { playWarp } from '../lib/sfx';
 
 export default function BattleView({ token, onBack }) {
   const { activeTheme, sfxEnabled } = useTheme();
+  const posterRef = useRef(null);
   const [user1, setUser1] = useState('');
   const [user2, setUser2] = useState('');
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [savedPoster, setSavedPoster] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+
+  const downloadPoster = async () => {
+    if (!posterRef.current || !result) return;
+    setExporting(true);
+    try {
+      const url = await toPng(posterRef.current, { pixelRatio: 2, cacheBust: true });
+      const link = document.createElement('a');
+      link.download = `gitwrapped-battle-${result.a.username}-vs-${result.b.username}.png`;
+      link.href = url;
+      link.click();
+      setSavedPoster(true);
+      setTimeout(() => setSavedPoster(false), 2000);
+    } catch (err) {
+      console.error('Poster export failed:', err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const runBattle = async (e) => {
     e?.preventDefault();
@@ -141,6 +163,7 @@ export default function BattleView({ token, onBack }) {
 
       {result && (
         <div className="w-full space-y-3 mt-2">
+          <div ref={posterRef} className="w-full space-y-3 p-1 rounded-2xl">
           {/* Winner Banner */}
           <div
             className="retro-panel rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3"
@@ -262,6 +285,17 @@ export default function BattleView({ token, onBack }) {
               </div>
             </div>
           )}
+          </div>
+          <div className="flex justify-center pt-1">
+            <button
+              onClick={downloadPoster}
+              disabled={exporting}
+              className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              {savedPoster ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Download className="w-3.5 h-3.5" />}
+              {exporting ? 'exporting...' : savedPoster ? 'downloaded poster' : 'download versus png'}
+            </button>
+          </div>
         </div>
       )}
     </motion.div>

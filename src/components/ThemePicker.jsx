@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Palette, Search, Shuffle, Monitor, Volume2, VolumeX, Check, X } from 'lucide-react';
+import { Palette, Search, Shuffle, Monitor, Volume2, VolumeX, Check, X, SlidersHorizontal } from 'lucide-react';
 import { useTheme } from '../lib/ThemeContext';
+import { applyThemeToDocument } from '../lib/themes';
 import { playSwitch } from '../lib/sfx';
 
 export default function ThemePicker({
@@ -35,7 +36,40 @@ export default function ThemePicker({
 
   const [query, setQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all');
+  const [showBuilder, setShowBuilder] = useState(false);
+  const [customColors, setCustomColors] = useState(() => {
+    try {
+      const saved = localStorage.getItem('gw_custom_theme');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return { bg: '#111827', subAlt: '#1f2937', main: '#f59e0b', caret: '#38bdf8', text: '#f3f4f6' };
+  });
   const inputRef = useRef(null);
+
+  const applyCustomTheme = (next) => {
+    setCustomColors(next);
+    const themeObj = {
+      id: 'custom',
+      name: 'custom',
+      mode: 'dark',
+      bg: next.bg,
+      subAlt: next.subAlt,
+      main: next.main,
+      caret: next.caret,
+      sub: '#7b8794',
+      text: next.text,
+      error: '#ef4444',
+      border: 'rgba(255,255,255,0.16)',
+    };
+    try {
+      localStorage.setItem('gw_custom_theme', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    if (!isScoped) applyThemeToDocument(themeObj);
+  };
 
   useEffect(() => {
     if (isPickerOpen) {
@@ -140,6 +174,17 @@ export default function ThemePicker({
                 {showToggles && (
                   <>
                     <button
+                      onClick={() => setShowBuilder((b) => !b)}
+                      className="flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer"
+                      style={{
+                        borderColor: showBuilder ? 'var(--main-color)' : 'var(--border-color)',
+                        color: showBuilder ? 'var(--main-color)' : 'var(--sub-color)',
+                      }}
+                      title="Custom theme builder"
+                    >
+                      <SlidersHorizontal className="w-3 h-3" /> custom
+                    </button>
+                    <button
                       onClick={toggleCrt}
                       className="flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer"
                       style={{
@@ -174,6 +219,37 @@ export default function ThemePicker({
                 </button>
               </div>
             </div>
+
+            {/* Custom Theme Builder Drawer */}
+            {showToggles && showBuilder && (
+              <div
+                className="px-4 py-3 border-b space-y-2.5"
+                style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--sub-alt-color)' }}
+              >
+                <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--main-color)' }}>
+                  custom theme builder (live apply)
+                </div>
+                <div className="grid grid-cols-5 gap-2 text-center text-[9px]" style={{ color: 'var(--sub-color)' }}>
+                  {[
+                    ['bg', 'bg'],
+                    ['subAlt', 'card'],
+                    ['main', 'accent'],
+                    ['caret', 'caret'],
+                    ['text', 'text'],
+                  ].map(([key, label]) => (
+                    <label key={key} className="flex flex-col items-center gap-1 cursor-pointer">
+                      <input
+                        type="color"
+                        value={customColors[key]}
+                        onChange={(e) => applyCustomTheme({ ...customColors, [key]: e.target.value })}
+                        className="w-8 h-6 rounded border-0 bg-transparent cursor-pointer"
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* List */}
             <div className="max-h-80 overflow-y-auto custom-scrollbar py-1.5">
