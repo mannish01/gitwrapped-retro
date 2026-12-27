@@ -11,11 +11,15 @@ import {
   AlertTriangle,
   History,
   Home,
+  Swords,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
 import { playSwitch, playWarp } from './lib/sfx';
 import ThemePicker from './components/ThemePicker';
+import BattleView from './components/BattleView';
 import SlideOverview from './components/slides/SlideOverview';
 import SlideCodeCity from './components/slides/SlideCodeCity';
 import SlideTimeMachine from './components/slides/SlideTimeMachine';
@@ -23,6 +27,7 @@ import SlideDeepDive from './components/slides/SlideDeepDive';
 import SlideRhythm from './components/slides/SlideRhythm';
 import SlideArchetype from './components/slides/SlideArchetype';
 import SlideAchievements from './components/slides/SlideAchievements';
+import SlideRoastHype from './components/slides/SlideRoastHype';
 import SlideCardExport from './components/slides/SlideCardExport';
 
 const SLIDE_LABELS = [
@@ -33,6 +38,7 @@ const SLIDE_LABELS = [
   'rhythm',
   'archetype',
   'trophies',
+  'roast/hype',
   'card',
 ];
 
@@ -52,9 +58,11 @@ export default function App() {
   const [showTokenModal, setShowTokenModal] = useState(false);
 
   const [wrapped, setWrapped] = useState(null);
+  const [battleMode, setBattleMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const saveToken = (val) => {
     setToken(val);
@@ -75,16 +83,54 @@ export default function App() {
       try {
         const result = await fetchGitHubWrapped(clean, { year, token });
         setWrapped(result);
+        setBattleMode(false);
         if (resetSlide) setSlideIndex(0);
         if (sfxEnabled) playWarp();
+        const url = new URL(window.location.href);
+        url.searchParams.set('user', result.username);
+        if (year) url.searchParams.set('year', String(year));
+        else url.searchParams.delete('year');
+        url.searchParams.set('theme', savedTheme.id);
+        window.history.replaceState({}, '', url.toString());
       } catch (err) {
         setError(err.message || 'Failed to load GitHub profile.');
       } finally {
         setLoading(false);
       }
     },
-    [token, sfxEnabled]
+    [token, sfxEnabled, savedTheme.id]
   );
+
+  // Hydrate deep-linked URL (?user=...&year=...&theme=...) on initial load
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlTheme = params.get('theme');
+    const urlUser = params.get('user');
+    const urlYear = params.get('year');
+    if (urlTheme) selectTheme(urlTheme);
+    if (urlUser) {
+      setUsernameInput(urlUser);
+      const yr = urlYear && /^\d{4}$/.test(urlYear) ? parseInt(urlYear, 10) : null;
+      loadUser(urlUser, yr, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const copyShareLink = async () => {
+    if (!wrapped) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('user', wrapped.username);
+    if (wrapped.stats?.selectedYear) url.searchParams.set('year', String(wrapped.stats.selectedYear));
+    else url.searchParams.delete('year');
+    url.searchParams.set('theme', savedTheme.id);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -146,6 +192,8 @@ export default function App() {
       case 6:
         return <SlideAchievements data={wrapped} />;
       case 7:
+        return <SlideRoastHype data={wrapped} />;
+      case 8:
         return <SlideCardExport data={wrapped} />;
       default:
         return <SlideOverview data={wrapped} />;
@@ -242,9 +290,12 @@ export default function App() {
         </button>
 
         <div className="flex items-center gap-2">
-          {wrapped && (
+          {(wrapped || battleMode) && (
             <button
-              onClick={() => setWrapped(null)}
+              onClick={() => {
+                setWrapped(null);
+                setBattleMode(false);
+              }}
               className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
               title="Back to home (Esc)"
             >
@@ -252,6 +303,28 @@ export default function App() {
               <span className="hidden sm:inline">home</span>
             </button>
           )}
+          {wrapped && (
+            <button
+              onClick={copyShareLink}
+              className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+              title="Copy shareable link with active theme"
+            >
+              {linkCopied ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Share2 className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{linkCopied ? 'copied' : 'share'}</span>
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setWrapped(null);
+              setBattleMode(true);
+            }}
+            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            style={battleMode ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+            title="1v1 Code Battle"
+          >
+            <Swords className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">battle</span>
+          </button>
           <button
             onClick={() => setShowTokenModal(true)}
             className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
@@ -274,7 +347,9 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-6 z-10 w-full max-w-6xl mx-auto">
-        {!wrapped ? (
+        {battleMode ? (
+          <BattleView token={token} onBack={() => setBattleMode(false)} />
+        ) : !wrapped ? (
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -346,6 +421,15 @@ export default function App() {
                   style={{ color: 'var(--main-color)' }}
                 >
                   try interactive demo
+                </button>
+                <span style={{ color: 'var(--sub-color)' }}>·</span>
+                <button
+                  type="button"
+                  onClick={() => setBattleMode(true)}
+                  className="cursor-pointer hover:underline inline-flex items-center gap-1"
+                  style={{ color: 'var(--caret-color)' }}
+                >
+                  <Swords className="w-3 h-3" /> 1v1 battle
                 </button>
                 <span style={{ color: 'var(--sub-color)' }}>·</span>
                 <button

@@ -1,0 +1,195 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Swords, Trophy, Loader2, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { fetchGitHubWrapped } from '../lib/githubApi';
+import { useTheme } from '../lib/ThemeContext';
+import { playWarp } from '../lib/sfx';
+
+export default function BattleView({ token, onBack }) {
+  const { sfxEnabled } = useTheme();
+  const [user1, setUser1] = useState('');
+  const [user2, setUser2] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+
+  const runBattle = async (e) => {
+    e?.preventDefault();
+    const u1 = user1.trim();
+    const u2 = user2.trim();
+    if (!u1 || !u2) {
+      setError('Enter two GitHub usernames (or use "demo").');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const [a, b] = await Promise.all([
+        fetchGitHubWrapped(u1, { token }),
+        fetchGitHubWrapped(u2, { token }),
+      ]);
+      setResult({ a, b });
+      if (sfxEnabled) playWarp();
+    } catch (err) {
+      setError(err.message || 'Battle fetch failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const rows = result
+    ? [
+        { label: 'power score', a: result.a.gamified.powerScore, b: result.b.gamified.powerScore },
+        { label: 'commits (365d)', a: result.a.stats.totalCommits, b: result.b.stats.totalCommits },
+        { label: 'longest streak', a: result.a.stats.longestStreak, b: result.b.stats.longestStreak, suffix: 'd' },
+        { label: 'active days', a: result.a.stats.activeDays, b: result.b.stats.activeDays },
+        { label: 'total stars', a: result.a.repoAnalytics.totalStars, b: result.b.repoAnalytics.totalStars },
+        { label: 'pr merge rate', a: result.a.prAnalytics.mergeRate, b: result.b.prAnalytics.mergeRate, suffix: '%' },
+      ]
+    : [];
+
+  let winsA = 0;
+  let winsB = 0;
+  rows.forEach((r) => {
+    if (r.a > r.b) winsA += 1;
+    else if (r.b > r.a) winsB += 1;
+  });
+
+  const winner = result
+    ? winsA > winsB
+      ? result.a
+      : winsB > winsA
+      ? result.b
+      : result.a.gamified.powerScore >= result.b.gamified.powerScore
+      ? result.a
+      : result.b
+    : null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full max-w-3xl mx-auto flex flex-col items-center gap-5 text-center py-4"
+    >
+      <div className="w-full flex items-center justify-between">
+        <button onClick={onBack} className="retro-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+          <ArrowLeft className="w-3.5 h-3.5" /> back
+        </button>
+        <span className="text-[11px] uppercase tracking-[0.25em]" style={{ color: 'var(--main-color)' }}>
+          arena // 1v1 showdown
+        </span>
+        <div className="w-16" />
+      </div>
+
+      <h2 className="font-pixel text-2xl sm:text-4xl" style={{ color: 'var(--text-color)' }}>
+        code <span style={{ color: 'var(--main-color)' }}>battle</span>
+      </h2>
+
+      <form onSubmit={runBattle} className="w-full grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 items-center">
+        <input
+          type="text"
+          value={user1}
+          onChange={(e) => setUser1(e.target.value)}
+          placeholder="player 1 (e.g. demo)"
+          className="retro-panel rounded-lg px-3 py-2.5 text-sm outline-none border focus:border-[var(--main-color)]"
+          style={{ backgroundColor: 'var(--sub-alt-color)', color: 'var(--text-color)' }}
+        />
+        <span className="font-pixel text-xs" style={{ color: 'var(--caret-color)' }}>
+          VS
+        </span>
+        <input
+          type="text"
+          value={user2}
+          onChange={(e) => setUser2(e.target.value)}
+          placeholder="player 2 (e.g. torvalds)"
+          className="retro-panel rounded-lg px-3 py-2.5 text-sm outline-none border focus:border-[var(--main-color)]"
+          style={{ backgroundColor: 'var(--sub-alt-color)', color: 'var(--text-color)' }}
+        />
+        <button
+          type="submit"
+          disabled={loading}
+          className="sm:col-span-3 retro-btn-primary py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer mt-1"
+        >
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Swords className="w-4 h-4" />}
+          {loading ? 'fetching fighters...' : 'start battle'}
+        </button>
+      </form>
+
+      {error && (
+        <div
+          className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg border"
+          style={{ color: 'var(--error-color)', borderColor: 'var(--error-color)', backgroundColor: 'var(--sub-alt-color)' }}
+        >
+          <AlertTriangle className="w-3.5 h-3.5" /> {error}
+        </div>
+      )}
+
+      {result && (
+        <div className="w-full space-y-3 mt-2">
+          {/* Winner Banner */}
+          <div
+            className="retro-panel rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3"
+            style={{ borderColor: 'var(--main-color)' }}
+          >
+            <div className="flex items-center gap-2.5">
+              <Trophy className="w-5 h-5" style={{ color: 'var(--main-color)' }} />
+              <div className="text-left">
+                <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+                  champion
+                </div>
+                <div className="text-lg font-bold" style={{ color: 'var(--main-color)' }}>
+                  @{winner.username}
+                </div>
+              </div>
+            </div>
+            <div className="text-xs font-bold" style={{ color: 'var(--text-color)' }}>
+              {winsA} — {winsB} rounds
+            </div>
+          </div>
+
+          {/* Comparison Bars */}
+          <div className="retro-panel rounded-xl p-4 space-y-3">
+            <div className="flex justify-between text-xs font-bold pb-2 border-b" style={{ borderColor: 'var(--border-color)' }}>
+              <span style={{ color: 'var(--main-color)' }}>@{result.a.username}</span>
+              <span style={{ color: 'var(--caret-color)' }}>@{result.b.username}</span>
+            </div>
+
+            {rows.map((r) => {
+              const total = r.a + r.b || 1;
+              const pctA = Math.round((r.a / total) * 100);
+              const winA = r.a > r.b;
+              const winB = r.b > r.a;
+              return (
+                <div key={r.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span style={{ color: winA ? 'var(--main-color)' : 'var(--sub-color)', fontWeight: winA ? 700 : 400 }}>
+                      {r.a.toLocaleString()}
+                      {r.suffix || ''}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--sub-color)' }}>
+                      {r.label}
+                    </span>
+                    <span style={{ color: winB ? 'var(--caret-color)' : 'var(--sub-color)', fontWeight: winB ? 700 : 400 }}>
+                      {r.b.toLocaleString()}
+                      {r.suffix || ''}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded overflow-hidden flex" style={{ backgroundColor: 'var(--bg-color)' }}>
+                    <div
+                      className="h-full transition-all duration-500"
+                      style={{ width: `${pctA}%`, backgroundColor: winA ? 'var(--main-color)' : 'var(--sub-color)' }}
+                    />
+                    <div
+                      className="h-full transition-all duration-500"
+                      style={{ width: `${100 - pctA}%`, backgroundColor: winB ? 'var(--caret-color)' : 'var(--border-color)' }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
