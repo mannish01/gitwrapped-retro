@@ -1,30 +1,11 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng, toBlob } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson, Share2, Trophy } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, Sparkles, Star, Copy, Share2, Trophy } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
 import ThemePicker from '../ThemePicker';
-
-function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, tier, powerScore, theme }) {
-  const esc = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="495" height="165" viewBox="0 0 495 165">
-  <rect width="495" height="165" rx="12" fill="${theme.bg}" stroke="${theme.main}" stroke-width="2"/>
-  <rect x="14" y="14" width="467" height="137" rx="8" fill="${theme.subAlt}" stroke="${theme.border}" stroke-width="1"/>
-  <text x="28" y="40" fill="${theme.main}" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700">@${esc(username)} // gitwrapped</text>
-  <text x="467" y="40" text-anchor="end" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="11">${esc(year)}</text>
-  <text x="28" y="60" fill="${theme.text}" font-family="ui-monospace, Menlo, monospace" font-size="11">${esc(archetype)} · ${esc(tier)} · ${esc(topLang)}</text>
-  <line x1="28" y1="72" x2="467" y2="72" stroke="${theme.border}" stroke-width="1"/>
-  <text x="28" y="96" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="10">COMMITS</text>
-  <text x="28" y="118" fill="${theme.main}" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">${esc(commits)}</text>
-  <text x="160" y="96" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="10">MAX STREAK</text>
-  <text x="160" y="118" fill="${theme.text}" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">${esc(streak)}d</text>
-  <text x="315" y="96" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="10">POWER SCORE</text>
-  <text x="315" y="118" fill="${theme.caret}" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">${esc(powerScore)}</text>
-  <text x="28" y="140" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="9">theme: ${esc(theme.name)} · gitwrapped-retro</text>
-</svg>`;
-}
 
 const STYLES = [
   { id: 'identity', label: 'identity', icon: CreditCard },
@@ -52,7 +33,6 @@ export default function SlideCardExport({ data }) {
   const [style, setStyle] = useState('trading');
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [copiedMd, setCopiedMd] = useState(false);
   const [copiedImg, setCopiedImg] = useState(false);
   const [lbStatus, setLbStatus] = useState(''); // '', 'loading', '#rank', or 'error'
 
@@ -111,26 +91,6 @@ export default function SlideCardExport({ data }) {
   const topRepos = (repo.topRepos || []).slice(0, 3);
   const unlockedCount = (g.achievements || []).filter((a) => a.unlocked).length;
   const starCount = TIER_STARS[g.tier] || 3;
-
-  const handleDownloadJson = () => {
-    const payload = {
-      username: data.username,
-      year: s.selectedYear || 'last_365_days',
-      stats: s,
-      gamified: g,
-      prAnalytics: pr,
-      repoAnalytics: repo,
-      languages: data.languages || [],
-      yearOverYear: data.yearOverYear || [],
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = `gitwrapped-${data.username}.json`;
-    link.href = url;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   const shareUrl = `https://gitwrapped-retro.mannish01.workers.dev/?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
 
@@ -197,17 +157,6 @@ export default function SlideCardExport({ data }) {
     }
   };
 
-  const handleCopyMarkdown = async () => {
-    const md = `[![@${data.username}'s GitWrapped](./gitwrapped-${data.username}-${activeTheme.id}.svg)](${shareUrl})`;
-    try {
-      await navigator.clipboard.writeText(md);
-      setCopiedMd(true);
-      setTimeout(() => setCopiedMd(false), 1800);
-    } catch {
-      // ignore
-    }
-  };
-
   // Last 14 weeks mini heatmap grid (14 cols x 7 rows) for the cards
   const miniWeeks = useMemo(() => {
     const days = (data.calendar || []).slice(-98);
@@ -235,27 +184,6 @@ export default function SlideCardExport({ data }) {
     } finally {
       setExporting(false);
     }
-  };
-
-  const handleDownloadSvg = () => {
-    const svg = buildReadmeSvg({
-      username: data.username,
-      year: s.selectedYear || '365d',
-      commits: (s.totalCommits || 0).toLocaleString(),
-      streak: s.longestStreak || 0,
-      topLang,
-      archetype: g.archetype || 'The Developer',
-      tier: g.tier || 'Builder',
-      powerScore: (g.powerScore || 0).toLocaleString(),
-      theme: activeTheme,
-    });
-    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = `gitwrapped-${data.username}-${activeTheme.id}.svg`;
-    link.href = url;
-    link.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -737,89 +665,60 @@ export default function SlideCardExport({ data }) {
         )}
       </div>
 
-      {/* Actions (matching home screen compact retro button style) */}
-      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-        <button
-          onClick={handleDownload}
-          disabled={exporting}
-          className="retro-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-        >
-          {saved ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-          {exporting ? 'exporting...' : saved ? 'downloaded' : `download ${style}`}
-        </button>
-        <button
-          onClick={handleCopyPng}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Copy card PNG image directly to clipboard"
-        >
-          {copiedImg ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />}
-          {copiedImg ? 'copied png' : 'copy png'}
-        </button>
-        <button
-          onClick={handleDownloadSvg}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Download standalone SVG widget for your GitHub profile README"
-        >
-          <FileCode2 className="w-3.5 h-3.5" style={{ color: 'var(--caret-color)' }} />
-          svg widget
-        </button>
-        <button
-          onClick={handleCopyMarkdown}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Copy ready-to-paste Markdown snippet for your GitHub README"
-        >
-          {copiedMd ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />}
-          {copiedMd ? 'copied md' : 'copy md'}
-        </button>
-        <button
-          onClick={handleDownloadJson}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Download calculated summary as JSON"
-        >
-          <FileJson className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
-          json
-        </button>
-        <button
-          onClick={() => window.print()}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Print or save as PDF"
-        >
-          <Printer className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
-          print / pdf
-        </button>
-        <button
-          onClick={() => handleSmartShare('x')}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Opens curated X post & copies your card PNG to clipboard"
-        >
-          <Share2 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
-          post on x
-        </button>
-        <button
-          onClick={() => handleSmartShare('linkedin')}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          title="Opens curated LinkedIn post & copies your card PNG to clipboard"
-        >
-          linkedin
-        </button>
+      {/* Primary spotlight CTA */}
+      <div className="flex flex-col items-center gap-3 pt-2 w-full">
         <button
           onClick={handleSubmitLeaderboard}
           disabled={lbStatus === 'loading'}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-          style={lbStatus.startsWith('ranked') ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+          className="retro-btn-primary px-6 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 tracking-wide transition-transform active:scale-[0.98]"
           title="Opt-in submit your score to the public leaderboard"
         >
-          <Trophy className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
-          {lbStatus === 'loading' ? 'submitting...' : lbStatus || 'submit rank'}
+          {lbStatus.startsWith('ranked') ? <Check className="w-4 h-4" /> : <Trophy className="w-4 h-4" />}
+          {lbStatus === 'loading' ? 'submitting...' : lbStatus || 'submit rank to leaderboard'}
         </button>
-        <button
-          onClick={() => setShowCardThemes((v) => !v)}
-          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          style={showCardThemes ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
-        >
-          <Palette className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
-          {activeTheme.name}
-        </button>
+
+        {/* Essential card actions */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            onClick={handleDownload}
+            disabled={exporting}
+            className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          >
+            {saved ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Download className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />}
+            {exporting ? 'exporting...' : saved ? 'downloaded' : 'download png'}
+          </button>
+          <button
+            onClick={handleCopyPng}
+            className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            title="Copy card PNG image directly to clipboard"
+          >
+            {copiedImg ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />}
+            {copiedImg ? 'copied png' : 'copy png'}
+          </button>
+          <button
+            onClick={() => handleSmartShare('x')}
+            className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            title="Opens curated X post & copies your card PNG to clipboard"
+          >
+            <Share2 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+            post on x
+          </button>
+          <button
+            onClick={() => handleSmartShare('linkedin')}
+            className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            title="Opens curated LinkedIn post & copies your card PNG to clipboard"
+          >
+            linkedin
+          </button>
+          <button
+            onClick={() => setShowCardThemes((v) => !v)}
+            className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            style={showCardThemes ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+          >
+            <Palette className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+            {activeTheme.name}
+          </button>
+        </div>
       </div>
 
       {shareTip && (
