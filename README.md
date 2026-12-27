@@ -19,7 +19,7 @@
 ![Themes](https://img.shields.io/badge/THEMES-22_%2B_CUSTOM-e2b714?style=for-the-badge&labelColor=2c2e31)
 
 **> enter any github username to view your commits, streaks, pull requests, and top repositories.**  
-_free-hand 3d code city · time machine · commit snake · live groq ai roast/hype · 1v1 battle · org wrapped_
+_interactive 3d code city · time machine · commit snake · live groq ai roast/hype · 10s story reel · global leaderboard · 1v1 battle_
 
 ### **[→ Launch Live App: gitwrapped-retro.mannish01.workers.dev](https://gitwrapped-retro.mannish01.workers.dev/)**
 
@@ -42,23 +42,24 @@ _free-hand 3d code city · time machine · commit snake · live groq ai roast/hy
 ## `[ 02 // CHAPTERS & MODES ]`
 
 ```text
-+-----+--------------------+--------------------------------------------------------------------+
-| ID  | MODULE             | DESCRIPTION                                                        |
-+-----+--------------------+--------------------------------------------------------------------+
-| 01  | STATS OVERVIEW     | hero commit counter, 5 gauge tiles, #1 language MCQ quiz, ticker   |
-| 02  | 3D CODE CITY       | drag freely to orbit 360° & tilt, scroll zoom, beacon, hover HUD   |
-| 03  | TIME MACHINE       | multi-year evolution bar chart, yoy delta, git-diff year compare   |
-| 04  | PR & REPO INTEL    | PR velocity + state filter, language donut, repo inspector modal   |
-| 05  | RHYTHM & HEATMAP   | 52-week grid + pointer tooltip, monthly wave, 24h chronotype pulse |
-| 06  | ARCHETYPE          | developer class, tier ladder, interactive Tier Goal Simulator      |
-| 07  | TROPHIES           | 12 unlockable achievements tagged common → mythic                  |
-| 08  | ARCADE             | playable Commit Snake on your last 28 weeks of contributions       |
-| 09  | ROAST / HYPE       | typewriter terminal verdict + on-demand Groq AI (`replay (ai)`)    |
-| 10  | CARD STUDIO        | Foil Card, Identity, Receipt, card-only themes, PNG/SVG/MD/JSON    |
-+-----+--------------------+--------------------------------------------------------------------+
-| VS  | 1V1 CODE BATTLE    | head-to-head showdown, YoY overlay chart, 2× PNG versus poster     |
-| ORG | ORG WRAPPED        | scan any GitHub org for top repos, stack breakdown, stars & forks  |
-+-----+--------------------+--------------------------------------------------------------------+
++-----+--------------------+---------------------------------------------------------------------+
+| ID  | MODULE             | DESCRIPTION                                                         |
++-----+--------------------+---------------------------------------------------------------------+
+| 01  | STATS OVERVIEW     | hero commit counter, 5 gauge tiles, #1 language MCQ quiz, ticker    |
+| 02  | 3D CODE CITY       | 360° orbit, 2-finger pinch zoom, click any tower to zoom & inspect  |
+| 03  | TIME MACHINE       | multi-year evolution bar chart, yoy delta, git-diff year compare    |
+| 04  | PR & REPO INTEL    | PR velocity + state filter, language donut, repo inspector modal    |
+| 05  | RHYTHM & HEATMAP   | 52-week grid + pointer tooltip, monthly wave, 24h local chronotype  |
+| 06  | ARCHETYPE & DNA    | class, tier ladder, Dev Twin & Polar Rival matchmaker + 1-click vs  |
+| 07  | TROPHIES           | 12 unlockable achievements tagged common → mythic                   |
+| 08  | ARCADE             | playable Commit Snake on your last 28 weeks of contributions        |
+| 09  | ROAST / HYPE       | instant local verdict + live Groq AI on `replay`                    |
+| 10  | CARD STUDIO        | Foil, Identity, Receipt, Magazine Cover, 10s .webm Reel, PNG/Share  |
++-----+--------------------+---------------------------------------------------------------------+
+| TOP | LEADERBOARD        | auto-ranked Top 50 podium, search, language pills, instant battle   |
+| VS  | 1V1 CODE BATTLE    | head-to-head showdown, YoY overlay, PNG poster, ?battle=a,b links   |
+| ORG | ORG WRAPPED        | scan any GitHub org for top repos, stack breakdown, stars & forks   |
++-----+--------------------+---------------------------------------------------------------------+
 ```
 
 ---
@@ -70,14 +71,15 @@ _free-hand 3d code city · time machine · commit snake · live groq ai roast/hy
                    │
                    ▼  (edge-first fetch with static fallback)
   [ Cloudflare Worker: worker.js ]
-     ├── GET  /api/stats?username=&year=   ──► GitHub REST API (GITHUB_TOKEN, 5k/hr)
-     │                                     ──► Multi-year Contributions API
+     ├── GET  /api/stats?username=&tz=     ──► GitHub REST API (GITHUB_TOKEN, 5k/hr)
+     │                                     ──► Multi-year Contributions + local tz
      │                                     ──► Edge Cache (10 min TTL)
      ├── GET  /api/org?org=                ──► GitHub Org API + Edge Cache (10 min)
+     ├── GET/POST /api/leaderboard         ──► Cloudflare KV (LEADERBOARD_KV, Top 50)
      ├── POST /api/ai                      ──► Groq AI (auto-discovered chat model)
      │                                     ──► Per-IP Rate Limit (5 req/min)
      │                                     ──► Edge Cache (15 min per user + mode)
-     └── /*                                ──► Static SPA Assets (./dist)
+     └── /*                                ──► Static SPA Assets + HTMLRewriter OG
 ```
 
 ---
@@ -135,10 +137,14 @@ $ npm run dev:cf
 
 ## `[ 07 // SHAREABLE DEEP LINKS ]`
 
-Every wrapped updates the URL so you can share your exact era and theme:
+Every wrapped and battle supports direct shareable URLs with era and theme preserved:
 
 ```text
+# Unwrap a user in a specific year & theme
 https://gitwrapped-retro.mannish01.workers.dev/?user=mannish01&year=2025&theme=matrix
+
+# Launch a direct 1v1 Code Battle matchup
+https://gitwrapped-retro.mannish01.workers.dev/?battle=mannish01,torvalds&theme=serika_dark
 ```
 
 ---

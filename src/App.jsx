@@ -275,6 +275,7 @@ export default function App() {
     const urlTheme = params.get('theme');
     const urlUser = params.get('user');
     const urlYear = params.get('year');
+    const urlBattle = params.get('battle');
     let hasSavedTheme = false;
     try {
       hasSavedTheme = !!localStorage.getItem('gw_retro_theme');
@@ -282,6 +283,14 @@ export default function App() {
       // ignore
     }
     if (urlTheme && !hasSavedTheme) selectTheme(urlTheme);
+    if (urlBattle) {
+      const [u1, u2] = urlBattle.split(',').map((v) => v.trim()).filter(Boolean);
+      if (u1 && u2) {
+        setBattlePreset({ user1: u1, user2: u2 });
+        setBattleMode(true);
+        return;
+      }
+    }
     if (urlUser) {
       setUsernameInput(urlUser);
       const yr = urlYear && /^\d{4}$/.test(urlYear) ? parseInt(urlYear, 10) : null;

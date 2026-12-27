@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import { Swords, Trophy, Loader2, AlertTriangle, ArrowLeft, Download, Check } from 'lucide-react';
+import { Swords, Trophy, Loader2, AlertTriangle, ArrowLeft, Download, Check, Link2, Share2 } from 'lucide-react';
 import { fetchGitHubWrapped } from '../lib/githubApi';
 import { useTheme } from '../lib/ThemeContext';
 import { playWarp } from '../lib/sfx';
@@ -15,6 +15,7 @@ export default function BattleView({ token, onBack, initialUsers = null }) {
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [savedPoster, setSavedPoster] = useState(false);
+  const [copiedChallenge, setCopiedChallenge] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
 
@@ -48,6 +49,27 @@ export default function BattleView({ token, onBack, initialUsers = null }) {
       runBattleWith(initialUsers.user1, initialUsers.user2);
     }
   }, [initialUsers?.user1, initialUsers?.user2]);
+
+  const challengeUrl = result
+    ? `https://gitwrapped-retro.mannish01.workers.dev/?battle=${encodeURIComponent(result.a.username)},${encodeURIComponent(result.b.username)}&theme=${encodeURIComponent(activeTheme.id)}`
+    : '';
+
+  const copyChallengeLink = async () => {
+    if (!challengeUrl) return;
+    try {
+      await navigator.clipboard.writeText(challengeUrl);
+      setCopiedChallenge(true);
+      setTimeout(() => setCopiedChallenge(false), 2200);
+    } catch {
+      // ignore
+    }
+  };
+
+  const shareChallengeX = () => {
+    if (!result) return;
+    const text = `⚔️ GitHub 1v1 Code Battle: @${result.a.username} vs @${result.b.username}\n\nWinner: @${winner.username} (${winsA}–${winsB} rounds)\n\nSee the full head-to-head or challenge a friend:\n${challengeUrl}\n\n#GitWrapped #GitHub #Dev`;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
 
   const downloadPoster = async () => {
     if (!posterRef.current || !result) return;
@@ -298,7 +320,7 @@ export default function BattleView({ token, onBack, initialUsers = null }) {
             </div>
           )}
           </div>
-          <div className="flex justify-center pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button
               onClick={downloadPoster}
               disabled={exporting}
@@ -306,6 +328,22 @@ export default function BattleView({ token, onBack, initialUsers = null }) {
             >
               {savedPoster ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Download className="w-3.5 h-3.5" />}
               {exporting ? 'exporting...' : savedPoster ? 'downloaded poster' : 'download versus png'}
+            </button>
+            <button
+              onClick={copyChallengeLink}
+              className="retro-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              title="Copy direct link opening straight into this 1v1 matchup"
+            >
+              {copiedChallenge ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+              {copiedChallenge ? 'challenge link copied!' : 'copy challenge link'}
+            </button>
+            <button
+              onClick={shareChallengeX}
+              className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+              title="Post this matchup on X"
+            >
+              <Share2 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+              share on x
             </button>
           </div>
         </div>
