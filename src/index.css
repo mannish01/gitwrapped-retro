@@ -78,14 +78,15 @@ body {
   color: var(--bg-color);
 }
 
-/* Background dot-grid + subtle radial glow */
+/* Ambient modern aurora + ultra-subtle dot grid */
 .retro-bg {
   position: fixed;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--main-color) 10%, transparent), transparent 44%),
-    radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--caret-color) 8%, transparent), transparent 46%),
+    radial-gradient(ellipse 65% 45% at 12% 10%, color-mix(in srgb, var(--main-color) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 90%, color-mix(in srgb, var(--caret-color) 14%, transparent), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 45%, color-mix(in srgb, var(--sub-alt-color) 40%, transparent), transparent 70%),
     var(--bg-color);
   transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -94,9 +95,9 @@ body {
   content: "";
   position: fixed;
   inset: 0;
-  background-image: radial-gradient(color-mix(in srgb, var(--sub-color) 32%, transparent) 1px, transparent 1px);
-  background-size: 26px 26px;
-  opacity: 0.28;
+  background-image: radial-gradient(color-mix(in srgb, var(--sub-color) 22%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.2;
   pointer-events: none;
 }
 
@@ -111,46 +112,68 @@ body {
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.09) 3px,
-    rgba(0, 0, 0, 0.09) 4px
+    rgba(0, 0, 0, 0.05) 3px,
+    rgba(0, 0, 0, 0.05) 4px
   );
-  opacity: 0.45;
+  opacity: 0.28;
 }
 
 [data-theme-mode='light'][data-crt='on'] body::before {
-  opacity: 0.14;
+  opacity: 0.1;
 }
 
+/* Modern sleek frosted glass surface (replaces chunky boxy look across all slides) */
 .retro-panel {
-  background-color: var(--sub-alt-color);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--bg-color) 60%, #000000);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--sub-alt-color) 62%, transparent) 0%,
+    color-mix(in srgb, var(--bg-color) 46%, transparent) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent);
+  box-shadow:
+    0 12px 36px -18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 color-mix(in srgb, var(--text-color) 8%, transparent);
 }
 
 .retro-btn {
-  background-color: var(--sub-alt-color);
-  border: 1px solid var(--border-color);
+  background-color: color-mix(in srgb, var(--sub-alt-color) 60%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
   color: var(--text-color);
+  transition: transform 0.18s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.retro-btn:hover {
+.retro-btn:hover:not(:disabled) {
   border-color: var(--main-color);
   color: var(--main-color);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--main-color) 45%, transparent);
 }
 
 .retro-btn-primary {
-  background-color: var(--main-color);
-  border: 1px solid var(--main-color);
+  background: linear-gradient(
+    135deg,
+    var(--main-color) 0%,
+    color-mix(in srgb, var(--main-color) 86%, var(--caret-color)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--main-color) 90%, transparent);
   color: var(--bg-color);
+  box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--main-color) 65%, transparent);
+  transition: transform 0.18s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
 
-.retro-btn-primary:hover {
-  filter: brightness(1.08);
+.retro-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--main-color) 75%, transparent);
 }
 
 .retro-chip {
-  background-color: color-mix(in srgb, var(--bg-color) 65%, transparent);
-  border: 1px solid var(--border-color);
+  background-color: color-mix(in srgb, var(--sub-alt-color) 45%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent);
   color: var(--sub-color);
 }
 

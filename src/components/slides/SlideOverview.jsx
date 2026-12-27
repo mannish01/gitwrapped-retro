@@ -82,21 +82,25 @@ export default function SlideOverview({ data }) {
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-2xl">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-6 w-full max-w-2xl py-2">
         {metrics.map((m, i) => (
           <motion.div
             key={m.key}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
-            className="retro-panel rounded-xl p-4"
+            className="flex flex-col items-center pb-4 border-b"
+            style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}
           >
-            <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+            <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
               {m.key}
             </div>
             <div
-              className="text-2xl sm:text-3xl font-bold mt-1.5"
-              style={{ color: m.accent ? 'var(--main-color)' : 'var(--text-color)' }}
+              className={`font-bold mt-2 tracking-tight ${m.accent ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}`}
+              style={{
+                color: m.accent ? 'var(--main-color)' : 'var(--text-color)',
+                textShadow: m.accent ? '0 0 28px color-mix(in srgb, var(--main-color) 35%, transparent)' : 'none',
+              }}
             >
               <Counter value={m.val} />
               {m.suffix || ''}
