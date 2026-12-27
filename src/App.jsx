@@ -529,7 +529,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0">
           {(wrapped || battleMode || orgMode || lbMode) && (
             <button
               onClick={() => {
@@ -543,24 +543,6 @@ export default function App() {
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">home</span>
-            </button>
-          )}
-          <button
-            onClick={toggleMusic}
-            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
-            style={musicOn ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
-            title="Toggle procedural theme-aware soundtrack"
-          >
-            {musicOn ? <Music className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-          </button>
-          {wrapped && (
-            <button
-              onClick={copyShareLink}
-              className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
-              title="Copy shareable link with active theme"
-            >
-              {linkCopied ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Share2 className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{linkCopied ? 'copied' : 'share'}</span>
             </button>
           )}
           <button
@@ -604,44 +586,67 @@ export default function App() {
             <Swords className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">battle</span>
           </button>
+
+          <span className="hidden sm:block w-px h-4 mx-0.5" style={{ backgroundColor: 'var(--border-color)' }} />
+
+          <button
+            onClick={toggleMusic}
+            className="retro-btn p-1.5 rounded-lg text-[11px] flex items-center justify-center cursor-pointer"
+            style={musicOn ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+            title="Toggle procedural theme-aware soundtrack"
+          >
+            {musicOn ? <Music className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+          {wrapped && (
+            <button
+              onClick={copyShareLink}
+              className="retro-btn p-1.5 rounded-lg text-[11px] flex items-center justify-center cursor-pointer"
+              title="Copy shareable link with active theme"
+            >
+              {linkCopied ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Share2 className="w-3.5 h-3.5" />}
+            </button>
+          )}
           <button
             onClick={() => setShowTokenModal(true)}
-            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            className="retro-btn p-1.5 rounded-lg text-[11px] flex items-center justify-center cursor-pointer relative"
             style={token ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
-            title="Optional GitHub Token"
+            title={token ? 'GitHub Token set' : 'Optional GitHub Token'}
           >
             <KeyRound className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{token ? 'token set' : 'token'}</span>
           </button>
-          <a
-            href="https://github.com/mannish01/gitwrapped-retro"
-            target="_blank"
-            rel="noreferrer"
-            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
-            title="Star gitwrapped-retro on GitHub"
-          >
-            <Star className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
-            <span className="hidden sm:inline">star</span>
-            {repoStars !== null && (
-              <span
-                className="tabular-nums pl-1.5 border-l text-[10px] font-bold"
-                style={{ borderColor: 'var(--border-color)', color: 'var(--main-color)' }}
-              >
-                {repoStars.toLocaleString()}
-              </span>
-            )}
-          </a>
           <button
             onClick={openPicker}
-            className="retro-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 sm:gap-2 cursor-pointer"
-            title="Switch theme (T or Ctrl+K)"
+            className="retro-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            title={`Switch theme: ${savedTheme.name} (T or Ctrl+K)`}
           >
             <Palette className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--main-color)' }} />
-            <span className="hidden md:inline max-w-[100px] truncate">{savedTheme.name}</span>
+            <span className="hidden md:inline max-w-[92px] truncate">{savedTheme.name}</span>
           </button>
         </div>
         </div>
       </header>
+
+      {/* Top-right floating Star button just below navbar */}
+      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 flex justify-end pt-1 pb-2 z-20">
+        <a
+          href="https://github.com/mannish01/gitwrapped-retro"
+          target="_blank"
+          rel="noreferrer"
+          className="retro-btn px-2.5 py-1 rounded-full text-[11px] inline-flex items-center gap-1.5 cursor-pointer"
+          title="Star gitwrapped-retro on GitHub"
+        >
+          <Star className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+          <span>star on github</span>
+          {repoStars !== null && (
+            <span
+              className="tabular-nums pl-1.5 border-l text-[10px] font-bold"
+              style={{ borderColor: 'var(--border-color)', color: 'var(--main-color)' }}
+            >
+              {repoStars.toLocaleString()}
+            </span>
+          )}
+        </a>
+      </div>
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-6 z-10 w-full max-w-6xl mx-auto">
