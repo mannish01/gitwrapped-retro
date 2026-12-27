@@ -49,6 +49,9 @@ export default function SlideCodeCity({ data }) {
     moved: 0,
     lastX: 0,
     lastY: 0,
+    pointers: new Map(),
+    pinchDist: 0,
+    pinching: false,
   });
 
   const [animateWave, setAnimateWave] = useState(true);
@@ -318,17 +321,55 @@ export default function SlideCodeCity({ data }) {
     return () => cancelAnimationFrame(rafId);
   }, [grid, weeks, maxCount, peakDay, animateWave, autoOrbit, beacon, hovered, selected, activeTheme]);
 
+  const getPinchDistance = (pointers) => {
+    const pts = Array.from(pointers.values());
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  };
+
   const handlePointerDown = (e) => {
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    camRef.current.dragging = true;
-    camRef.current.moved = 0;
-    camRef.current.lastX = e.clientX;
-    camRef.current.lastY = e.clientY;
+    const cam = camRef.current;
+    cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (cam.pointers.size >= 2) {
+      cam.pinching = true;
+      cam.dragging = false;
+      cam.pinchDist = getPinchDistance(cam.pointers);
+      setHovered(null);
+      setIsDragging(false);
+      return;
+    }
+
+    cam.pinching = false;
+    cam.dragging = true;
+    cam.moved = 0;
+    cam.lastX = e.clientX;
+    cam.lastY = e.clientY;
     setIsDragging(true);
   };
 
   const handlePointerMove = (e) => {
     const cam = camRef.current;
+    if (cam.pointers.has(e.pointerId)) {
+      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    // Two-finger pinch-to-zoom on mobile/touch devices
+    if (cam.pointers.size >= 2) {
+      const dist = getPinchDistance(cam.pointers);
+      if (cam.pinchDist > 0 && dist > 0) {
+        const scaleFactor = dist / cam.pinchDist;
+        const nextZoom = Math.max(0.55, Math.min(2.2, cam.zoom * scaleFactor));
+        cam.zoom = nextZoom;
+        cam.targetZoom = nextZoom;
+      }
+      cam.pinchDist = dist;
+      cam.pinching = true;
+      setHovered(null);
+      return;
+    }
+
     if (cam.dragging) {
       const dx = e.clientX - cam.lastX;
       const dy = e.clientY - cam.lastY;
@@ -357,9 +398,34 @@ export default function SlideCodeCity({ data }) {
     setHovered(found);
   };
 
-  const handlePointerUp = (e) => {
+  const handlePointerUp = (e, allowTap = true) => {
     const cam = camRef.current;
-    const wasTap = cam.dragging && cam.moved < 6;
+    const wasPinching = cam.pinching || cam.pointers.size >= 2;
+    const wasTap = allowTap && !wasPinching && cam.dragging && cam.moved < 6;
+
+    if (e?.pointerId !== undefined) {
+      cam.pointers.delete(e.pointerId);
+    } else {
+      cam.pointers.clear();
+    }
+
+    if (cam.pointers.size < 2) {
+      cam.pinchDist = 0;
+    }
+
+    // If one finger remains after a pinch, transition cleanly back to orbiting
+    if (cam.pointers.size === 1) {
+      const remaining = Array.from(cam.pointers.values())[0];
+      cam.pinching = false;
+      cam.dragging = true;
+      cam.moved = 10; // prevent tap selection after pinch lift
+      cam.lastX = remaining.x;
+      cam.lastY = remaining.y;
+      setIsDragging(true);
+      return;
+    }
+
+    cam.pinching = false;
     cam.dragging = false;
     setIsDragging(false);
 
@@ -453,13 +519,13 @@ export default function SlideCodeCity({ data }) {
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onPointerLeave={() => {
-            handlePointerUp();
+          onPointerCancel={(e) => handlePointerUp(e, false)}
+          onPointerLeave={(e) => {
+            handlePointerUp(e, false);
             setHovered(null);
           }}
           onWheel={handleWheel}
-          className={`w-full h-full block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+          className={`w-full h-full block touch-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         />
 
         {/* Subtle Floating HUD left */}
