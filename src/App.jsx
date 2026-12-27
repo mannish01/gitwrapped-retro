@@ -552,9 +552,29 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            {/* Bottom Navigation (Sequential Prev / Next Only) */}
-            <div className="w-full max-w-md flex flex-col items-center gap-3 pt-2">
-              {/* Progress Bar */}
+            {/* Fixed Side Prev / Next Buttons (Desktop — never shifts with content height) */}
+            <button
+              onClick={prevSlide}
+              disabled={slideIndex === 0}
+              aria-label="Previous slide"
+              title="Previous (←)"
+              className="hidden md:flex fixed left-5 top-1/2 -translate-y-1/2 z-30 retro-btn w-11 h-11 rounded-full items-center justify-center cursor-pointer disabled:opacity-25 hover:scale-105 active:scale-95 transition-transform shadow-lg"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+
+            <button
+              onClick={nextSlide}
+              disabled={slideIndex === SLIDE_LABELS.length - 1}
+              aria-label="Next slide"
+              title="Next (→)"
+              className="hidden md:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 retro-btn-primary w-11 h-11 rounded-full items-center justify-center cursor-pointer disabled:opacity-25 hover:scale-105 active:scale-95 transition-transform shadow-lg"
+            >
+              <ArrowRight className="w-5 h-5" />
+            </button>
+
+            {/* Bottom Progress Indicator + Mobile Prev / Next */}
+            <div className="w-full max-w-md flex flex-col items-center gap-2.5 pt-2">
               <div className="w-full h-1 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--sub-alt-color)' }}>
                 <motion.div
                   className="h-full rounded-full"
@@ -564,7 +584,11 @@ export default function App() {
                 />
               </div>
 
-              <div className="flex items-center justify-between w-full gap-3">
+              <span className="text-[11px] tabular-nums" style={{ color: 'var(--sub-color)' }}>
+                {slideIndex + 1} / {SLIDE_LABELS.length}
+              </span>
+
+              <div className="flex md:hidden items-center justify-between w-full gap-3 pt-1">
                 <button
                   onClick={prevSlide}
                   disabled={slideIndex === 0}
@@ -572,9 +596,6 @@ export default function App() {
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> prev
                 </button>
-                <span className="text-[11px] tabular-nums" style={{ color: 'var(--sub-color)' }}>
-                  {slideIndex + 1} / {SLIDE_LABELS.length}
-                </span>
                 <button
                   onClick={nextSlide}
                   disabled={slideIndex === SLIDE_LABELS.length - 1}
