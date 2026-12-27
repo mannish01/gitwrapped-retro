@@ -679,9 +679,9 @@ export default function SlideCardExport({ data, rank = null, onOpenLeaderboard }
 
             {/* Oversized editorial masthead */}
             <div
-              className="font-pixel font-bold text-center tracking-tight leading-none py-2 select-none"
+              className="font-pixel font-bold text-center tracking-tight leading-none py-2.5 select-none whitespace-nowrap"
               style={{
-                fontSize: 'clamp(2.2rem, 11vw, 3.05rem)',
+                fontSize: 'clamp(1.6rem, 7.4vw, 2.15rem)',
                 color: activeTheme.main,
               }}
             >
