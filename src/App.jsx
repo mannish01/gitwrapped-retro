@@ -461,75 +461,59 @@ export default function App() {
                 </div>
               )}
 
-              <div className="flex items-center justify-center gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     setUsernameInput('demo');
                     loadUser('demo');
                   }}
-                  className="underline cursor-pointer"
-                  style={{ color: 'var(--main-color)' }}
+                  className="retro-panel rounded-xl px-4 py-3 flex items-center gap-3 text-left cursor-pointer group hover:-translate-y-0.5 transition-all"
+                  style={{ borderColor: 'var(--main-color)' }}
                 >
-                  try interactive demo
+                  <div
+                    className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: 'var(--main-color)', color: 'var(--bg-color)' }}
+                  >
+                    <Zap className="w-4 h-4 fill-current" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold tracking-wide" style={{ color: 'var(--main-color)' }}>
+                      interactive demo
+                    </div>
+                    <div className="text-[10px] truncate" style={{ color: 'var(--sub-color)' }}>
+                      instant showcase · no api limit
+                    </div>
+                  </div>
                 </button>
-                <span style={{ color: 'var(--sub-color)' }}>·</span>
+
                 <button
                   type="button"
                   onClick={() => setBattleMode(true)}
-                  className="cursor-pointer hover:underline inline-flex items-center gap-1"
-                  style={{ color: 'var(--caret-color)' }}
+                  className="retro-panel rounded-xl px-4 py-3 flex items-center gap-3 text-left cursor-pointer group hover:-translate-y-0.5 transition-all"
+                  style={{ borderColor: 'var(--border-color)' }}
                 >
-                  <Swords className="w-3 h-3" /> 1v1 battle
-                </button>
-                <span style={{ color: 'var(--sub-color)' }}>·</span>
-                <button
-                  type="button"
-                  onClick={openPicker}
-                  className="cursor-pointer hover:underline"
-                  style={{ color: 'var(--sub-color)' }}
-                >
-                  press [t] to switch theme
+                  <div
+                    className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border"
+                    style={{
+                      backgroundColor: 'var(--bg-color)',
+                      borderColor: 'var(--caret-color)',
+                      color: 'var(--caret-color)',
+                    }}
+                  >
+                    <Swords className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold tracking-wide" style={{ color: 'var(--text-color)' }}>
+                      1v1 code battle
+                    </div>
+                    <div className="text-[10px] truncate" style={{ color: 'var(--sub-color)' }}>
+                      compare any 2 developers
+                    </div>
+                  </div>
                 </button>
               </div>
             </form>
-
-            {/* Quick live Monkeytype-inspired theme strip */}
-            <div className="w-full pt-4">
-              <div className="text-[10px] uppercase tracking-widest mb-2.5" style={{ color: 'var(--sub-color)' }}>
-                instant theme preview
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {themes.slice(0, 10).map((t) => {
-                  const active = t.id === savedTheme.id;
-                  return (
-                    <button
-                      key={t.id}
-                      onClick={() => {
-                        selectTheme(t.id);
-                        if (sfxEnabled) playSwitch();
-                      }}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer"
-                      style={{
-                        backgroundColor: t.bg,
-                        color: t.main,
-                        borderColor: active ? t.main : 'rgba(128,128,128,0.28)',
-                        boxShadow: active ? `0 0 0 1px ${t.main}` : 'none',
-                      }}
-                    >
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.main }} />
-                      {t.name}
-                    </button>
-                  );
-                })}
-                <button
-                  onClick={openPicker}
-                  className="px-2.5 py-1 rounded-full text-[11px] border cursor-pointer retro-btn"
-                >
-                  +{themes.length - 10} more
-                </button>
-              </div>
-            </div>
           </motion.div>
         ) : (
           <div className="w-full flex flex-col items-center gap-4">
@@ -630,6 +614,54 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {/* Fixed Bottom Theme Bar (Home View) */}
+      {!wrapped && !battleMode && !orgMode && (
+        <div
+          className="fixed bottom-9 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-4xl rounded-xl border px-3 py-2 backdrop-blur-md shadow-xl"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 88%, transparent)',
+            borderColor: 'var(--border-color)',
+          }}
+        >
+          <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
+            <span
+              className="text-[10px] uppercase tracking-widest shrink-0 pr-2 border-r mr-1"
+              style={{ color: 'var(--sub-color)', borderColor: 'var(--border-color)' }}
+            >
+              themes
+            </span>
+            {themes.slice(0, 12).map((t) => {
+              const active = t.id === savedTheme.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    selectTheme(t.id);
+                    if (sfxEnabled) playSwitch();
+                  }}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border shrink-0 cursor-pointer"
+                  style={{
+                    backgroundColor: t.bg,
+                    color: t.main,
+                    borderColor: active ? t.main : 'rgba(128,128,128,0.28)',
+                    boxShadow: active ? `0 0 0 1px ${t.main}` : 'none',
+                  }}
+                >
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.main }} />
+                  {t.name}
+                </button>
+              );
+            })}
+            <button
+              onClick={openPicker}
+              className="px-2.5 py-1 rounded-full text-[11px] border shrink-0 cursor-pointer retro-btn"
+            >
+              +{themes.length - 12} more
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Subtle Monkeytype-style footer hints */}
       <footer
