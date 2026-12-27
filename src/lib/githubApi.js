@@ -230,10 +230,39 @@ export function buildDemoData(year = null) {
   };
 }
 
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+function readCache(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - parsed.ts > CACHE_TTL_MS) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(key, data) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // ignore quota errors
+  }
+}
+
 export async function fetchGitHubWrapped(username, { year = null, token = '' } = {}) {
   const cleanUser = username.trim().replace(/^@/, '');
   if (!cleanUser) throw new Error('Enter a GitHub username');
   if (cleanUser.toLowerCase() === 'demo') return buildDemoData(year);
+
+  const cacheKey = `gw_cache_${cleanUser.toLowerCase()}_${year || '365d'}_${token ? 'auth' : 'pub'}`;
+  const cached = readCache(cacheKey);
+  if (cached) return cached;
 
   const headers = { Accept: 'application/vnd.github+json' };
   const cleanToken = (token || '').trim();
@@ -516,7 +545,7 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
     currentYear,
   };
 
-  return {
+  const result = {
     isDemo: false,
     username: profile.login,
     name: profile.name || profile.login,
@@ -534,4 +563,7 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
     commitCraft,
     gamified: buildGamification({ stats, languages, prAnalytics, repoAnalytics }),
   };
+
+  writeCache(cacheKey, result);
+  return result;
 }
