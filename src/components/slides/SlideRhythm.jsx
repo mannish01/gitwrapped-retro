@@ -8,6 +8,7 @@ export default function SlideRhythm({ data }) {
   const s = data.stats || {};
   const weekdayData = s.weekdayData || [];
   const monthData = s.monthData || [];
+  const hourlyData = data.hourlyData || [];
 
   const weeks = useMemo(() => {
     const days = data.calendar || [];
@@ -148,6 +149,52 @@ export default function SlideRhythm({ data }) {
                   fillOpacity={0.18}
                 />
               </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {/* Hourly Pulse / Chronotype Chart */}
+      {hourlyData.some((h) => h.count > 0) && (
+        <div className="retro-panel rounded-xl p-4 w-full">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-widest mb-2">
+            <span style={{ color: 'var(--sub-color)' }}>time-of-day pulse</span>
+            <span style={{ color: 'var(--main-color)' }}>
+              {data.chronotype} · peak {String(data.peakHour ?? 0).padStart(2, '0')}:00
+            </span>
+          </div>
+          <div className="h-24 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={hourlyData}>
+                <XAxis
+                  dataKey="hour"
+                  interval={3}
+                  stroke={activeTheme.sub}
+                  tick={{ fill: activeTheme.sub, fontSize: 9, fontFamily: 'JetBrains Mono' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(128,128,128,0.1)' }}
+                  contentStyle={{
+                    backgroundColor: activeTheme.bg,
+                    border: `1px solid ${activeTheme.main}`,
+                    borderRadius: '8px',
+                    fontFamily: 'JetBrains Mono',
+                    fontSize: '11px',
+                    color: activeTheme.text,
+                  }}
+                />
+                <Bar dataKey="count" radius={[2, 2, 0, 0]}>
+                  {hourlyData.map((entry, idx) => (
+                    <Cell
+                      key={entry.hour}
+                      fill={idx === data.peakHour ? activeTheme.caret : activeTheme.main}
+                      fillOpacity={idx === data.peakHour ? 1 : 0.6}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>

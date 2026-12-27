@@ -210,6 +210,13 @@ export function buildDemoData(year = null) {
     ],
   };
 
+  const hourlyData = Array.from({ length: 24 }).map((_, h) => ({
+    hour: `${String(h).padStart(2, '0')}h`,
+    count: Math.max(0, Math.round(Math.sin((h - 14) * 0.35) * 8 + (h >= 21 || h <= 2 ? 11 : 4))),
+  }));
+  const peakHour = 23;
+  const chronotype = 'Night Owl';
+
   return {
     isDemo: true,
     username: 'demo-dev',
@@ -226,6 +233,9 @@ export function buildDemoData(year = null) {
     prAnalytics,
     repoAnalytics,
     commitCraft,
+    hourlyData,
+    peakHour,
+    chronotype,
     gamified: buildGamification({ stats, languages, prAnalytics, repoAnalytics }),
   };
 }
@@ -289,18 +299,43 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   const prSearch = prsRes.ok ? await prsRes.json() : { items: [] };
   const publicEvents = eventsRes.ok ? await eventsRes.json() : [];
 
-  // Analyze commit message style from public PushEvents
+  // Analyze commit message style & time-of-day chronotype from public PushEvents
   const headlines = [];
+  const hourCounts = new Array(24).fill(0);
   if (Array.isArray(publicEvents)) {
     publicEvents.forEach((ev) => {
-      if (ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits)) {
-        ev.payload.commits.forEach((c) => {
-          const line = (c.message || '').split('\n')[0].trim();
-          if (line && !line.startsWith('Merge ')) headlines.push(line);
-        });
+      if (ev.type === 'PushEvent') {
+        if (ev.created_at) {
+          const hr = new Date(ev.created_at).getHours();
+          if (hr >= 0 && hr < 24) hourCounts[hr] += Math.max(1, ev.payload?.commits?.length || 1);
+        }
+        if (Array.isArray(ev.payload?.commits)) {
+          ev.payload.commits.forEach((c) => {
+            const line = (c.message || '').split('\n')[0].trim();
+            if (line && !line.startsWith('Merge ')) headlines.push(line);
+          });
+        }
       }
     });
   }
+  let peakHour = 14;
+  hourCounts.forEach((c, h) => {
+    if (c > hourCounts[peakHour]) peakHour = h;
+  });
+  const hourlyData = hourCounts.map((count, h) => ({
+    hour: `${String(h).padStart(2, '0')}h`,
+    count,
+  }));
+  const chronotype =
+    hourCounts.reduce((a, b) => a + b, 0) === 0
+      ? 'Balanced Coder'
+      : peakHour >= 22 || peakHour <= 4
+      ? 'Night Owl'
+      : peakHour >= 5 && peakHour <= 10
+      ? 'Early Bird'
+      : peakHour >= 11 && peakHour <= 17
+      ? 'Daytime Builder'
+      : 'Evening Sprinter';
   const convRe = /^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\(.+\))?!?:/i;
   const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'to', 'in', 'on', 'of', 'a', 'an', 'is', 'add', 'update']);
   const wordCounts = {};
@@ -561,6 +596,9 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
     prAnalytics,
     repoAnalytics,
     commitCraft,
+    hourlyData,
+    peakHour,
+    chronotype,
     gamified: buildGamification({ stats, languages, prAnalytics, repoAnalytics }),
   };
 

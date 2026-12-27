@@ -17,12 +17,15 @@ import {
   Building2,
   Music,
   VolumeX,
+  Play,
+  Pause,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
 import { playSwitch, playWarp } from './lib/sfx';
 import { retroSynth } from './lib/synth';
 import ThemePicker from './components/ThemePicker';
+import ShortcutModal from './components/ShortcutModal';
 import BattleView from './components/BattleView';
 import OrgView from './components/OrgView';
 import SlideOverview from './components/slides/SlideOverview';
@@ -76,6 +79,8 @@ export default function App() {
   const [battleMode, setBattleMode] = useState(false);
   const [orgMode, setOrgMode] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
@@ -252,15 +257,42 @@ export default function App() {
     }
   };
 
+  // Story auto-play timer (advances slide every 6s)
   useEffect(() => {
-    if (!wrapped) return;
+    if (!autoPlay || !wrapped) return;
+    const id = setInterval(() => {
+      setSlideDir(1);
+      setSlideIndex((i) => {
+        if (i >= SLIDE_LABELS.length - 1) {
+          setAutoPlay(false);
+          return i;
+        }
+        return i + 1;
+      });
+    }, 6000);
+    return () => clearInterval(id);
+  }, [autoPlay, wrapped]);
+
+  useEffect(() => {
     const onKey = (e) => {
       const tag = e.target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setShowShortcuts((v) => !v);
+        return;
+      }
+      if (!wrapped) return;
       if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === ' ') {
+        e.preventDefault();
+        setAutoPlay((p) => !p);
+      } else if (e.key === 'ArrowRight') nextSlide();
       else if (e.key === 'ArrowLeft') prevSlide();
-      else if (e.key === 'Escape') setWrapped(null);
+      else if (e.key === 'Escape') {
+        setAutoPlay(false);
+        setWrapped(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -298,6 +330,7 @@ export default function App() {
     <div className="min-h-dvh flex flex-col relative font-mono">
       <div className="retro-bg" />
       <ThemePicker />
+      <ShortcutModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
 
       {/* Token Modal */}
       <AnimatePresence>
@@ -731,9 +764,20 @@ export default function App() {
                 />
               </div>
 
-              <span className="text-[11px] tabular-nums" style={{ color: 'var(--sub-color)' }}>
-                {slideIndex + 1} / {SLIDE_LABELS.length}
-              </span>
+              <div className="flex items-center gap-3 text-[11px]" style={{ color: 'var(--sub-color)' }}>
+                <span className="tabular-nums">
+                  {slideIndex + 1} / {SLIDE_LABELS.length}
+                </span>
+                <button
+                  onClick={() => setAutoPlay((p) => !p)}
+                  className="retro-btn px-2 py-0.5 rounded inline-flex items-center gap-1 cursor-pointer text-[10px]"
+                  style={autoPlay ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+                  title="Toggle story auto-play (Space)"
+                >
+                  {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                  {autoPlay ? 'pause' : 'autoplay'}
+                </button>
+              </div>
 
               <div className="flex md:hidden items-center justify-between w-full gap-3 pt-1">
                 <button
@@ -760,9 +804,12 @@ export default function App() {
       <footer className="w-full z-10" style={{ color: 'var(--sub-color)' }}>
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
           <div className="flex items-center gap-3">
-            <span>[t] / [ctrl+k] theme</span>
-            <span>[←/→] slide</span>
-            <span>[esc] home</span>
+            <span>[t] theme</span>
+            <span>[shift+←/→] cycle</span>
+            <span>[space] autoplay</span>
+            <button onClick={() => setShowShortcuts(true)} className="underline cursor-pointer hover:opacity-80">
+              [?] shortcuts
+            </button>
           </div>
           <div>
             theme: <span style={{ color: 'var(--main-color)' }}>{savedTheme.name}</span>
