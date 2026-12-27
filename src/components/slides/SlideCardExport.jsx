@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng, toBlob } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, Sparkles, Star, Copy, Share2, Trophy, Film } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, Sparkles, Star, Copy, Share2, Trophy, Film, Newspaper } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
@@ -12,6 +12,7 @@ const STYLES = [
   { id: 'identity', label: 'identity', icon: CreditCard },
   { id: 'receipt', label: 'receipt', icon: Receipt },
   { id: 'trading', label: 'foil card', icon: Shield },
+  { id: 'magazine', label: 'magazine', icon: Newspaper },
 ];
 
 const TIER_STARS = {
@@ -187,7 +188,7 @@ export default function SlideCardExport({ data, rank = null, onOpenLeaderboard }
     >
       {/* Style Switcher */}
       <div
-        className="inline-flex p-1 rounded-lg border gap-1"
+        className="inline-flex flex-wrap justify-center p-1 rounded-lg border gap-1 max-w-full"
         style={{ backgroundColor: 'var(--sub-alt-color)', borderColor: 'var(--border-color)' }}
       >
         {STYLES.map((item) => {
@@ -197,7 +198,7 @@ export default function SlideCardExport({ data, rank = null, onOpenLeaderboard }
             <button
               key={item.id}
               onClick={() => setStyle(item.id)}
-              className="px-2.5 sm:px-3.5 py-1.5 rounded text-[11px] sm:text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-2 sm:px-3.5 py-1.5 rounded text-[10px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap"
               style={{
                 backgroundColor: active ? 'var(--main-color)' : 'transparent',
                 color: active ? 'var(--bg-color)' : 'var(--sub-color)',
@@ -651,6 +652,129 @@ export default function SlideCardExport({ data, rank = null, onOpenLeaderboard }
                 >
                   <span>ED.{s.selectedYear || '365D'} // #{String(unlockedCount).padStart(2, '0')} TRF</span>
                   <span style={{ color: activeTheme.main }}>{activeTheme.name}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {style === 'magazine' && (
+          <div
+            className="relative w-full max-w-[348px] sm:max-w-[380px] sm:w-[380px] rounded-[18px] p-5 text-left font-mono overflow-hidden border-2"
+            style={{
+              backgroundColor: activeTheme.bg,
+              borderColor: activeTheme.main,
+              color: activeTheme.text,
+            }}
+          >
+            {/* Issue meta bar */}
+            <div
+              className="flex items-center justify-between text-[9px] uppercase tracking-[0.22em] pb-1.5 border-b"
+              style={{ borderColor: activeTheme.border, color: activeTheme.sub }}
+            >
+              <span>VOL. {s.selectedYear || '2026'}</span>
+              <span style={{ color: activeTheme.caret }}>DEV OF THE YEAR</span>
+              <span>NO. {String(unlockedCount).padStart(2, '0')}</span>
+            </div>
+
+            {/* Oversized editorial masthead */}
+            <div
+              className="font-pixel font-bold text-center tracking-tight leading-none py-2 select-none"
+              style={{
+                fontSize: 'clamp(2.2rem, 11vw, 3.05rem)',
+                color: activeTheme.main,
+              }}
+            >
+              GITWRAPPED
+            </div>
+
+            {/* Portrait frame */}
+            <div
+              className="relative rounded-xl overflow-hidden border p-4 flex flex-col items-center justify-center mb-3.5"
+              style={{
+                backgroundColor: activeTheme.subAlt,
+                borderColor: activeTheme.border,
+              }}
+            >
+              <div
+                className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest"
+                style={{ backgroundColor: activeTheme.main, color: activeTheme.bg }}
+              >
+                {topLang}
+              </div>
+              <div
+                className="absolute top-2.5 right-2.5 text-[9px] font-bold uppercase tracking-widest"
+                style={{ color: activeTheme.caret }}
+              >
+                {g.tier || 'Builder'}
+              </div>
+
+              {data.avatarUrl ? (
+                <img
+                  src={data.avatarUrl}
+                  alt={data.username}
+                  className="w-24 h-24 rounded-full object-cover border-2 my-3"
+                  style={{ borderColor: activeTheme.main }}
+                />
+              ) : (
+                <div
+                  className="w-24 h-24 rounded-full flex items-center justify-center font-pixel text-2xl font-bold border-2 my-3"
+                  style={{
+                    borderColor: activeTheme.main,
+                    backgroundColor: activeTheme.bg,
+                    color: activeTheme.main,
+                  }}
+                >
+                  {String(data.username || 'DEV').slice(0, 2).toUpperCase()}
+                </div>
+              )}
+
+              <div className="text-[11px] uppercase tracking-[0.2em]" style={{ color: activeTheme.sub }}>
+                featuring
+              </div>
+              <div className="font-bold text-lg tracking-tight leading-tight mt-0.5" style={{ color: activeTheme.text }}>
+                @{data.username}
+              </div>
+              <div
+                className="font-pixel text-sm mt-1 uppercase tracking-wider"
+                style={{ color: activeTheme.main }}
+              >
+                {g.archetype || 'The Developer'}
+              </div>
+            </div>
+
+            {/* Magazine coverlines + barcode */}
+            <div className="grid grid-cols-5 gap-3 items-end pt-1">
+              <div className="col-span-3 space-y-1.5 text-[10px] leading-snug">
+                <div className="font-bold uppercase tracking-wide" style={{ color: activeTheme.text }}>
+                  EXCLUSIVE: <span style={{ color: activeTheme.main }}>{(s.totalCommits || 0).toLocaleString()}</span> commits shipped
+                </div>
+                <div className="uppercase tracking-wide" style={{ color: activeTheme.sub }}>
+                  Inside the <span className="font-bold" style={{ color: activeTheme.caret }}>{s.longestStreak || 0}-day</span> streak
+                </div>
+                <div className="uppercase tracking-wide" style={{ color: activeTheme.sub }}>
+                  PR merge rate hits <span className="font-bold" style={{ color: activeTheme.text }}>{pr.mergeRate ?? 0}%</span>
+                </div>
+              </div>
+
+              <div className="col-span-2 flex flex-col items-end gap-1">
+                <div className="text-[10px] font-bold tabular-nums" style={{ color: activeTheme.main }}>
+                  {(g.powerScore || 0).toLocaleString()} PTS
+                </div>
+                {/* Crisp CSS barcode */}
+                <div className="flex items-stretch h-7 gap-[2px] p-1 rounded border" style={{ borderColor: activeTheme.border, backgroundColor: activeTheme.bg }}>
+                  {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 1, 3, 1].map((w, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        width: `${w}px`,
+                        backgroundColor: idx % 2 === 0 ? activeTheme.text : 'transparent',
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="text-[8px] uppercase tracking-[0.2em]" style={{ color: activeTheme.sub }}>
+                  {activeTheme.name}
                 </div>
               </div>
             </div>

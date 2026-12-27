@@ -719,6 +719,14 @@ export default function App() {
               setUsernameInput(u);
               loadUser(u);
             }}
+            onBattle={(opponent) => {
+              const challenger = recentUsers[0] || '';
+              setBattlePreset(challenger ? { user1: challenger, user2: opponent } : { user1: opponent, user2: '' });
+              setLbMode(false);
+              setOrgMode(false);
+              setWrapped(null);
+              setBattleMode(true);
+            }}
           />
         ) : !wrapped ? (
           <motion.div
