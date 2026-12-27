@@ -1,10 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, Tooltip, Cell } from 'recharts';
 import { useTheme } from '../../lib/ThemeContext';
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 export default function SlideRhythm({ data }) {
   const { activeTheme } = useTheme();
+  const [hoveredCell, setHoveredCell] = useState(null);
   const s = data.stats || {};
   const weekdayData = s.weekdayData || [];
   const monthData = s.monthData || [];
@@ -32,23 +35,54 @@ export default function SlideRhythm({ data }) {
         Peak Day: <span style={{ color: 'var(--main-color)' }}>{s.mostActiveDay}</span>
       </h2>
 
-      {/* Retro 52-week Heatmap */}
-      <div className="retro-panel rounded-xl p-4 w-full overflow-x-auto custom-scrollbar">
-        <div className="inline-flex gap-[3px] min-w-max mx-auto">
+      {/* Retro 52-week Heatmap with Custom Theme-Matched Tooltip */}
+      <div className="relative retro-panel rounded-xl p-4 pt-9 w-full overflow-x-auto custom-scrollbar">
+        {/* Top-centered retro readout tooltip */}
+        <div
+          className="absolute top-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-md border text-[10px] sm:text-[11px] font-mono whitespace-nowrap pointer-events-none transition-opacity duration-150 flex items-center gap-2"
+          style={{
+            backgroundColor: 'var(--bg-color)',
+            borderColor: hoveredCell ? 'var(--main-color)' : 'var(--border-color)',
+            opacity: hoveredCell ? 1 : 0.6,
+          }}
+        >
+          {hoveredCell ? (
+            <>
+              <span className="font-bold" style={{ color: 'var(--main-color)' }}>
+                {hoveredCell.count} {hoveredCell.count === 1 ? 'commit' : 'commits'}
+              </span>
+              <span style={{ color: 'var(--sub-color)' }}>·</span>
+              <span style={{ color: 'var(--text-color)' }}>
+                {WEEKDAYS[hoveredCell.weekday]} {hoveredCell.date}
+              </span>
+            </>
+          ) : (
+            <span style={{ color: 'var(--sub-color)' }}>hover any square to inspect date &amp; commits</span>
+          )}
+        </div>
+
+        <div
+          className="inline-flex gap-[3px] min-w-max mx-auto"
+          onMouseLeave={() => setHoveredCell(null)}
+        >
           {weeks.map((week, wIdx) => (
             <div key={wIdx} className="flex flex-col gap-[3px]">
               {week.map((day) => {
                 const ratio = day.count / maxCount;
                 let opacity = 0.08;
                 if (day.count > 0) opacity = 0.28 + Math.pow(ratio, 0.7) * 0.72;
+                const isHover = hoveredCell?.date === day.date;
                 return (
                   <div
                     key={day.date}
-                    title={`${day.date}: ${day.count} commits`}
-                    className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px]"
+                    onMouseEnter={() => setHoveredCell(day)}
+                    className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] cursor-pointer transition-transform duration-100"
                     style={{
                       backgroundColor: day.count > 0 ? 'var(--main-color)' : 'var(--sub-color)',
-                      opacity,
+                      opacity: isHover ? 1 : opacity,
+                      transform: isHover ? 'scale(1.35)' : 'scale(1)',
+                      outline: isHover ? '1.5px solid var(--caret-color)' : 'none',
+                      zIndex: isHover ? 10 : 1,
                     }}
                   />
                 );
