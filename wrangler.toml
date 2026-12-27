@@ -3,5 +3,7 @@ compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
 
 # Set these secrets in Cloudflare Pages dashboard (Settings -> Environment variables):
-#   GITHUB_TOKEN = <your GitHub Personal Access Token for 5,000 req/hr>
-#   GROQ_API_KEY = <optional Groq API key for AI-generated roasts/hype>
+#   GITHUB_TOKEN       = <your GitHub PAT for 5,000 req/hr>
+#   OPENROUTER_API_KEY = <free key from openrouter.ai for AI roasts/hype>
+#   OPENROUTER_MODEL   = <optional, defaults to meta-llama/llama-3.3-70b-instruct:free>
+#   GROQ_API_KEY       = <optional alternative to OpenRouter>

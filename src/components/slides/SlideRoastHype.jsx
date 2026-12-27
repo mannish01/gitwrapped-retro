@@ -39,8 +39,59 @@ export default function SlideRoastHype({ data }) {
   const [typed, setTyped] = useState('');
   const [copied, setCopied] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
+  const [aiText, setAiText] = useState('');
+  const [aiProvider, setAiProvider] = useState(null);
 
-  const fullText = useMemo(() => generateVerdict(data, mode), [data, mode]);
+  const fallbackText = useMemo(() => generateVerdict(data, mode), [data, mode]);
+  const fullText = aiText || fallbackText;
+
+  // Attempt live OpenRouter/Groq generation via /api/ai on Cloudflare Pages
+  useEffect(() => {
+    let cancelled = false;
+    setAiText('');
+    setAiProvider(null);
+
+    const s = data.stats || {};
+    const pr = data.prAnalytics || {};
+    const repo = data.repoAnalytics || {};
+    const g = data.gamified || {};
+    const topLang = data.languages?.[0]?.name || 'Unknown';
+
+    fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: data.username,
+        mode,
+        stats: {
+          commits: s.totalCommits,
+          activeDays: s.activeDays,
+          streak: s.longestStreak,
+          maxDaily: s.maxDaily,
+          weekendPct: s.weekendPct,
+          prMergeRate: pr.mergeRate,
+          prArchetype: pr.prArchetype,
+          totalStars: repo.totalStars,
+          topLang,
+          archetype: g.archetype,
+          tier: g.tier,
+        },
+      }),
+    })
+      .then((res) => (res.ok && (res.headers.get('content-type') || '').includes('application/json') ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json?.message) return;
+        setAiText(`> scanning @${data.username} via ${json.provider}...\n\n${json.message}`);
+        setAiProvider(json.provider);
+      })
+      .catch(() => {
+        // Silently keep deterministic local verdict
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data, mode, replayKey]);
 
   useEffect(() => {
     setTyped('');
@@ -124,7 +175,9 @@ export default function SlideRoastHype({ data }) {
               <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--main-color)' }} />
               <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--caret-color)' }} />
             </span>
-            <span className="ml-1 opacity-75">verdict/{data.username}/{mode}.sh</span>
+            <span className="ml-1 opacity-75">
+              verdict/{data.username}/{mode}.sh{aiProvider ? ` · ${aiProvider}` : ''}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <button
