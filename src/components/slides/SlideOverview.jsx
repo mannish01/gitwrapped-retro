@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { CalendarCheck, Flame, GitPullRequest, Star, Users } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { launchPixelConfetti } from '../../lib/confetti';
 
@@ -46,11 +47,11 @@ export default function SlideOverview({ data }) {
 
   const metrics = [
     { key: 'commits', val: s.totalCommits || 0, accent: true },
-    { key: 'active days', val: s.activeDays || 0 },
-    { key: 'longest streak', val: s.longestStreak || 0, suffix: 'd' },
-    { key: 'prs sampled', val: data.prAnalytics?.totalSampled || 0 },
-    { key: 'total stars', val: data.repoAnalytics?.totalStars || 0 },
-    { key: 'followers', val: data.followers || 0 },
+    { key: 'active days', val: s.activeDays || 0, max: 365, icon: CalendarCheck, tint: 'var(--main-color)' },
+    { key: 'longest streak', val: s.longestStreak || 0, max: 120, suffix: 'd', icon: Flame, tint: 'var(--caret-color)' },
+    { key: 'prs sampled', val: data.prAnalytics?.totalSampled || 0, max: 30, icon: GitPullRequest, tint: 'var(--main-color)' },
+    { key: 'total stars', val: data.repoAnalytics?.totalStars || 0, max: 500, icon: Star, tint: 'var(--caret-color)' },
+    { key: 'followers', val: data.followers || 0, max: 500, icon: Users, tint: 'var(--main-color)' },
   ];
 
   return (
@@ -112,25 +113,58 @@ export default function SlideOverview({ data }) {
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-5 gap-y-4 w-full max-w-3xl py-2">
-        {metrics.slice(1).map((m, i) => (
-          <motion.div
-            key={m.key}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12 + i * 0.05 }}
-            className="flex flex-col items-center pb-3 border-b"
-            style={{ borderColor: 'color-mix(in srgb, var(--border-color) 50%, transparent)' }}
-          >
-            <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
-              {m.key}
-            </div>
-            <div className="text-xl sm:text-2xl font-bold mt-1 tracking-tight" style={{ color: 'var(--text-color)' }}>
-              <Counter value={m.val} />
-              {m.suffix || ''}
-            </div>
-          </motion.div>
-        ))}
+      {/* Stylized Telemetry Stat Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full max-w-3xl py-2">
+        {metrics.slice(1).map((m, i) => {
+          const Icon = m.icon;
+          const pct = Math.min(100, Math.max(8, Math.round((m.val / (m.max || 100)) * 100)));
+          return (
+            <motion.div
+              key={m.key}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.14 + i * 0.06 }}
+              className="retro-panel rounded-2xl p-3.5 flex flex-col items-start text-left gap-2 group hover:-translate-y-1 transition-all"
+            >
+              <div className="w-full flex items-center justify-between">
+                <div
+                  className="w-7 h-7 rounded-lg flex items-center justify-center"
+                  style={{ backgroundColor: `color-mix(in srgb, ${m.tint} 16%, transparent)` }}
+                >
+                  <Icon className="w-3.5 h-3.5" style={{ color: m.tint }} />
+                </div>
+                <span className="text-[9px] tabular-nums opacity-60" style={{ color: 'var(--sub-color)' }}>
+                  0{i + 1}
+                </span>
+              </div>
+              <div>
+                <div
+                  className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums leading-none"
+                  style={{ color: 'var(--text-color)' }}
+                >
+                  <Counter value={m.val} />
+                  {m.suffix || ''}
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.16em] mt-1" style={{ color: 'var(--sub-color)' }}>
+                  {m.key}
+                </div>
+              </div>
+              {/* Micro glow gauge bar */}
+              <div className="w-full h-1 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 70%, transparent)' }}>
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${pct}%` }}
+                  transition={{ delay: 0.25 + i * 0.06, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-full"
+                  style={{
+                    backgroundColor: m.tint,
+                    boxShadow: `0 0 8px color-mix(in srgb, ${m.tint} 65%, transparent)`,
+                  }}
+                />
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* Guess Your Top Language Mini-Quiz */}
