@@ -302,16 +302,13 @@ export default function App() {
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3 z-20">
         <button
           onClick={() => setWrapped(null)}
-          className="flex items-center gap-2 cursor-pointer group"
+          className="flex flex-col items-start leading-none cursor-pointer group"
         >
           <span className="font-pixel text-base sm:text-lg tracking-tight" style={{ color: 'var(--main-color)' }}>
-            GW
-          </span>
-          <span className="text-sm sm:text-base font-bold" style={{ color: 'var(--text-color)' }}>
             gitwrapped
           </span>
-          <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded retro-chip">
-            retro
+          <span className="text-[10px] mt-1 tracking-wider" style={{ color: 'var(--sub-color)' }}>
+            by @mannish01
           </span>
         </button>
 
