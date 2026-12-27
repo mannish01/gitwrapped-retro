@@ -8,6 +8,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function SlideRhythm({ data }) {
   const { activeTheme } = useTheme();
   const [hoveredCell, setHoveredCell] = useState(null);
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const s = data.stats || {};
   const weekdayData = s.weekdayData || [];
   const monthData = s.monthData || [];
@@ -35,34 +36,11 @@ export default function SlideRhythm({ data }) {
         Peak Day: <span style={{ color: 'var(--main-color)' }}>{s.mostActiveDay}</span>
       </h2>
 
-      {/* Retro 52-week Heatmap with Custom Theme-Matched Tooltip */}
-      <div className="relative retro-panel rounded-xl p-4 pt-9 w-full overflow-x-auto custom-scrollbar">
-        {/* Top-centered retro readout tooltip */}
-        <div
-          className="absolute top-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-md border text-[10px] sm:text-[11px] font-mono whitespace-nowrap pointer-events-none transition-opacity duration-150 flex items-center gap-2"
-          style={{
-            backgroundColor: 'var(--bg-color)',
-            borderColor: hoveredCell ? 'var(--main-color)' : 'var(--border-color)',
-            opacity: hoveredCell ? 1 : 0.6,
-          }}
-        >
-          {hoveredCell ? (
-            <>
-              <span className="font-bold" style={{ color: 'var(--main-color)' }}>
-                {hoveredCell.count} {hoveredCell.count === 1 ? 'commit' : 'commits'}
-              </span>
-              <span style={{ color: 'var(--sub-color)' }}>·</span>
-              <span style={{ color: 'var(--text-color)' }}>
-                {WEEKDAYS[hoveredCell.weekday]} {hoveredCell.date}
-              </span>
-            </>
-          ) : (
-            <span style={{ color: 'var(--sub-color)' }}>hover any square to inspect date &amp; commits</span>
-          )}
-        </div>
-
+      {/* Retro 52-week Heatmap with Pointer-Following Custom Tooltip */}
+      <div className="relative retro-panel rounded-xl p-4 w-full overflow-x-auto custom-scrollbar">
         <div
           className="inline-flex gap-[3px] min-w-max mx-auto"
+          onMouseMove={(e) => setPointer({ x: e.clientX, y: e.clientY })}
           onMouseLeave={() => setHoveredCell(null)}
         >
           {weeks.map((week, wIdx) => (
@@ -75,7 +53,10 @@ export default function SlideRhythm({ data }) {
                 return (
                   <div
                     key={day.date}
-                    onMouseEnter={() => setHoveredCell(day)}
+                    onMouseEnter={(e) => {
+                      setPointer({ x: e.clientX, y: e.clientY });
+                      setHoveredCell(day);
+                    }}
                     className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] cursor-pointer transition-transform duration-100"
                     style={{
                       backgroundColor: day.count > 0 ? 'var(--main-color)' : 'var(--sub-color)',
@@ -91,6 +72,28 @@ export default function SlideRhythm({ data }) {
           ))}
         </div>
       </div>
+
+      {/* Floating Tooltip Following Mouse Pointer */}
+      {hoveredCell && (
+        <div
+          className="fixed z-[500] px-2.5 py-1.5 rounded-lg border text-[11px] font-mono whitespace-nowrap pointer-events-none shadow-xl"
+          style={{
+            left: `${pointer.x + 14}px`,
+            top: `${pointer.y - 44}px`,
+            backgroundColor: 'var(--bg-color)',
+            borderColor: 'var(--main-color)',
+            color: 'var(--text-color)',
+          }}
+        >
+          <span className="font-bold" style={{ color: 'var(--main-color)' }}>
+            {hoveredCell.count} {hoveredCell.count === 1 ? 'commit' : 'commits'}
+          </span>
+          <span className="mx-1.5" style={{ color: 'var(--sub-color)' }}>·</span>
+          <span>
+            {WEEKDAYS[hoveredCell.weekday]} {hoveredCell.date}
+          </span>
+        </div>
+      )}
 
       {/* Weekday bars + quick stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
