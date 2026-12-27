@@ -594,29 +594,31 @@ export default function SlideCardExport({ data }) {
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      {/* Actions (matching home screen compact retro button style) */}
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         <button
           onClick={handleDownload}
           disabled={exporting}
-          className="retro-btn-primary px-5 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer"
+          className="retro-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
         >
-          {saved ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-          {exporting ? 'exporting...' : saved ? 'downloaded png' : `download ${style} png`}
+          {saved ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+          {exporting ? 'exporting...' : saved ? 'downloaded' : `download ${style}`}
         </button>
         <button
           onClick={handleDownloadSvg}
-          className="retro-btn px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer"
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
           title="Download standalone SVG widget for your GitHub profile README"
         >
-          <FileCode2 className="w-4 h-4" style={{ color: 'var(--caret-color)' }} /> download svg widget
+          <FileCode2 className="w-3.5 h-3.5" style={{ color: 'var(--caret-color)' }} />
+          svg widget
         </button>
         <button
           onClick={() => setShowCardThemes((v) => !v)}
-          className="retro-btn px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer"
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
           style={showCardThemes ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
         >
-          <Palette className="w-4 h-4" style={{ color: 'var(--main-color)' }} /> card theme: {activeTheme.name}
+          <Palette className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+          {activeTheme.name}
         </button>
       </div>
 
