@@ -274,6 +274,28 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   const cached = readCache(cacheKey);
   if (cached) return cached;
 
+  // Prefer Cloudflare Pages Function (/api/stats) when deployed with a server-side GITHUB_TOKEN.
+  // Automatically falls back to direct browser fetches on static hosts (e.g. GitHub Pages).
+  if (!token?.trim()) {
+    try {
+      const apiParams = new URLSearchParams({ username: cleanUser });
+      if (year) apiParams.set('year', String(year));
+      const edgeRes = await fetch(`/api/stats?${apiParams.toString()}`);
+      const ctype = edgeRes.headers.get('content-type') || '';
+      if (ctype.includes('application/json')) {
+        const edgeData = await edgeRes.json();
+        if (edgeRes.ok) {
+          writeCache(cacheKey, edgeData);
+          return edgeData;
+        }
+        if (edgeRes.status === 404) throw new Error(edgeData.error || `GitHub user "@${cleanUser}" not found.`);
+      }
+    } catch (err) {
+      if (err?.message?.includes('not found')) throw err;
+      // Otherwise fall back cleanly to direct GitHub REST API
+    }
+  }
+
   const headers = { Accept: 'application/vnd.github+json' };
   const cleanToken = (token || '').trim();
   if (cleanToken) headers.Authorization = `Bearer ${cleanToken}`;

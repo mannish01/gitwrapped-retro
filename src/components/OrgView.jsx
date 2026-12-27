@@ -15,6 +15,25 @@ export default function OrgView({ token, onBack }) {
     setLoading(true);
     setError('');
     try {
+      // Prefer Cloudflare Pages Function (/api/org) when deployed
+      if (!token?.trim()) {
+        try {
+          const edgeRes = await fetch(`/api/org?org=${encodeURIComponent(clean)}`);
+          const ctype = edgeRes.headers.get('content-type') || '';
+          if (ctype.includes('application/json')) {
+            const edgeData = await edgeRes.json();
+            if (edgeRes.ok) {
+              setOrgData(edgeData);
+              setLoading(false);
+              return;
+            }
+            if (edgeRes.status === 404) throw new Error(edgeData.error || `Organization "@${clean}" not found.`);
+          }
+        } catch (edgeErr) {
+          if (edgeErr?.message?.includes('not found')) throw edgeErr;
+        }
+      }
+
       const headers = { Accept: 'application/vnd.github+json' };
       if (token?.trim()) headers.Authorization = `Bearer ${token.trim()}`;
       const [orgRes, reposRes] = await Promise.all([
