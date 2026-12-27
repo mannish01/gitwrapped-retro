@@ -1,8 +1,27 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2 } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
+
+function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, tier, powerScore, theme }) {
+  const esc = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="495" height="165" viewBox="0 0 495 165">
+  <rect width="495" height="165" rx="12" fill="${theme.bg}" stroke="${theme.main}" stroke-width="2"/>
+  <rect x="14" y="14" width="467" height="137" rx="8" fill="${theme.subAlt}" stroke="${theme.border}" stroke-width="1"/>
+  <text x="28" y="40" fill="${theme.main}" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700">@${esc(username)} // gitwrapped</text>
+  <text x="467" y="40" text-anchor="end" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="11">${esc(year)}</text>
+  <text x="28" y="60" fill="${theme.text}" font-family="ui-monospace, Menlo, monospace" font-size="11">${esc(archetype)} · ${esc(tier)} · ${esc(topLang)}</text>
+  <line x1="28" y1="72" x2="467" y2="72" stroke="${theme.border}" stroke-width="1"/>
+  <text x="28" y="96" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="10">COMMITS</text>
+  <text x="28" y="118" fill="${theme.main}" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">${esc(commits)}</text>
+  <text x="160" y="96" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="10">MAX STREAK</text>
+  <text x="160" y="118" fill="${theme.text}" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">${esc(streak)}d</text>
+  <text x="315" y="96" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="10">POWER SCORE</text>
+  <text x="315" y="118" fill="${theme.caret}" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">${esc(powerScore)}</text>
+  <text x="28" y="140" fill="${theme.sub}" font-family="ui-monospace, Menlo, monospace" font-size="9">theme: ${esc(theme.name)} · gitwrapped-retro</text>
+</svg>`;
+}
 
 const STYLES = [
   { id: 'identity', label: 'identity', icon: CreditCard },
@@ -41,6 +60,27 @@ export default function SlideCardExport({ data }) {
     } finally {
       setExporting(false);
     }
+  };
+
+  const handleDownloadSvg = () => {
+    const svg = buildReadmeSvg({
+      username: data.username,
+      year: s.selectedYear || '365d',
+      commits: (s.totalCommits || 0).toLocaleString(),
+      streak: s.longestStreak || 0,
+      topLang,
+      archetype: g.archetype || 'The Developer',
+      tier: g.tier || 'Builder',
+      powerScore: (g.powerScore || 0).toLocaleString(),
+      theme: activeTheme,
+    });
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `gitwrapped-${data.username}-${activeTheme.id}.svg`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -298,6 +338,13 @@ export default function SlideCardExport({ data }) {
         >
           {saved ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
           {exporting ? 'exporting...' : saved ? 'downloaded png' : `download ${style} png`}
+        </button>
+        <button
+          onClick={handleDownloadSvg}
+          className="retro-btn px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer"
+          title="Download standalone SVG widget for your GitHub profile README"
+        >
+          <FileCode2 className="w-4 h-4" style={{ color: 'var(--caret-color)' }} /> download svg widget
         </button>
         <button
           onClick={openPicker}
