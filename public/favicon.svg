@@ -1,20 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Outer badge -->
-  <rect width="64" height="64" rx="14" fill="#232528"/>
-  <!-- Inner frame -->
-  <rect x="4" y="4" width="56" height="56" rx="10" fill="#2c2e31" stroke="#e2b714" stroke-width="2.5"/>
-  <!-- Subtle corner terminal ticks -->
-  <rect x="9" y="9" width="2" height="2" fill="#e2b714" opacity="0.45"/>
-  <rect x="53" y="9" width="2" height="2" fill="#e2b714" opacity="0.45"/>
-  <rect x="9" y="53" width="2" height="2" fill="#e2b714" opacity="0.45"/>
-  <rect x="53" y="53" width="2" height="2" fill="#e2b714" opacity="0.45"/>
-
-  <!-- Seamless pixel-exact retro "GW" monogram (zero subpixel seams) -->
+  <!-- Transparent, borderless retro pixel-exact "GW" monogram -->
   <path fill="#e2b714" d="
-    M14 18 H26 V22 H14 Z
-    M10 22 H14 V42 H10 Z
-    M18 30 H30 V42 H26 V34 H18 Z
-    M14 42 H26 V46 H14 Z
-    M34 18 H38 V38 H42 V30 H46 V38 H50 V18 H54 V46 H50 V42 H46 V38 H42 V42 H38 V46 H34 Z
+    M9 14 H24 V19 H9 Z
+    M4 19 H9 V44 H4 Z
+    M14 29 H29 V44 H24 V34 H14 Z
+    M9 44 H24 V49 H9 Z
+    M35 14 H40 V39 H45 V29 H50 V39 H55 V14 H60 V49 H55 V44 H50 V39 H45 V44 H40 V49 H35 Z
   "/>
 </svg>
