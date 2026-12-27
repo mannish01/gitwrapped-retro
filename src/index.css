@@ -215,6 +215,21 @@ body {
   animation-play-state: paused;
 }
 
+/* Remove browser SVG focus ring on clicked Recharts pie slices / bars */
+.recharts-wrapper,
+.recharts-wrapper svg,
+.recharts-surface,
+.recharts-sector,
+.recharts-layer,
+.recharts-layer path {
+  outline: none !important;
+}
+.recharts-wrapper:focus,
+.recharts-wrapper *:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 /* Clean printable PDF report mode */
 @media print {
   header,
