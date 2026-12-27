@@ -1,0 +1,84 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+
+const TIERS = [
+  { name: 'Novice', min: 0 },
+  { name: 'Apprentice', min: 150 },
+  { name: 'Builder', min: 600 },
+  { name: 'Senior', min: 1500 },
+  { name: 'Principal', min: 3000 },
+  { name: 'Legend', min: 6000 },
+  { name: 'Mythic', min: 12000 },
+];
+
+export default function SlideArchetype({ data }) {
+  const g = data.gamified || {};
+  const score = g.powerScore || 0;
+  const maxScore = 12000;
+  const pct = Math.min(100, Math.round((score / maxScore) * 100));
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full max-w-4xl mx-auto flex flex-col items-center gap-5 text-center"
+    >
+      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
+        06 // developer archetype
+      </p>
+
+      <div className="retro-panel rounded-2xl p-6 sm:p-8 w-full max-w-2xl">
+        <div className="text-[11px] uppercase tracking-widest mb-2" style={{ color: 'var(--sub-color)' }}>
+          class assigned
+        </div>
+        <h2
+          className="font-pixel text-2xl sm:text-4xl tracking-tight"
+          style={{ color: 'var(--main-color)' }}
+        >
+          {g.archetype || 'The Developer'}
+        </h2>
+        <div className="mt-4 flex items-center justify-center gap-6 text-sm">
+          <div>
+            <span style={{ color: 'var(--sub-color)' }}>tier: </span>
+            <span className="font-bold" style={{ color: 'var(--caret-color)' }}>{g.tier}</span>
+          </div>
+          <div>
+            <span style={{ color: 'var(--sub-color)' }}>power: </span>
+            <span className="font-bold" style={{ color: 'var(--text-color)' }}>{score.toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* Tier Progress Bar */}
+        <div className="mt-6">
+          <div className="h-3 rounded overflow-hidden" style={{ backgroundColor: 'var(--bg-color)' }}>
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.max(4, pct)}%` }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full rounded"
+              style={{ backgroundColor: 'var(--main-color)' }}
+            />
+          </div>
+          <div className="grid grid-cols-7 gap-1 mt-2 text-[9px] sm:text-[10px]">
+            {TIERS.map((t) => {
+              const reached = score >= t.min;
+              return (
+                <div
+                  key={t.name}
+                  className="truncate"
+                  style={{ color: reached ? 'var(--main-color)' : 'var(--sub-color)' }}
+                >
+                  {t.name}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <p className="text-[11px] max-w-lg" style={{ color: 'var(--sub-color)' }}>
+        power = commits×1.2 + prs×4 + merged×6 + stars×5 + streak×2.5
+      </p>
+    </motion.div>
+  );
+}
