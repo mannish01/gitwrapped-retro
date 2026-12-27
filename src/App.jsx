@@ -636,7 +636,7 @@ export default function App() {
           title="Star gitwrapped-retro on GitHub"
         >
           <Star className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
-          <span>star on github</span>
+          <span>star</span>
           {repoStars !== null && (
             <span
               className="tabular-nums pl-1.5 border-l text-[10px] font-bold"
