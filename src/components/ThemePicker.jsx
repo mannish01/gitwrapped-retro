@@ -38,6 +38,8 @@ export default function ThemePicker({
   const crtEnabled = ctx.crtEnabled;
   const toggleCrt = ctx.toggleCrt;
   const toggleSfx = ctx.toggleSfx;
+  const fontId = ctx.fontId;
+  const selectFont = ctx.selectFont;
 
   const isScoped = controlledOpen !== undefined;
   const isPickerOpen = isScoped ? controlledOpen : ctx.isPickerOpen;
@@ -280,6 +282,25 @@ export default function ThemePicker({
                       <span>{label}</span>
                     </label>
                   ))}
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t text-[10px]" style={{ borderColor: 'var(--border-color)' }}>
+                  <span style={{ color: 'var(--sub-color)' }}>font</span>
+                  <div className="flex gap-1">
+                    {['jetbrains', 'pixel', 'system'].map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => selectFont(f)}
+                        className="px-2 py-0.5 rounded border cursor-pointer"
+                        style={{
+                          backgroundColor: fontId === f ? 'var(--main-color)' : 'transparent',
+                          color: fontId === f ? 'var(--bg-color)' : 'var(--sub-color)',
+                          borderColor: fontId === f ? 'var(--main-color)' : 'var(--border-color)',
+                        }}
+                      >
+                        {f}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

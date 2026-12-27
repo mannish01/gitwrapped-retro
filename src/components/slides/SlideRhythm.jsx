@@ -71,6 +71,19 @@ export default function SlideRhythm({ data }) {
             </div>
           ))}
         </div>
+
+        {/* Intensity Legend */}
+        <div className="flex items-center justify-end gap-1.5 mt-3 text-[10px]" style={{ color: 'var(--sub-color)' }}>
+          <span>less</span>
+          {[0.08, 0.35, 0.55, 0.78, 1].map((op, i) => (
+            <span
+              key={i}
+              className="w-2.5 h-2.5 rounded-[2px] inline-block"
+              style={{ backgroundColor: i === 0 ? 'var(--sub-color)' : 'var(--main-color)', opacity: op }}
+            />
+          ))}
+          <span>more</span>
+        </div>
       </div>
 
       {/* Floating Tooltip Following Mouse Pointer */}

@@ -4,6 +4,7 @@ import { GitPullRequest, FolderGit2, Star, GitFork, ExternalLink, Clock, Message
 
 export default function SlideDeepDive({ data }) {
   const [tab, setTab] = useState('pr'); // 'pr' | 'repo' | 'craft'
+  const [prFilter, setPrFilter] = useState('all'); // 'all' | 'merged' | 'open'
   const [selectedRepo, setSelectedRepo] = useState(null);
   const [copiedClone, setCopiedClone] = useState(false);
   const pr = data.prAnalytics || {};
@@ -63,6 +64,30 @@ export default function SlideDeepDive({ data }) {
 
       {tab === 'pr' ? (
         <div className="w-full space-y-3 text-left">
+          {/* PR State Breakdown Filter */}
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <div className="inline-flex gap-1">
+              {['all', 'merged', 'open'].map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setPrFilter(f)}
+                  className="px-2.5 py-0.5 rounded border uppercase tracking-wider text-[10px] cursor-pointer"
+                  style={{
+                    backgroundColor: prFilter === f ? 'var(--main-color)' : 'transparent',
+                    color: prFilter === f ? 'var(--bg-color)' : 'var(--sub-color)',
+                    borderColor: prFilter === f ? 'var(--main-color)' : 'var(--border-color)',
+                  }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+            <span style={{ color: 'var(--sub-color)' }}>
+              {prFilter === 'all' && `${pr.totalSampled ?? 0} total PRs`}
+              {prFilter === 'merged' && `${pr.mergedCount ?? 0} merged/closed`}
+              {prFilter === 'open' && `${Math.max(0, (pr.totalSampled ?? 0) - (pr.mergedCount ?? 0))} open`}
+            </span>
+          </div>
           {/* Metric strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="retro-panel rounded-lg p-3">

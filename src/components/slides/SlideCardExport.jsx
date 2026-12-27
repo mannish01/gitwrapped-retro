@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson, Share2 } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
@@ -73,6 +73,11 @@ export default function SlideCardExport({ data }) {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
+  const shareText = `My @${data.username} GitWrapped: ${(s.totalCommits || 0).toLocaleString()} commits, ${s.longestStreak || 0}d streak, ${g.archetype} (${g.tier})!`;
+  const xIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
 
   const handleCopyMarkdown = async () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
@@ -671,6 +676,25 @@ export default function SlideCardExport({ data }) {
           <Printer className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
           print / pdf
         </button>
+        <a
+          href={xIntentUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          title="Share summary on X / Twitter"
+        >
+          <Share2 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+          post on x
+        </a>
+        <a
+          href={linkedInUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          title="Share on LinkedIn"
+        >
+          linkedin
+        </a>
         <button
           onClick={() => setShowCardThemes((v) => !v)}
           className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"

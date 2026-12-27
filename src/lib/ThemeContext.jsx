@@ -4,6 +4,13 @@ import { THEMES, DEFAULT_THEME_ID, getThemeById, applyThemeToDocument } from './
 const THEME_KEY = 'gw_retro_theme';
 const CRT_KEY = 'gw_retro_crt';
 const SFX_KEY = 'gw_retro_sfx';
+const FONT_KEY = 'gw_retro_font';
+
+const FONTS = {
+  jetbrains: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+  pixel: "'Silkscreen', 'JetBrains Mono', monospace",
+  system: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+};
 
 const ThemeContext = createContext(null);
 
@@ -34,6 +41,28 @@ export function ThemeProvider({ children }) {
       return false;
     }
   });
+
+  const [fontId, setFontId] = useState(() => {
+    try {
+      return localStorage.getItem(FONT_KEY) || 'jetbrains';
+    } catch {
+      return 'jetbrains';
+    }
+  });
+
+  useEffect(() => {
+    document.body.style.fontFamily = FONTS[fontId] || FONTS.jetbrains;
+  }, [fontId]);
+
+  const selectFont = useCallback((id) => {
+    const next = FONTS[id] ? id : 'jetbrains';
+    setFontId(next);
+    try {
+      localStorage.setItem(FONT_KEY, next);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const activeTheme = getThemeById(previewId || themeId);
   const savedTheme = getThemeById(themeId);
@@ -153,6 +182,8 @@ export function ThemeProvider({ children }) {
         toggleCrt,
         sfxEnabled,
         toggleSfx,
+        fontId,
+        selectFont,
         isPickerOpen,
         openPicker: () => setIsPickerOpen(true),
         closePicker,
