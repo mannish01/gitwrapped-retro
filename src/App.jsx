@@ -833,19 +833,19 @@ export default function App() {
               </div>
             )}
 
-            {/* Clean Chapter Label */}
+            {/* Clean Chapter Label (no boring numbering) */}
             <motion.div
               key={`chap-${slideIndex}`}
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] uppercase tracking-[0.24em] font-bold"
+              className="inline-flex items-center px-3.5 py-1 rounded-full border text-[10px] uppercase tracking-[0.26em] font-bold"
               style={{
                 backgroundColor: 'var(--sub-alt-color)',
                 borderColor: 'var(--border-color)',
                 color: 'var(--main-color)',
               }}
             >
-              {String(slideIndex + 1).padStart(2, '0')} / {SLIDE_LABELS.length} · {SLIDE_LABELS[slideIndex]}
+              {SLIDE_LABELS[slideIndex]}
             </motion.div>
 
             {/* Active Slide with cinematic blur-scale directional transition + touch swipe */}
@@ -901,31 +901,35 @@ export default function App() {
               <ArrowRight className="w-5 h-5" />
             </button>
 
-            {/* Bottom Progress Indicator + Mobile Prev / Next */}
-            <div className="w-full max-w-md flex flex-col items-center gap-2.5 pt-2">
-              <div className="w-full h-1 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--sub-alt-color)' }}>
-                <motion.div
-                  className="h-full rounded-full"
-                  style={{ backgroundColor: 'var(--main-color)' }}
-                  animate={{ width: `${((slideIndex + 1) / SLIDE_LABELS.length) * 100}%` }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                />
+            {/* Sleek Segmented Story Progress + Autoplay */}
+            <div className="w-full max-w-xs flex flex-col items-center gap-3 pt-3">
+              <div className="flex items-center justify-center gap-1.5" aria-label={`Slide ${slideIndex + 1} of ${SLIDE_LABELS.length}`}>
+                {SLIDE_LABELS.map((label, idx) => {
+                  const isCurrent = idx === slideIndex;
+                  const isDone = idx < slideIndex;
+                  return (
+                    <span
+                      key={label}
+                      className="h-1.5 rounded-full transition-all duration-300"
+                      style={{
+                        width: isCurrent ? '28px' : '8px',
+                        backgroundColor: isCurrent || isDone ? 'var(--main-color)' : 'var(--border-color)',
+                        opacity: isCurrent ? 1 : isDone ? 0.5 : 0.7,
+                      }}
+                    />
+                  );
+                })}
               </div>
 
-              <div className="flex items-center gap-3 text-[11px]" style={{ color: 'var(--sub-color)' }}>
-                <span className="tabular-nums">
-                  {slideIndex + 1} / {SLIDE_LABELS.length}
-                </span>
-                <button
-                  onClick={() => setAutoPlay((p) => !p)}
-                  className="retro-btn px-2 py-0.5 rounded inline-flex items-center gap-1 cursor-pointer text-[10px]"
-                  style={autoPlay ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
-                  title="Toggle story auto-play (Space)"
-                >
-                  {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                  {autoPlay ? 'pause' : 'autoplay'}
-                </button>
-              </div>
+              <button
+                onClick={() => setAutoPlay((p) => !p)}
+                className="retro-btn px-2.5 py-1 rounded-full inline-flex items-center gap-1.5 cursor-pointer text-[10px] uppercase tracking-wider"
+                style={autoPlay ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+                title="Toggle story auto-play (Space)"
+              >
+                {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                {autoPlay ? 'pause' : 'autoplay'}
+              </button>
 
               <div className="flex md:hidden items-center justify-between w-full gap-3 pt-1">
                 <button
