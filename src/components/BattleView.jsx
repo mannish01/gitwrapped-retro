@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
 import { Swords, Trophy, Loader2, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { fetchGitHubWrapped } from '../lib/githubApi';
 import { useTheme } from '../lib/ThemeContext';
 import { playWarp } from '../lib/sfx';
 
 export default function BattleView({ token, onBack }) {
-  const { sfxEnabled } = useTheme();
+  const { activeTheme, sfxEnabled } = useTheme();
   const [user1, setUser1] = useState('');
   const [user2, setUser2] = useState('');
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,20 @@ export default function BattleView({ token, onBack }) {
       ? result.a
       : result.b
     : null;
+
+  const yoySeries = useMemo(() => {
+    if (!result) return [];
+    const map = new Map();
+    (result.a.yearOverYear || []).forEach((row) => {
+      map.set(row.year, { year: row.year, a: row.commits, b: 0 });
+    });
+    (result.b.yearOverYear || []).forEach((row) => {
+      const existing = map.get(row.year) || { year: row.year, a: 0, b: 0 };
+      existing.b = row.commits;
+      map.set(row.year, existing);
+    });
+    return [...map.values()].sort((x, y) => x.year - y.year);
+  }, [result]);
 
   return (
     <motion.div
@@ -188,6 +203,65 @@ export default function BattleView({ token, onBack }) {
               );
             })}
           </div>
+
+          {/* Head-to-Head YoY Time Machine Overlay */}
+          {yoySeries.length > 0 && (
+            <div className="retro-panel rounded-xl p-4">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-widest mb-2" style={{ color: 'var(--sub-color)' }}>
+                <span>year-over-year trajectory</span>
+                <span className="flex items-center gap-3">
+                  <span style={{ color: 'var(--main-color)' }}>● @{result.a.username}</span>
+                  <span style={{ color: 'var(--caret-color)' }}>● @{result.b.username}</span>
+                </span>
+              </div>
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={yoySeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                    <XAxis
+                      dataKey="year"
+                      stroke={activeTheme.sub}
+                      tick={{ fill: activeTheme.text, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      axisLine={{ stroke: activeTheme.border }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      stroke={activeTheme.sub}
+                      tick={{ fill: activeTheme.sub, fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: activeTheme.bg,
+                        border: `1px solid ${activeTheme.main}`,
+                        borderRadius: '8px',
+                        fontFamily: 'JetBrains Mono',
+                        fontSize: '11px',
+                        color: activeTheme.text,
+                      }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="a"
+                      name={`@${result.a.username}`}
+                      stroke={activeTheme.main}
+                      strokeWidth={2.5}
+                      dot={{ r: 3, fill: activeTheme.main }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="b"
+                      name={`@${result.b.username}`}
+                      stroke={activeTheme.caret}
+                      strokeWidth={2.5}
+                      strokeDasharray="4 3"
+                      dot={{ r: 3, fill: activeTheme.caret }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </motion.div>
