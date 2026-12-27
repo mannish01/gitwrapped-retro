@@ -37,9 +37,14 @@ export async function onRequestPost({ request, env }) {
 
     const apiUrl = useOpenRouter ? OPENROUTER_URL : GROQ_URL;
     const apiKey = useOpenRouter ? env.OPENROUTER_API_KEY : env.GROQ_API_KEY;
-    const model = useOpenRouter
-      ? env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free'
-      : 'llama-3.1-8b-instant';
+    const modelsToTry = useOpenRouter
+      ? [
+          ...(env.OPENROUTER_MODEL ? [env.OPENROUTER_MODEL] : []),
+          'openrouter/free',
+          'meta-llama/llama-3.2-3b-instruct:free',
+          'google/gemma-3-4b-it:free',
+        ]
+      : ['llama-3.1-8b-instant'];
 
     const headers = {
       Authorization: `Bearer ${apiKey}`,
@@ -52,35 +57,40 @@ export async function onRequestPost({ request, env }) {
         : {}),
     };
 
-    const res = await fetch(apiUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: mode === 'tldr' ? 0.4 : 0.9,
-        max_tokens: 180,
-      }),
-    });
-
-    if (!res.ok) {
-      return new Response(JSON.stringify({ message: null, fallback: true, status: res.status }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
+    let lastStatus = 0;
+    for (const model of modelsToTry) {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: mode === 'tldr' ? 0.4 : 0.9,
+          max_tokens: 180,
+        }),
       });
+      lastStatus = res.status;
+      if (!res.ok) continue;
+
+      const data = await res.json();
+      const message = data.choices?.[0]?.message?.content?.trim() || null;
+      if (message) {
+        return new Response(
+          JSON.stringify({
+            message,
+            provider: useOpenRouter ? 'openrouter' : 'groq',
+            model,
+            fallback: false,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
-    const data = await res.json();
-    const message = data.choices?.[0]?.message?.content?.trim() || null;
-    return new Response(
-      JSON.stringify({
-        message,
-        provider: useOpenRouter ? 'openrouter' : 'groq',
-        model,
-        fallback: !message,
-      }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ message: null, fallback: true, status: lastStatus }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message, fallback: true }), {
       status: 500,
