@@ -227,13 +227,28 @@ export default function App() {
     [token, sfxEnabled, savedTheme.id]
   );
 
+  // Keep URL ?theme= in sync with the user's selected theme so reloading never reverts it
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('theme') && url.searchParams.get('theme') !== savedTheme.id) {
+      url.searchParams.set('theme', savedTheme.id);
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [savedTheme.id]);
+
   // Hydrate deep-linked URL (?user=...&year=...&theme=...) on initial load
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const urlTheme = params.get('theme');
     const urlUser = params.get('user');
     const urlYear = params.get('year');
-    if (urlTheme) selectTheme(urlTheme);
+    let hasSavedTheme = false;
+    try {
+      hasSavedTheme = !!localStorage.getItem('gw_retro_theme');
+    } catch {
+      // ignore
+    }
+    if (urlTheme && !hasSavedTheme) selectTheme(urlTheme);
     if (urlUser) {
       setUsernameInput(urlUser);
       const yr = urlYear && /^\d{4}$/.test(urlYear) ? parseInt(urlYear, 10) : null;
