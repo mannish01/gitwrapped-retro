@@ -54,6 +54,16 @@ export default function SlideCardExport({ data }) {
   const [saved, setSaved] = useState(false);
   const [copiedMd, setCopiedMd] = useState(false);
 
+  const s = data.stats || {};
+  const g = data.gamified || {};
+  const pr = data.prAnalytics || {};
+  const repo = data.repoAnalytics || {};
+  const langs = (data.languages || []).slice(0, 3);
+  const topLang = langs[0]?.name || 'Polyglot';
+  const topRepos = (repo.topRepos || []).slice(0, 3);
+  const unlockedCount = (g.achievements || []).filter((a) => a.unlocked).length;
+  const starCount = TIER_STARS[g.tier] || 3;
+
   const handleDownloadJson = () => {
     const payload = {
       username: data.username,
@@ -80,7 +90,6 @@ export default function SlideCardExport({ data }) {
   const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
 
   const handleCopyMarkdown = async () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
     const md = `[![@${data.username}'s GitWrapped](./gitwrapped-${data.username}-${activeTheme.id}.svg)](${shareUrl})`;
     try {
       await navigator.clipboard.writeText(md);
@@ -90,16 +99,6 @@ export default function SlideCardExport({ data }) {
       // ignore
     }
   };
-
-  const s = data.stats || {};
-  const g = data.gamified || {};
-  const pr = data.prAnalytics || {};
-  const repo = data.repoAnalytics || {};
-  const langs = (data.languages || []).slice(0, 3);
-  const topLang = langs[0]?.name || 'Polyglot';
-  const topRepos = (repo.topRepos || []).slice(0, 3);
-  const unlockedCount = (g.achievements || []).filter((a) => a.unlocked).length;
-  const starCount = TIER_STARS[g.tier] || 3;
 
   // Last 14 weeks mini heatmap grid (14 cols x 7 rows) for the cards
   const miniWeeks = useMemo(() => {
