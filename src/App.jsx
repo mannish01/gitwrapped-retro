@@ -304,10 +304,10 @@ export default function App() {
           onClick={() => setWrapped(null)}
           className="flex flex-col items-start leading-none cursor-pointer group"
         >
-          <span className="font-pixel text-base sm:text-lg tracking-tight" style={{ color: 'var(--main-color)' }}>
+          <span className="font-pixel font-bold text-2xl sm:text-3xl tracking-tight leading-none" style={{ color: 'var(--main-color)' }}>
             gitwrapped
           </span>
-          <span className="text-[10px] mt-1 tracking-wider" style={{ color: 'var(--sub-color)' }}>
+          <span className="text-[11px] mt-1 tracking-wider font-medium" style={{ color: 'var(--sub-color)' }}>
             by @mannish01
           </span>
         </button>
