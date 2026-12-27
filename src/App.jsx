@@ -19,6 +19,7 @@ import {
   VolumeX,
   Play,
   Pause,
+  Star,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
@@ -88,7 +89,35 @@ export default function App() {
   const [slideDir, setSlideDir] = useState(1); // 1 = forward, -1 = backward
   const [linkCopied, setLinkCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [repoStars, setRepoStars] = useState(null);
   const [bootStep, setBootStep] = useState(0);
+
+  // Fetch live star count for mannish01/gitwrapped-retro (cached in sessionStorage)
+  useEffect(() => {
+    const KEY = 'gw_repo_stars';
+    try {
+      const cached = sessionStorage.getItem(KEY);
+      if (cached !== null) {
+        setRepoStars(Number(cached));
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    fetch('https://api.github.com/repos/mannish01/gitwrapped-retro')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (typeof json?.stargazers_count === 'number') {
+          setRepoStars(json.stargazers_count);
+          try {
+            sessionStorage.setItem(KEY, String(json.stargazers_count));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
   const touchStartRef = useRef(null);
 
   const BOOT_LINES = [
@@ -548,6 +577,24 @@ export default function App() {
             <KeyRound className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{token ? 'token set' : 'token'}</span>
           </button>
+          <a
+            href="https://github.com/mannish01/gitwrapped-retro"
+            target="_blank"
+            rel="noreferrer"
+            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            title="Star gitwrapped-retro on GitHub"
+          >
+            <Star className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+            <span className="hidden sm:inline">star</span>
+            {repoStars !== null && (
+              <span
+                className="tabular-nums pl-1.5 border-l text-[10px] font-bold"
+                style={{ borderColor: 'var(--border-color)', color: 'var(--main-color)' }}
+              >
+                {repoStars.toLocaleString()}
+              </span>
+            )}
+          </a>
           <button
             onClick={openPicker}
             className="retro-btn px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-2 cursor-pointer"
