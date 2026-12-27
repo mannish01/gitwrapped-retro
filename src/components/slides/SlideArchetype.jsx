@@ -37,6 +37,29 @@ function computeMatch(me, other) {
   return Math.max(5, Math.min(99, Math.round(pts)));
 }
 
+function AvatarBadge({ username, avatarUrl, accentVar }) {
+  const [broken, setBroken] = useState(false);
+  if (avatarUrl && !broken) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={username}
+        onError={() => setBroken(true)}
+        className="w-11 h-11 rounded-full shrink-0 border"
+        style={{ borderColor: accentVar }}
+      />
+    );
+  }
+  return (
+    <div
+      className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-bold text-sm border"
+      style={{ backgroundColor: 'var(--bg-color)', color: accentVar, borderColor: accentVar }}
+    >
+      {String(username || '?').slice(0, 2).toUpperCase()}
+    </div>
+  );
+}
+
 export default function SlideArchetype({ data, onBattle }) {
   const g = data.gamified || {};
   const s = data.stats || {};
@@ -160,7 +183,7 @@ export default function SlideArchetype({ data, onBattle }) {
       {/* Dev Twin & Polar Rival Matchmaker */}
       {(twin || rival) && (
         <div className="w-full max-w-2xl">
-          <div className="flex items-center justify-between px-1 mb-2 text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-1 mb-2 text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
             <span>coding dna matchmaker</span>
             <span>via {sourceLabel}</span>
           </div>
@@ -170,24 +193,10 @@ export default function SlideArchetype({ data, onBattle }) {
                 className="retro-panel rounded-xl p-4 flex items-center gap-3"
                 style={{ borderColor: 'var(--main-color)' }}
               >
-                {twin.avatarUrl ? (
-                  <img
-                    src={twin.avatarUrl}
-                    alt={twin.username}
-                    className="w-11 h-11 rounded-full shrink-0 border"
-                    style={{ borderColor: 'var(--main-color)' }}
-                  />
-                ) : (
-                  <div
-                    className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-bold text-sm"
-                    style={{ backgroundColor: 'var(--bg-color)', color: 'var(--main-color)' }}
-                  >
-                    {twin.username.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
+                <AvatarBadge username={twin.username} avatarUrl={twin.avatarUrl} accentVar="var(--main-color)" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider" style={{ color: 'var(--main-color)' }}>
-                    <Users className="w-3 h-3" /> dev twin · {twin.match}% match
+                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--main-color)' }}>
+                    <Users className="w-3 h-3 shrink-0" /> dev twin · {twin.match}%
                   </div>
                   <div className="font-bold text-sm truncate" style={{ color: 'var(--text-color)' }}>
                     @{twin.username}
@@ -214,24 +223,10 @@ export default function SlideArchetype({ data, onBattle }) {
                 className="retro-panel rounded-xl p-4 flex items-center gap-3"
                 style={{ borderColor: 'var(--caret-color)' }}
               >
-                {rival.avatarUrl ? (
-                  <img
-                    src={rival.avatarUrl}
-                    alt={rival.username}
-                    className="w-11 h-11 rounded-full shrink-0 border"
-                    style={{ borderColor: 'var(--caret-color)' }}
-                  />
-                ) : (
-                  <div
-                    className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-bold text-sm"
-                    style={{ backgroundColor: 'var(--bg-color)', color: 'var(--caret-color)' }}
-                  >
-                    {rival.username.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
+                <AvatarBadge username={rival.username} avatarUrl={rival.avatarUrl} accentVar="var(--caret-color)" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider" style={{ color: 'var(--caret-color)' }}>
-                    <Flame className="w-3 h-3" /> polar rival · {rival.match}% match
+                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--caret-color)' }}>
+                    <Flame className="w-3 h-3 shrink-0" /> polar rival · {rival.match}%
                   </div>
                   <div className="font-bold text-sm truncate" style={{ color: 'var(--text-color)' }}>
                     @{rival.username}

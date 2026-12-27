@@ -851,8 +851,11 @@ export default function App() {
           <div className="w-full flex flex-col items-center gap-4">
             {/* Time Machine Quick Year Bar */}
             {wrapped.stats?.years?.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
-                <span className="flex items-center gap-1 mr-1" style={{ color: 'var(--sub-color)' }}>
+              <div
+                data-no-swipe="true"
+                className="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 text-[11px] max-w-full overflow-x-auto px-1 pb-0.5"
+              >
+                <span className="flex items-center gap-1 mr-1 shrink-0" style={{ color: 'var(--sub-color)' }}>
                   <History className="w-3.5 h-3.5" /> era:
                 </span>
                 <button

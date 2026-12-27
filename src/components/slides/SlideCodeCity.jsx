@@ -567,49 +567,49 @@ export default function SlideCodeCity({ data }) {
         ) : null}
 
         {/* Floating Controls */}
-        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1.5 flex-wrap justify-center">
+        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-[calc(100%-16px)] sm:w-auto flex items-center gap-1 sm:gap-1.5 flex-wrap justify-center">
           <button
             onClick={() => setAutoOrbit((o) => !o)}
-            className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+            className="retro-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
             style={autoOrbit ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
             title="Auto-orbit camera"
           >
-            <Compass className="w-3.5 h-3.5" /> orbit
+            <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> orbit
           </button>
           <button
             onClick={() => setAnimateWave((w) => !w)}
-            className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+            className="retro-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
             style={animateWave ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
           >
-            {animateWave ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />} wave
+            {animateWave ? <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" />} wave
           </button>
           <button
             onClick={() => setBeacon((b) => !b)}
-            className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+            className="retro-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
             style={beacon ? { borderColor: 'var(--caret-color)', color: 'var(--caret-color)' } : undefined}
           >
-            <Sparkles className="w-3.5 h-3.5" /> beacon
+            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> beacon
           </button>
           <button
             onClick={() => zoomBy(0.18)}
-            className="retro-btn px-2 py-1 rounded text-[11px] cursor-pointer"
+            className="retro-btn px-1.5 sm:px-2 py-1 rounded text-[10px] sm:text-[11px] cursor-pointer"
             title="Zoom in"
           >
-            <ZoomIn className="w-3.5 h-3.5" />
+            <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </button>
           <button
             onClick={() => zoomBy(-0.18)}
-            className="retro-btn px-2 py-1 rounded text-[11px] cursor-pointer"
+            className="retro-btn px-1.5 sm:px-2 py-1 rounded text-[10px] sm:text-[11px] cursor-pointer"
             title="Zoom out"
           >
-            <ZoomOut className="w-3.5 h-3.5" />
+            <ZoomOut className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </button>
           <button
             onClick={resetCamera}
-            className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+            className="retro-btn px-2 sm:px-2.5 py-1 rounded text-[10px] sm:text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Reset camera angle"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> reset
+            <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> reset
           </button>
         </div>
       </div>

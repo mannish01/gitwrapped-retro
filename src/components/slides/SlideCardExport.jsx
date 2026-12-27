@@ -231,13 +231,13 @@ export default function SlideCardExport({ data }) {
             <button
               key={item.id}
               onClick={() => setStyle(item.id)}
-              className="px-3.5 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded text-[11px] sm:text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               style={{
                 backgroundColor: active ? 'var(--main-color)' : 'transparent',
                 color: active ? 'var(--bg-color)' : 'var(--sub-color)',
               }}
             >
-              <Icon className="w-3.5 h-3.5" /> {item.label}
+              <Icon className="w-3.5 h-3.5 shrink-0" /> {item.label}
             </button>
           );
         })}
