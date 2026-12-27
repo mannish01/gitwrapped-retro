@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+:root {
+  /* Monkeytype-inspired semantic theme tokens (default: serika dark) */
+  --bg-color: #323437;
+  --sub-alt-color: #2c2e31;
+  --main-color: #e2b714;
+  --caret-color: #e2b714;
+  --sub-color: #646669;
+  --text-color: #d1d0c5;
+  --error-color: #ca4754;
+  --border-color: rgba(209, 208, 197, 0.14);
+}
+
+@theme {
+  --color-bg: var(--bg-color);
+  --color-surface: var(--sub-alt-color);
+  --color-main: var(--main-color);
+  --color-caret: var(--caret-color);
+  --color-sub: var(--sub-color);
+  --color-ink: var(--text-color);
+  --color-err: var(--error-color);
+}
+
+/* Graceful Monkeytype-style theme morphing */
+html,
+body,
+button,
+input,
+a,
+.retro-panel,
+.retro-btn,
+.retro-chip {
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  button,
+  input,
+  a,
+  .retro-panel,
+  .retro-btn,
+  .retro-chip {
+    transition: none !important;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  caret-color: var(--caret-color);
+  overflow-x: hidden;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', 'JetBrains Mono', monospace;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+::selection {
+  background-color: var(--main-color);
+  color: var(--bg-color);
+}
+
+/* Background dot-grid + subtle radial glow */
+.retro-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--main-color) 10%, transparent), transparent 44%),
+    radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--caret-color) 8%, transparent), transparent 46%),
+    var(--bg-color);
+  transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.retro-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--sub-color) 32%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+/* Optional CRT scanlines overlay */
+[data-crt='on'] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.09) 3px,
+    rgba(0, 0, 0, 0.09) 4px
+  );
+  opacity: 0.45;
+}
+
+[data-theme-mode='light'][data-crt='on'] body::before {
+  opacity: 0.14;
+}
+
+.retro-panel {
+  background-color: var(--sub-alt-color);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--bg-color) 60%, #000000);
+}
+
+.retro-btn {
+  background-color: var(--sub-alt-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+}
+
+.retro-btn:hover {
+  border-color: var(--main-color);
+  color: var(--main-color);
+}
+
+.retro-btn-primary {
+  background-color: var(--main-color);
+  border: 1px solid var(--main-color);
+  color: var(--bg-color);
+}
+
+.retro-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.retro-chip {
+  background-color: color-mix(in srgb, var(--bg-color) 65%, transparent);
+  border: 1px solid var(--border-color);
+  color: var(--sub-color);
+}
+
+/* Blinking retro block caret */
+@keyframes blink-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.retro-caret {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  background-color: var(--caret-color);
+  vertical-align: -0.18em;
+  animation: blink-caret 1s steps(1, end) infinite;
+}
+
+/* Custom thin scrollbars matching active theme */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--main-color) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--sub-color) 65%, transparent);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--main-color);
+}
