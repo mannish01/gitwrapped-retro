@@ -194,6 +194,22 @@ export function buildDemoData(year = null) {
     years,
   };
 
+  const commitCraft = {
+    totalSampled: 42,
+    conventionalPct: 76,
+    avgLength: 38,
+    shortestMessage: 'fix: typo',
+    topWords: [
+      { word: 'feat', count: 14 },
+      { word: 'theme', count: 11 },
+      { word: 'fix', count: 9 },
+      { word: 'canvas', count: 7 },
+      { word: 'retro', count: 6 },
+      { word: 'readme', count: 5 },
+      { word: 'perf', count: 4 },
+    ],
+  };
+
   return {
     isDemo: true,
     username: 'demo-dev',
@@ -209,6 +225,7 @@ export function buildDemoData(year = null) {
     languages,
     prAnalytics,
     repoAnalytics,
+    commitCraft,
     gamified: buildGamification({ stats, languages, prAnalytics, repoAnalytics }),
   };
 }
@@ -222,12 +239,13 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   const cleanToken = (token || '').trim();
   if (cleanToken) headers.Authorization = `Bearer ${cleanToken}`;
 
-  // Fetch profile, repos, multi-year contributions, and recent PRs in parallel
-  const [userRes, reposRes, contribRes, prsRes] = await Promise.all([
+  // Fetch profile, repos, multi-year contributions, recent PRs, and public push events in parallel
+  const [userRes, reposRes, contribRes, prsRes, eventsRes] = await Promise.all([
     fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}`, { headers }),
     fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}/repos?per_page=100&sort=updated`, { headers }),
     fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(cleanUser)}?y=all`),
     fetch(`https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanUser)}+type:pr&per_page=30&sort=created&order=desc`, { headers }),
+    fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}/events/public?per_page=100`, { headers }),
   ]);
 
   if (userRes.status === 404) throw new Error(`GitHub user "@${cleanUser}" not found.`);
@@ -240,6 +258,49 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   const repos = reposRes.ok ? await reposRes.json() : [];
   const contribData = contribRes.ok ? await contribRes.json() : { total: {}, contributions: [] };
   const prSearch = prsRes.ok ? await prsRes.json() : { items: [] };
+  const publicEvents = eventsRes.ok ? await eventsRes.json() : [];
+
+  // Analyze commit message style from public PushEvents
+  const headlines = [];
+  if (Array.isArray(publicEvents)) {
+    publicEvents.forEach((ev) => {
+      if (ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits)) {
+        ev.payload.commits.forEach((c) => {
+          const line = (c.message || '').split('\n')[0].trim();
+          if (line && !line.startsWith('Merge ')) headlines.push(line);
+        });
+      }
+    });
+  }
+  const convRe = /^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\(.+\))?!?:/i;
+  const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'to', 'in', 'on', 'of', 'a', 'an', 'is', 'add', 'update']);
+  const wordCounts = {};
+  let convCount = 0;
+  let totalLen = 0;
+  let shortestMessage = '';
+  headlines.forEach((msg) => {
+    if (convRe.test(msg)) convCount += 1;
+    totalLen += msg.length;
+    if (!shortestMessage || msg.length < shortestMessage.length) shortestMessage = msg;
+    msg
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .forEach((w) => {
+        if (w.length >= 3 && !stopWords.has(w)) wordCounts[w] = (wordCounts[w] || 0) + 1;
+      });
+  });
+  const topWords = Object.entries(wordCounts)
+    .map(([word, count]) => ({ word, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+  const commitCraft = {
+    totalSampled: headlines.length,
+    conventionalPct: headlines.length ? Math.round((convCount / headlines.length) * 100) : 0,
+    avgLength: headlines.length ? Math.round(totalLen / headlines.length) : 0,
+    shortestMessage: shortestMessage.length > 48 ? `${shortestMessage.slice(0, 45)}...` : shortestMessage,
+    topWords,
+  };
 
   // Build Year-over-Year summary from contributions API
   const allContribs = (contribData.contributions || []).map((c) => ({
@@ -470,6 +531,7 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
     languages,
     prAnalytics,
     repoAnalytics,
+    commitCraft,
     gamified: buildGamification({ stats, languages, prAnalytics, repoAnalytics }),
   };
 }

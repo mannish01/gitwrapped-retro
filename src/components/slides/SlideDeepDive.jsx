@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { GitPullRequest, FolderGit2, Star, GitFork, ExternalLink, Clock } from 'lucide-react';
+import { GitPullRequest, FolderGit2, Star, GitFork, ExternalLink, Clock, MessageSquareCode } from 'lucide-react';
 
 export default function SlideDeepDive({ data }) {
-  const [tab, setTab] = useState('pr'); // 'pr' | 'repo'
+  const [tab, setTab] = useState('pr'); // 'pr' | 'repo' | 'craft'
   const pr = data.prAnalytics || {};
   const repo = data.repoAnalytics || {};
   const langs = data.languages || [];
+  const craft = data.commitCraft || {};
 
   return (
     <motion.div
@@ -45,6 +46,16 @@ export default function SlideDeepDive({ data }) {
           }}
         >
           <FolderGit2 className="w-3.5 h-3.5" /> repo intel
+        </button>
+        <button
+          onClick={() => setTab('craft')}
+          className="px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          style={{
+            backgroundColor: tab === 'craft' ? 'var(--main-color)' : 'transparent',
+            color: tab === 'craft' ? 'var(--bg-color)' : 'var(--sub-color)',
+          }}
+        >
+          <MessageSquareCode className="w-3.5 h-3.5" /> commit craft
         </button>
       </div>
 
@@ -158,6 +169,61 @@ export default function SlideDeepDive({ data }) {
               </div>
             </div>
           )}
+        </div>
+      ) : tab === 'craft' ? (
+        <div className="w-full space-y-3 text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="retro-panel rounded-lg p-3">
+              <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>conventional %</div>
+              <div className="text-2xl font-bold mt-1" style={{ color: 'var(--main-color)' }}>
+                {craft.conventionalPct ?? 0}%
+              </div>
+              <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
+                {craft.totalSampled || 0} recent commits
+              </div>
+            </div>
+            <div className="retro-panel rounded-lg p-3">
+              <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>avg message len</div>
+              <div className="text-2xl font-bold mt-1" style={{ color: 'var(--text-color)' }}>
+                {craft.avgLength || 0} chars
+              </div>
+              <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>headline verbosity</div>
+            </div>
+            <div className="retro-panel rounded-lg p-3">
+              <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>shortest commit</div>
+              <div className="text-sm font-bold mt-2 truncate" style={{ color: 'var(--caret-color)' }}>
+                {craft.shortestMessage ? `"${craft.shortestMessage}"` : '—'}
+              </div>
+            </div>
+          </div>
+
+          <div className="retro-panel rounded-xl p-4">
+            <div className="text-[10px] uppercase tracking-widest mb-3" style={{ color: 'var(--sub-color)' }}>
+              top commit vocabulary
+            </div>
+            {craft.topWords?.length > 0 ? (
+              <div className="flex flex-wrap gap-2 items-center justify-center py-2">
+                {craft.topWords.map((item, idx) => (
+                  <span
+                    key={item.word}
+                    className="px-3 py-1 rounded-full border font-bold"
+                    style={{
+                      backgroundColor: 'var(--bg-color)',
+                      borderColor: idx < 3 ? 'var(--main-color)' : 'var(--border-color)',
+                      color: idx < 3 ? 'var(--main-color)' : 'var(--text-color)',
+                      fontSize: `${Math.min(18, 11 + Math.round((item.count / (craft.topWords[0]?.count || 1)) * 7))}px`,
+                    }}
+                  >
+                    {item.word} <span className="opacity-50 text-[10px]">×{item.count}</span>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-center py-4" style={{ color: 'var(--sub-color)' }}>
+                no recent public PushEvent commit messages found for this profile.
+              </p>
+            )}
+          </div>
         </div>
       ) : (
         <div className="w-full space-y-3 text-left">
