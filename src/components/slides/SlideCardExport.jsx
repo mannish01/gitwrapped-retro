@@ -1,8 +1,9 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, X } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
+import { getThemeById } from '../../lib/themes';
 
 function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, tier, powerScore, theme }) {
   const esc = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -41,7 +42,10 @@ const TIER_STARS = {
 
 export default function SlideCardExport({ data }) {
   const cardRef = useRef(null);
-  const { activeTheme, openPicker } = useTheme();
+  const { activeTheme: pageTheme, themes } = useTheme();
+  const [cardThemeId, setCardThemeId] = useState(null);
+  const [showCardThemes, setShowCardThemes] = useState(false);
+  const activeTheme = cardThemeId ? getThemeById(cardThemeId) : pageTheme;
   const [style, setStyle] = useState('trading');
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -606,12 +610,49 @@ export default function SlideCardExport({ data }) {
           <FileCode2 className="w-4 h-4" style={{ color: 'var(--caret-color)' }} /> download svg widget
         </button>
         <button
-          onClick={openPicker}
+          onClick={() => setShowCardThemes((v) => !v)}
           className="retro-btn px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer"
+          style={showCardThemes ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
         >
-          <Palette className="w-4 h-4" style={{ color: 'var(--main-color)' }} /> switch card theme
+          <Palette className="w-4 h-4" style={{ color: 'var(--main-color)' }} /> card theme: {activeTheme.name}
         </button>
       </div>
+
+      {/* Scoped Card-Only Theme Picker */}
+      {showCardThemes && (
+        <div
+          className="retro-panel rounded-xl p-3 w-full max-w-xl mt-1"
+          style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}
+        >
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-widest mb-2.5" style={{ color: 'var(--sub-color)' }}>
+            <span>card theme only (page theme unchanged)</span>
+            <button onClick={() => setShowCardThemes(false)} className="cursor-pointer hover:opacity-80">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {themes.map((t) => {
+              const selected = activeTheme.id === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setCardThemeId(t.id)}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer"
+                  style={{
+                    backgroundColor: t.bg,
+                    color: t.main,
+                    borderColor: selected ? t.main : 'rgba(128,128,128,0.28)',
+                    boxShadow: selected ? `0 0 0 1px ${t.main}` : 'none',
+                  }}
+                >
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.main }} />
+                  {t.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }
