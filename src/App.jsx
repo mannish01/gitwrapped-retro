@@ -26,6 +26,7 @@ import { playSwitch, playWarp } from './lib/sfx';
 import { retroSynth } from './lib/synth';
 import ThemePicker from './components/ThemePicker';
 import ShortcutModal from './components/ShortcutModal';
+import WrappedBackdrop from './components/WrappedBackdrop';
 import BattleView from './components/BattleView';
 import OrgView from './components/OrgView';
 import SlideOverview from './components/slides/SlideOverview';
@@ -347,6 +348,7 @@ export default function App() {
   return (
     <div className="min-h-dvh flex flex-col relative font-mono">
       <div className="retro-bg" />
+      {wrapped && <WrappedBackdrop slideIndex={slideIndex} />}
       <ThemePicker />
       <ShortcutModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
 
@@ -769,7 +771,24 @@ export default function App() {
               </div>
             )}
 
-            {/* Active Slide with directional transition + touch swipe */}
+            {/* Chapter Pill Stamp */}
+            <motion.div
+              key={`chap-${slideIndex}`}
+              initial={{ opacity: 0, y: -8, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border text-[10px] uppercase tracking-[0.26em] font-bold backdrop-blur-md"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 55%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--main-color) 45%, transparent)',
+                color: 'var(--main-color)',
+                boxShadow: '0 0 22px -6px color-mix(in srgb, var(--main-color) 55%, transparent)',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--main-color)' }} />
+              chapter {String(slideIndex + 1).padStart(2, '0')} / {SLIDE_LABELS.length} · {SLIDE_LABELS[slideIndex]}
+            </motion.div>
+
+            {/* Active Slide with cinematic blur-scale directional transition + touch swipe */}
             <div
               className="w-full min-h-[420px] flex items-center justify-center py-2 overflow-hidden"
               onTouchStart={handleTouchStart}
@@ -778,10 +797,10 @@ export default function App() {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`${wrapped.username}-${wrapped.stats?.selectedYear || '365d'}-${slideIndex}`}
-                  initial={{ opacity: 0, x: slideDir * 36 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: slideDir * -36 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0, x: slideDir * 48, scale: 0.96, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, x: slideDir * -48, scale: 0.96, filter: 'blur(6px)' }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className="w-full"
                 >
                   {renderSlide()}

@@ -63,16 +63,25 @@ export default function SlideOverview({ data }) {
         01 // {label}
       </p>
 
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-center gap-3">
         {data.avatarUrl && (
-          <img
-            src={data.avatarUrl}
-            alt={data.username}
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 object-cover"
-            style={{ borderColor: 'var(--main-color)' }}
-          />
+          <motion.div
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="p-[3px] rounded-full"
+            style={{
+              background: 'linear-gradient(135deg, var(--main-color), var(--caret-color))',
+              boxShadow: '0 0 38px -8px color-mix(in srgb, var(--main-color) 65%, transparent)',
+            }}
+          >
+            <img
+              src={data.avatarUrl}
+              alt={data.username}
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover block"
+            />
+          </motion.div>
         )}
-        <h2 className="text-2xl sm:text-5xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
+        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-color)' }}>
           @{data.username}
         </h2>
         {data.bio && (
@@ -82,26 +91,41 @@ export default function SlideOverview({ data }) {
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-6 w-full max-w-2xl py-2">
-        {metrics.map((m, i) => (
+      {/* Oversized Hero Commit Callout */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.08, duration: 0.45 }}
+        className="flex flex-col items-center py-1"
+      >
+        <div
+          className="font-pixel text-5xl sm:text-7xl leading-none tracking-tight"
+          style={{
+            color: 'var(--main-color)',
+            textShadow: '0 0 42px color-mix(in srgb, var(--main-color) 55%, transparent)',
+          }}
+        >
+          <Counter value={s.totalCommits || 0} />
+        </div>
+        <div className="text-[11px] uppercase tracking-[0.35em] mt-2" style={{ color: 'var(--sub-color)' }}>
+          contributions shipped
+        </div>
+      </motion.div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-5 gap-y-4 w-full max-w-3xl py-2">
+        {metrics.slice(1).map((m, i) => (
           <motion.div
             key={m.key}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.06 }}
-            className="flex flex-col items-center pb-4 border-b"
-            style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}
+            transition={{ delay: 0.12 + i * 0.05 }}
+            className="flex flex-col items-center pb-3 border-b"
+            style={{ borderColor: 'color-mix(in srgb, var(--border-color) 50%, transparent)' }}
           >
-            <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
+            <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
               {m.key}
             </div>
-            <div
-              className={`font-bold mt-2 tracking-tight ${m.accent ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}`}
-              style={{
-                color: m.accent ? 'var(--main-color)' : 'var(--text-color)',
-                textShadow: m.accent ? '0 0 28px color-mix(in srgb, var(--main-color) 35%, transparent)' : 'none',
-              }}
-            >
+            <div className="text-xl sm:text-2xl font-bold mt-1 tracking-tight" style={{ color: 'var(--text-color)' }}>
               <Counter value={m.val} />
               {m.suffix || ''}
             </div>
