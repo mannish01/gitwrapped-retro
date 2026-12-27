@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, Tooltip, Cell } from 'recharts';
 import { useTheme } from '../../lib/ThemeContext';
@@ -86,27 +87,33 @@ export default function SlideRhythm({ data }) {
         </div>
       </div>
 
-      {/* Floating Tooltip Following Mouse Pointer */}
-      {hoveredCell && (
-        <div
-          className="fixed z-[500] px-2.5 py-1.5 rounded-lg border text-[11px] font-mono whitespace-nowrap pointer-events-none shadow-xl"
-          style={{
-            left: `${pointer.x + 14}px`,
-            top: `${pointer.y - 44}px`,
-            backgroundColor: 'var(--bg-color)',
-            borderColor: 'var(--main-color)',
-            color: 'var(--text-color)',
-          }}
-        >
-          <span className="font-bold" style={{ color: 'var(--main-color)' }}>
-            {hoveredCell.count} {hoveredCell.count === 1 ? 'commit' : 'commits'}
-          </span>
-          <span className="mx-1.5" style={{ color: 'var(--sub-color)' }}>·</span>
-          <span>
-            {WEEKDAYS[hoveredCell.weekday]} {hoveredCell.date}
-          </span>
-        </div>
-      )}
+      {/* Viewport-Clamped Pointer Tooltip via Portal (never clipped or offset by transforms) */}
+      {hoveredCell &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed z-[999] px-2.5 py-1.5 rounded-lg border text-[11px] font-mono whitespace-nowrap pointer-events-none shadow-xl"
+            style={{
+              left: `${Math.min(
+                window.innerWidth - 190,
+                Math.max(12, pointer.x > window.innerWidth - 210 ? pointer.x - 185 : pointer.x + 14)
+              )}px`,
+              top: `${Math.max(12, pointer.y < 60 ? pointer.y + 18 : pointer.y - 44)}px`,
+              backgroundColor: 'var(--bg-color)',
+              borderColor: 'var(--main-color)',
+              color: 'var(--text-color)',
+            }}
+          >
+            <span className="font-bold" style={{ color: 'var(--main-color)' }}>
+              {hoveredCell.count} {hoveredCell.count === 1 ? 'commit' : 'commits'}
+            </span>
+            <span className="mx-1.5" style={{ color: 'var(--sub-color)' }}>·</span>
+            <span>
+              {WEEKDAYS[hoveredCell.weekday]} {hoveredCell.date}
+            </span>
+          </div>,
+          document.body
+        )}
 
       {/* Weekday bars + quick stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
