@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { CalendarCheck, Flame, GitPullRequest, Star, Users } from 'lucide-react';
+import { CalendarCheck, Flame, GitPullRequest, Star, Users, Check, X, HelpCircle } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { launchPixelConfetti } from '../../lib/confetti';
 
@@ -163,51 +163,100 @@ export default function SlideOverview({ data }) {
         })}
       </div>
 
-      {/* Guess Your Top Language Mini-Quiz */}
+      {/* Stylized MCQ Mini-Quiz: Guess Your #1 Language */}
       {topLang && (
-        <div className="retro-panel rounded-xl px-4 py-3 w-full max-w-2xl">
-          <div className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'var(--sub-color)' }}>
-            {guess
-              ? guess === topLang
-                ? `nailed it! #1 language is ${topLang}`
-                : `plot twist — #1 language is ${topLang}`
-              : 'quick guess: what is your #1 language?'}
+        <div className="retro-panel rounded-2xl p-4 sm:p-5 w-full max-w-2xl text-left">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold" style={{ color: guess ? (guess === topLang ? 'var(--main-color)' : 'var(--caret-color)') : 'var(--text-color)' }}>
+              <HelpCircle className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+              {guess
+                ? guess === topLang
+                  ? `nailed it! #1 is ${topLang}`
+                  : `plot twist — #1 is ${topLang}`
+                : 'guess your #1 language'}
+            </div>
+            <span className="text-[9px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+              {guess ? 'answered' : 'pick one'}
+            </span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {quizOptions.map((opt) => {
+          <div className="grid grid-cols-2 gap-2.5">
+            {quizOptions.map((opt, idx) => {
+              const keycap = ['A', 'B', 'C', 'D'][idx];
               const isCorrect = guess && opt === topLang;
               const isWrong = guess === opt && opt !== topLang;
+              const isDim = guess && !isCorrect && !isWrong;
               return (
-                <button
+                <motion.button
                   key={opt}
+                  whileHover={!guess ? { y: -2 } : undefined}
+                  whileTap={!guess ? { scale: 0.98 } : undefined}
                   onClick={() => {
+                    if (guess) return;
                     setGuess(opt);
                     if (opt === topLang) {
-                      launchPixelConfetti({ colors: [activeTheme.main, activeTheme.caret, activeTheme.text], count: 44 });
+                      launchPixelConfetti({ colors: [activeTheme.main, activeTheme.caret, activeTheme.text], count: 76 });
                     }
                   }}
-                  className="px-3 py-1 rounded text-xs border cursor-pointer"
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-all"
                   style={{
-                    backgroundColor: isCorrect ? 'var(--main-color)' : 'var(--bg-color)',
-                    color: isCorrect ? 'var(--bg-color)' : isWrong ? 'var(--error-color)' : 'var(--text-color)',
-                    borderColor: isCorrect ? 'var(--main-color)' : isWrong ? 'var(--error-color)' : 'var(--border-color)',
+                    backgroundColor: isCorrect
+                      ? 'color-mix(in srgb, var(--main-color) 18%, transparent)'
+                      : isWrong
+                      ? 'color-mix(in srgb, var(--error-color) 16%, transparent)'
+                      : 'color-mix(in srgb, var(--bg-color) 55%, transparent)',
+                    borderColor: isCorrect
+                      ? 'var(--main-color)'
+                      : isWrong
+                      ? 'var(--error-color)'
+                      : 'color-mix(in srgb, var(--border-color) 70%, transparent)',
+                    color: isCorrect ? 'var(--main-color)' : isWrong ? 'var(--error-color)' : 'var(--text-color)',
+                    opacity: isDim ? 0.45 : 1,
+                    boxShadow: isCorrect ? '0 0 18px -6px color-mix(in srgb, var(--main-color) 60%, transparent)' : 'none',
                   }}
                 >
-                  {opt}
-                </button>
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    <span
+                      className="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-pixel shrink-0"
+                      style={{
+                        backgroundColor: isCorrect ? 'var(--main-color)' : isWrong ? 'var(--error-color)' : 'var(--sub-alt-color)',
+                        color: isCorrect || isWrong ? 'var(--bg-color)' : 'var(--sub-color)',
+                      }}
+                    >
+                      {keycap}
+                    </span>
+                    <span className="truncate">{opt}</span>
+                  </span>
+                  {isCorrect && <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--main-color)' }} />}
+                  {isWrong && <X className="w-4 h-4 shrink-0" style={{ color: 'var(--error-color)' }} />}
+                </motion.button>
               );
             })}
           </div>
         </div>
       )}
 
-      {/* Retro Recent Wins Ticker */}
+      {/* Sleek Seamless Horizontal Marquee Ticker */}
       {wins.length > 0 && (
-        <div className="w-full max-w-2xl overflow-hidden rounded-lg border py-1.5" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--sub-alt-color)' }}>
-          <div className="retro-marquee text-[10px] uppercase tracking-widest whitespace-nowrap flex gap-8" style={{ color: 'var(--sub-color)' }}>
-            {[...wins, ...wins].map((item, idx) => (
-              <span key={idx}>
-                <span style={{ color: 'var(--main-color)' }}>✦</span> {item}
+        <div
+          className="w-full max-w-3xl overflow-hidden py-1.5"
+          style={{
+            WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)',
+            maskImage: 'linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)',
+          }}
+        >
+          <div className="retro-marquee items-center gap-3 whitespace-nowrap">
+            {[...wins, ...wins, ...wins].map((item, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] uppercase tracking-[0.16em] shrink-0 backdrop-blur-md"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 55%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--border-color) 65%, transparent)',
+                  color: 'var(--text-color)',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--main-color)' }} />
+                {item}
               </span>
             ))}
           </div>
