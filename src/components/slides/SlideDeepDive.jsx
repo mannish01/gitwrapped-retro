@@ -282,9 +282,12 @@ export default function SlideDeepDive({ data }) {
             </div>
           )}
 
-          {/* Top Repos */}
+          {/* Top Repos with Health Grade */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {(repo.topRepos || []).slice(0, 4).map((r) => (
+            {(repo.topRepos || []).slice(0, 4).map((r) => {
+              const healthScore = (r.stars || 0) * 2 + (r.forks || 0) * 4 + (r.description && r.description !== 'No description provided.' ? 20 : 0);
+              const grade = healthScore >= 250 ? 'S' : healthScore >= 80 ? 'A' : healthScore >= 25 ? 'B' : 'C';
+              return (
               <a
                 key={r.name}
                 href={r.url}
@@ -296,9 +299,21 @@ export default function SlideDeepDive({ data }) {
                   <span className="font-bold text-sm truncate" style={{ color: 'var(--main-color)' }}>
                     {r.name}
                   </span>
-                  <span className="text-[10px] shrink-0" style={{ color: 'var(--sub-color)' }}>
-                    {r.language}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
+                      {r.language}
+                    </span>
+                    <span
+                      className="text-[10px] font-pixel px-1.5 py-0.5 rounded"
+                      style={{
+                        backgroundColor: grade === 'S' || grade === 'A' ? 'var(--main-color)' : 'var(--bg-color)',
+                        color: grade === 'S' || grade === 'A' ? 'var(--bg-color)' : 'var(--sub-color)',
+                      }}
+                      title={`Repo health score: ${healthScore}`}
+                    >
+                      {grade}
+                    </span>
+                  </div>
                 </div>
                 <p className="text-[11px] mt-1 line-clamp-1" style={{ color: 'var(--sub-color)' }}>
                   {r.description}
@@ -312,7 +327,8 @@ export default function SlideDeepDive({ data }) {
                   </span>
                 </div>
               </a>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

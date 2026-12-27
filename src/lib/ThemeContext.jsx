@@ -91,6 +91,21 @@ export function ThemeProvider({ children }) {
     });
   }, []);
 
+  const [themeToast, setThemeToast] = useState(null);
+  const previewTimerRef = null;
+
+  const cycleTheme = useCallback(
+    (delta) => {
+      const idx = THEMES.findIndex((t) => t.id === themeId);
+      const nextIdx = (idx + delta + THEMES.length) % THEMES.length;
+      const next = THEMES[nextIdx];
+      selectTheme(next.id);
+      setThemeToast(next.name);
+      setTimeout(() => setThemeToast((cur) => (cur === next.name ? null : cur)), 1400);
+    },
+    [themeId, selectTheme]
+  );
+
   useEffect(() => {
     const onKeyDown = (e) => {
       const tag = e.target?.tagName?.toLowerCase();
@@ -100,6 +115,16 @@ export function ThemeProvider({ children }) {
         setIsPickerOpen((open) => !open);
         return;
       }
+      if (!typing && e.shiftKey && e.key === 'ArrowRight') {
+        e.preventDefault();
+        cycleTheme(1);
+        return;
+      }
+      if (!typing && e.shiftKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        cycleTheme(-1);
+        return;
+      }
       if (!typing && e.key.toLowerCase() === 't' && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         setIsPickerOpen((open) => !open);
@@ -107,7 +132,7 @@ export function ThemeProvider({ children }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [cycleTheme]);
 
   const closePicker = useCallback(() => {
     setIsPickerOpen(false);
@@ -134,6 +159,18 @@ export function ThemeProvider({ children }) {
       }}
     >
       {children}
+      {themeToast && (
+        <div
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[400] px-3.5 py-1.5 rounded-full border text-xs font-mono shadow-xl pointer-events-none"
+          style={{
+            backgroundColor: 'var(--bg-color)',
+            borderColor: 'var(--main-color)',
+            color: 'var(--main-color)',
+          }}
+        >
+          theme: {themeToast}
+        </div>
+      )}
     </ThemeContext.Provider>
   );
 }

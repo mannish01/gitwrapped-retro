@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
@@ -52,6 +52,19 @@ export default function SlideCardExport({ data }) {
   const [style, setStyle] = useState('trading');
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
+
+  const handleCopyMarkdown = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(data.username)}&theme=${encodeURIComponent(activeTheme.id)}`;
+    const md = `[![@${data.username}'s GitWrapped](./gitwrapped-${data.username}-${activeTheme.id}.svg)](${shareUrl})`;
+    try {
+      await navigator.clipboard.writeText(md);
+      setCopiedMd(true);
+      setTimeout(() => setCopiedMd(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   const s = data.stats || {};
   const g = data.gamified || {};
@@ -613,6 +626,14 @@ export default function SlideCardExport({ data }) {
         >
           <FileCode2 className="w-3.5 h-3.5" style={{ color: 'var(--caret-color)' }} />
           svg widget
+        </button>
+        <button
+          onClick={handleCopyMarkdown}
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          title="Copy ready-to-paste Markdown snippet for your GitHub README"
+        >
+          {copiedMd ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />}
+          {copiedMd ? 'copied md' : 'copy md'}
         </button>
         <button
           onClick={() => window.print()}

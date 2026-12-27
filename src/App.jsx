@@ -50,11 +50,19 @@ const SLIDE_LABELS = [
 ];
 
 const TOKEN_STORAGE_KEY = 'gw_retro_pat';
+const HISTORY_STORAGE_KEY = 'gw_recent_users';
 
 export default function App() {
   const { themes, savedTheme, selectTheme, openPicker, sfxEnabled } = useTheme();
 
   const [usernameInput, setUsernameInput] = useState('');
+  const [recentUsers, setRecentUsers] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [token, setToken] = useState(() => {
     try {
       return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
@@ -140,6 +148,17 @@ export default function App() {
         setBattleMode(false);
         if (resetSlide) setSlideIndex(0);
         if (sfxEnabled) playWarp();
+        if (!result.isDemo) {
+          setRecentUsers((prev) => {
+            const next = [result.username, ...prev.filter((u) => u.toLowerCase() !== result.username.toLowerCase())].slice(0, 5);
+            try {
+              localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+            } catch {
+              // ignore
+            }
+            return next;
+          });
+        }
         const url = new URL(window.location.href);
         url.searchParams.set('user', result.username);
         if (year) url.searchParams.set('year', String(year));
@@ -581,6 +600,42 @@ export default function App() {
                   org wrapped
                 </button>
               </div>
+
+              {recentUsers.length > 0 && (
+                <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2 text-[11px]">
+                  <span style={{ color: 'var(--sub-color)' }}>recent:</span>
+                  {recentUsers.map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => {
+                        setUsernameInput(u);
+                        loadUser(u);
+                      }}
+                      className="retro-chip px-2.5 py-0.5 rounded-full cursor-pointer hover:border-[var(--main-color)]"
+                      style={{ color: 'var(--text-color)' }}
+                    >
+                      @{u}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecentUsers([]);
+                      try {
+                        localStorage.removeItem(HISTORY_STORAGE_KEY);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className="px-1.5 cursor-pointer hover:opacity-100 opacity-60"
+                    style={{ color: 'var(--sub-color)' }}
+                    title="Clear recent history"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
             </form>
           </motion.div>
         ) : (

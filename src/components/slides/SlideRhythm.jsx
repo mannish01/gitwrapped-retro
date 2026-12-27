@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip, Cell } from 'recharts';
+import { ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, Tooltip, Cell } from 'recharts';
 import { useTheme } from '../../lib/ThemeContext';
 
 export default function SlideRhythm({ data }) {
   const { activeTheme } = useTheme();
   const s = data.stats || {};
   const weekdayData = s.weekdayData || [];
+  const monthData = s.monthData || [];
 
   const weeks = useMemo(() => {
     const days = data.calendar || [];
@@ -111,6 +112,46 @@ export default function SlideRhythm({ data }) {
           </div>
         </div>
       </div>
+
+      {/* Monthly Momentum Area Chart */}
+      {monthData.length > 0 && (
+        <div className="retro-panel rounded-xl p-4 w-full">
+          <div className="text-[10px] uppercase tracking-widest text-left mb-2" style={{ color: 'var(--sub-color)' }}>
+            monthly momentum wave
+          </div>
+          <div className="h-28 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={monthData} margin={{ top: 6, right: 8, left: 8, bottom: 0 }}>
+                <XAxis
+                  dataKey="month"
+                  stroke={activeTheme.sub}
+                  tick={{ fill: activeTheme.sub, fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: activeTheme.bg,
+                    border: `1px solid ${activeTheme.main}`,
+                    borderRadius: '8px',
+                    fontFamily: 'JetBrains Mono',
+                    fontSize: '11px',
+                    color: activeTheme.text,
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="commits"
+                  stroke={activeTheme.main}
+                  strokeWidth={2}
+                  fill={activeTheme.main}
+                  fillOpacity={0.18}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }
