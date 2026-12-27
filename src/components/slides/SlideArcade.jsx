@@ -68,8 +68,7 @@ export default function SlideArcade({ data }) {
     const offsetX = Math.floor((W - cellSize * COLS) / 2);
     const offsetY = Math.floor((H - cellSize * ROWS) / 2);
 
-    ctx.fillStyle = activeTheme.subAlt;
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
 
     const { snake, food } = stateRef.current;
 
@@ -80,9 +79,11 @@ export default function SlideArcade({ data }) {
         const key = `${x},${y}`;
         const f = food.get(key);
         ctx.fillStyle = activeTheme.bg;
+        ctx.globalAlpha = 0.55;
         ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+        ctx.globalAlpha = 1;
         if (f) {
-          ctx.globalAlpha = 0.35 + f * 0.16;
+          ctx.globalAlpha = 0.38 + f * 0.15;
           ctx.fillStyle = activeTheme.main;
           ctx.fillRect(px + 3, py + 3, cellSize - 6, cellSize - 6);
           ctx.globalAlpha = 1;
@@ -204,13 +205,13 @@ export default function SlideArcade({ data }) {
         <span style={{ color: 'var(--sub-color)' }}>WASD / Arrows</span>
       </div>
 
-      <div className="relative w-full retro-panel rounded-xl overflow-hidden p-2" style={{ maxWidth: '720px' }}>
-        <canvas ref={canvasRef} className="w-full block rounded-lg" style={{ height: '210px' }} />
+      <div className="relative w-full retro-panel rounded-2xl overflow-hidden p-3" style={{ maxWidth: '720px' }}>
+        <canvas ref={canvasRef} className="w-full block rounded-xl" style={{ height: '215px' }} />
 
         {status !== 'playing' && (
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]"
-            style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 backdrop-blur-sm"
+            style={{ backgroundColor: 'rgba(0,0,0,0.38)' }}
           >
             <div className="font-pixel text-base sm:text-lg" style={{ color: 'var(--main-color)' }}>
               {status === 'idle' && 'READY PLAYER 1'}

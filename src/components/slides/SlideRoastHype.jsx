@@ -20,7 +20,7 @@ function generateVerdict(data, mode) {
       return `> scanning ${user}...\n> weekend_ratio=${s.weekendPct}%  streak=${s.longestStreak}d\n\n${s.weekendPct}% of your commits happened on weekends. while normal humans touch grass, ${user} argues with ${topLang} compilers on sunday nights. class "${g.archetype}" checks out—please log off.`;
     }
     if ((pr.mergeRate || 0) < 60 && (pr.totalSampled || 0) >= 5) {
-      return `> scanning ${user}...\n> pr_merge_rate=${pr.mergeRate}%  sampled=${pr.totalSampled}\n\n${user} opens pull requests like lottery tickets—only ${pr.mergeRate}% made it across the finish line. ${s.totalCommits} commits later, someone is still reviewing that ${pr.prArchetype.toLowerCase()} diff.`;
+      return `> scanning ${user}...\n> pr_merge_rate=${pr.mergeRate}%  sampled=${pr.totalSampled}\n\n${user} opens pull requests like lottery tickets—only ${pr.mergeRate}% made it across the finish line. ${s.totalCommits || 0} commits later, someone is still reviewing that ${(pr.prArchetype || 'balanced').toLowerCase()} diff.`;
     }
     return `> scanning ${user}...\n> commits=${s.totalCommits}  stars=${repo.totalStars}  class="${g.archetype}"\n\n${s.totalCommits} commits, ${s.activeDays} active days, and a peak of ${s.maxDaily} commits in one day. half of those were definitely "fix typo" and "final final build". calling yourself ${g.tier} tier in ${topLang} is bold—respect.`;
   }
@@ -90,8 +90,11 @@ export default function SlideRoastHype({ data }) {
 
       {/* Mode Switcher */}
       <div
-        className="inline-flex p-1 rounded-lg border gap-1"
-        style={{ backgroundColor: 'var(--sub-alt-color)', borderColor: 'var(--border-color)' }}
+        className="inline-flex p-1 rounded-full border gap-1 backdrop-blur-md"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 55%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--border-color) 70%, transparent)',
+        }}
       >
         {modes.map((m) => {
           const Icon = m.icon;
@@ -100,7 +103,7 @@ export default function SlideRoastHype({ data }) {
             <button
               key={m.id}
               onClick={() => setMode(m.id)}
-              className="px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
               style={{
                 backgroundColor: active ? 'var(--main-color)' : 'transparent',
                 color: active ? 'var(--bg-color)' : 'var(--sub-color)',
@@ -112,17 +115,21 @@ export default function SlideRoastHype({ data }) {
         })}
       </div>
 
-      {/* Retro Terminal Output Box */}
-      <div
-        className="retro-panel rounded-xl w-full max-w-2xl text-left overflow-hidden"
-        style={{ backgroundColor: 'var(--bg-color)' }}
-      >
+      {/* Frosted Terminal Readout */}
+      <div className="retro-panel rounded-2xl w-full max-w-2xl text-left overflow-hidden">
         <div
-          className="flex items-center justify-between px-4 py-2 border-b text-[10px]"
-          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--sub-alt-color)', color: 'var(--sub-color)' }}
+          className="flex items-center justify-between px-5 py-3 border-b text-[10px]"
+          style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)', color: 'var(--sub-color)' }}
         >
-          <span>gitwrapped://verdict/{data.username}/{mode}.sh</span>
           <div className="flex items-center gap-2">
+            <span className="flex gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--error-color)' }} />
+              <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--main-color)' }} />
+              <span className="w-2.5 h-2.5 rounded-full opacity-50" style={{ backgroundColor: 'var(--caret-color)' }} />
+            </span>
+            <span className="ml-1 opacity-75">verdict/{data.username}/{mode}.sh</span>
+          </div>
+          <div className="flex items-center gap-3">
             <button
               onClick={() => setReplayKey((k) => k + 1)}
               className="hover:opacity-100 opacity-75 flex items-center gap-1 cursor-pointer"
@@ -141,7 +148,7 @@ export default function SlideRoastHype({ data }) {
           </div>
         </div>
         <pre
-          className="p-5 sm:p-6 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap min-h-[190px] font-mono"
+          className="p-6 sm:p-7 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap min-h-[190px] font-mono"
           style={{ color: 'var(--text-color)' }}
         >
           {typed}

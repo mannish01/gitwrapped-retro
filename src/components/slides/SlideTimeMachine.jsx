@@ -40,13 +40,13 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
         Year-over-Year <span style={{ color: 'var(--main-color)' }}>Evolution</span>
       </h2>
 
-      {/* Highlight metrics */}
-      <div className="grid grid-cols-3 gap-2.5 w-full max-w-2xl">
-        <div className="retro-panel rounded-lg p-3">
-          <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+      {/* Highlight metrics (airy open dividers instead of boxy cards) */}
+      <div className="grid grid-cols-3 gap-6 w-full max-w-2xl py-1">
+        <div className="pb-3 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}>
+          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
             peak year
           </div>
-          <div className="text-xl sm:text-2xl font-bold mt-1" style={{ color: 'var(--main-color)' }}>
+          <div className="text-2xl sm:text-3xl font-bold mt-1" style={{ color: 'var(--main-color)' }}>
             {peakYear ? peakYear.year : '—'}
           </div>
           <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
@@ -54,12 +54,12 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
           </div>
         </div>
 
-        <div className="retro-panel rounded-lg p-3">
-          <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+        <div className="pb-3 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}>
+          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
             yoy delta
           </div>
           <div
-            className="text-xl sm:text-2xl font-bold mt-1 flex items-center justify-center gap-1"
+            className="text-2xl sm:text-3xl font-bold mt-1 flex items-center justify-center gap-1"
             style={{
               color:
                 yoyPct === null
@@ -83,11 +83,11 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
           </div>
         </div>
 
-        <div className="retro-panel rounded-lg p-3">
-          <div className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+        <div className="pb-3 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}>
+          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
             active eras
           </div>
-          <div className="text-xl sm:text-2xl font-bold mt-1" style={{ color: 'var(--text-color)' }}>
+          <div className="text-2xl sm:text-3xl font-bold mt-1" style={{ color: 'var(--text-color)' }}>
             {rows.length}
           </div>
           <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>

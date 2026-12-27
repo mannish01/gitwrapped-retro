@@ -25,14 +25,17 @@ export default function SlideDeepDive({ data }) {
         PR Velocity & <span style={{ color: 'var(--main-color)' }}>Repo Intel</span>
       </h2>
 
-      {/* Tabs */}
+      {/* Tabs (modern frosted pill switcher) */}
       <div
-        className="inline-flex p-1 rounded-lg border gap-1"
-        style={{ backgroundColor: 'var(--sub-alt-color)', borderColor: 'var(--border-color)' }}
+        className="inline-flex p-1 rounded-full border gap-1 backdrop-blur-md"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 55%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--border-color) 70%, transparent)',
+        }}
       >
         <button
           onClick={() => setTab('pr')}
-          className="px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
           style={{
             backgroundColor: tab === 'pr' ? 'var(--main-color)' : 'transparent',
             color: tab === 'pr' ? 'var(--bg-color)' : 'var(--sub-color)',
@@ -42,7 +45,7 @@ export default function SlideDeepDive({ data }) {
         </button>
         <button
           onClick={() => setTab('repo')}
-          className="px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
           style={{
             backgroundColor: tab === 'repo' ? 'var(--main-color)' : 'transparent',
             color: tab === 'repo' ? 'var(--bg-color)' : 'var(--sub-color)',
@@ -52,7 +55,7 @@ export default function SlideDeepDive({ data }) {
         </button>
         <button
           onClick={() => setTab('craft')}
-          className="px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
           style={{
             backgroundColor: tab === 'craft' ? 'var(--main-color)' : 'transparent',
             color: tab === 'craft' ? 'var(--bg-color)' : 'var(--sub-color)',
