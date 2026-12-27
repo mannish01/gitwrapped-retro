@@ -4,20 +4,34 @@ import { Palette, Search, Shuffle, Monitor, Volume2, VolumeX, Check, X } from 'l
 import { useTheme } from '../lib/ThemeContext';
 import { playSwitch } from '../lib/sfx';
 
-export default function ThemePicker() {
-  const {
-    themes,
-    themeId,
-    selectTheme,
-    previewTheme,
-    randomTheme,
-    crtEnabled,
-    toggleCrt,
-    sfxEnabled,
-    toggleSfx,
-    isPickerOpen,
-    closePicker,
-  } = useTheme();
+export default function ThemePicker({
+  isOpen: controlledOpen,
+  onClose: controlledClose,
+  selectedId: controlledSelectedId,
+  onSelect: controlledSelect,
+  onPreview: controlledPreview,
+  placeholder = 'search themes... (hover to preview)',
+  footerText = 'hover to preview · click to lock',
+  showToggles = true,
+} = {}) {
+  const ctx = useTheme();
+  const themes = ctx.themes;
+  const sfxEnabled = ctx.sfxEnabled;
+  const crtEnabled = ctx.crtEnabled;
+  const toggleCrt = ctx.toggleCrt;
+  const toggleSfx = ctx.toggleSfx;
+
+  const isScoped = controlledOpen !== undefined;
+  const isPickerOpen = isScoped ? controlledOpen : ctx.isPickerOpen;
+  const themeId = isScoped ? controlledSelectedId : ctx.themeId;
+  const selectTheme = isScoped ? controlledSelect : ctx.selectTheme;
+  const previewTheme = isScoped ? controlledPreview : ctx.previewTheme;
+  const closePicker = isScoped ? controlledClose : ctx.closePicker;
+  const randomTheme = () => {
+    const others = themes.filter((t) => t.id !== themeId);
+    const pick = others[Math.floor(Math.random() * others.length)] || themes[0];
+    selectTheme(pick.id);
+  };
 
   const [query, setQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all');
@@ -69,7 +83,7 @@ export default function ThemePicker() {
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            onMouseLeave={() => previewTheme(null)}
+            onMouseLeave={() => previewTheme?.(null)}
             className="w-full max-w-md rounded-xl overflow-hidden shadow-2xl font-mono"
             style={{
               backgroundColor: 'var(--bg-color)',
@@ -88,7 +102,7 @@ export default function ThemePicker() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="search themes... (hover to preview)"
+                placeholder={placeholder}
                 className="flex-1 bg-transparent outline-none text-sm"
                 style={{ color: 'var(--text-color)' }}
               />
@@ -123,26 +137,30 @@ export default function ThemePicker() {
                 ))}
               </div>
               <div className="flex items-center gap-1.5">
-                <button
-                  onClick={toggleCrt}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer"
-                  style={{
-                    borderColor: crtEnabled ? 'var(--main-color)' : 'var(--border-color)',
-                    color: crtEnabled ? 'var(--main-color)' : 'var(--sub-color)',
-                  }}
-                >
-                  <Monitor className="w-3 h-3" /> crt
-                </button>
-                <button
-                  onClick={toggleSfx}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer"
-                  style={{
-                    borderColor: sfxEnabled ? 'var(--main-color)' : 'var(--border-color)',
-                    color: sfxEnabled ? 'var(--main-color)' : 'var(--sub-color)',
-                  }}
-                >
-                  {sfxEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />} sfx
-                </button>
+                {showToggles && (
+                  <>
+                    <button
+                      onClick={toggleCrt}
+                      className="flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer"
+                      style={{
+                        borderColor: crtEnabled ? 'var(--main-color)' : 'var(--border-color)',
+                        color: crtEnabled ? 'var(--main-color)' : 'var(--sub-color)',
+                      }}
+                    >
+                      <Monitor className="w-3 h-3" /> crt
+                    </button>
+                    <button
+                      onClick={toggleSfx}
+                      className="flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer"
+                      style={{
+                        borderColor: sfxEnabled ? 'var(--main-color)' : 'var(--border-color)',
+                        color: sfxEnabled ? 'var(--main-color)' : 'var(--sub-color)',
+                      }}
+                    >
+                      {sfxEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />} sfx
+                    </button>
+                  </>
+                )}
                 <button
                   onClick={() => {
                     randomTheme();
@@ -169,8 +187,8 @@ export default function ThemePicker() {
                   return (
                     <button
                       key={theme.id}
-                      onMouseEnter={() => previewTheme(theme.id)}
-                      onFocus={() => previewTheme(theme.id)}
+                      onMouseEnter={() => previewTheme?.(theme.id)}
+                      onFocus={() => previewTheme?.(theme.id)}
                       onClick={() => {
                         selectTheme(theme.id);
                         if (sfxEnabled) playSwitch();
@@ -223,8 +241,8 @@ export default function ThemePicker() {
                 color: 'var(--sub-color)',
               }}
             >
-              <span>hover to preview · click to lock</span>
-              <span>[ctrl+k] / [t] / [esc]</span>
+              <span>{footerText}</span>
+              <span>[esc] to close</span>
             </div>
           </motion.div>
         </motion.div>

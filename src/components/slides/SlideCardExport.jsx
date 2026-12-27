@@ -1,9 +1,10 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, X } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
+import ThemePicker from '../ThemePicker';
 
 function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, tier, powerScore, theme }) {
   const esc = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -42,10 +43,11 @@ const TIER_STARS = {
 
 export default function SlideCardExport({ data }) {
   const cardRef = useRef(null);
-  const { activeTheme: pageTheme, themes } = useTheme();
+  const { activeTheme: pageTheme } = useTheme();
   const [cardThemeId, setCardThemeId] = useState(null);
+  const [cardPreviewId, setCardPreviewId] = useState(null);
   const [showCardThemes, setShowCardThemes] = useState(false);
-  const activeTheme = cardThemeId ? getThemeById(cardThemeId) : pageTheme;
+  const activeTheme = getThemeById(cardPreviewId || cardThemeId || pageTheme.id);
   const [style, setStyle] = useState('trading');
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -618,41 +620,23 @@ export default function SlideCardExport({ data }) {
         </button>
       </div>
 
-      {/* Scoped Card-Only Theme Picker */}
-      {showCardThemes && (
-        <div
-          className="retro-panel rounded-xl p-3 w-full max-w-xl mt-1"
-          style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}
-        >
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-widest mb-2.5" style={{ color: 'var(--sub-color)' }}>
-            <span>card theme only (page theme unchanged)</span>
-            <button onClick={() => setShowCardThemes(false)} className="cursor-pointer hover:opacity-80">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {themes.map((t) => {
-              const selected = activeTheme.id === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setCardThemeId(t.id)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer"
-                  style={{
-                    backgroundColor: t.bg,
-                    color: t.main,
-                    borderColor: selected ? t.main : 'rgba(128,128,128,0.28)',
-                    boxShadow: selected ? `0 0 0 1px ${t.main}` : 'none',
-                  }}
-                >
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.main }} />
-                  {t.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Exact same Monkeytype-style popup, scoped ONLY to the card */}
+      <ThemePicker
+        isOpen={showCardThemes}
+        onClose={() => {
+          setShowCardThemes(false);
+          setCardPreviewId(null);
+        }}
+        selectedId={cardThemeId || pageTheme.id}
+        onSelect={(id) => {
+          setCardThemeId(id);
+          setCardPreviewId(null);
+        }}
+        onPreview={(id) => setCardPreviewId(id || null)}
+        placeholder="card theme only... (hover to preview)"
+        footerText="updates card only · page theme stays unchanged"
+        showToggles={false}
+      />
     </motion.div>
   );
 }
