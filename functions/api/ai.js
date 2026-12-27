@@ -7,7 +7,30 @@
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-export async function onRequestPost({ request, env }) {
+// Lightweight per-IP sliding-window rate limiter (per isolate)
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const AI_CACHE_TTL_SECONDS = 900; // 15 min cache per username + mode
+const ipHits = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const prev = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+  if (prev.length >= RATE_LIMIT_MAX) {
+    ipHits.set(ip, prev);
+    return true;
+  }
+  prev.push(now);
+  ipHits.set(ip, prev);
+  if (ipHits.size > 500) {
+    for (const [k, v] of ipHits) {
+      if (v.every((ts) => now - ts >= RATE_LIMIT_WINDOW_MS)) ipHits.delete(k);
+    }
+  }
+  return false;
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const { username, stats, mode = 'roast' } = await request.json();
     if (!username) {
@@ -15,6 +38,33 @@ export async function onRequestPost({ request, env }) {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    // 1. Edge cache lookup (15 min per username + mode) — saves Groq quota!
+    const url = new URL(request.url);
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const cacheKeyUrl = new URL(url.origin);
+    cacheKeyUrl.pathname = '/api/ai-cache';
+    cacheKeyUrl.searchParams.set('u', String(username).toLowerCase());
+    cacheKeyUrl.searchParams.set('m', String(mode).toLowerCase());
+    const cacheKey = new Request(cacheKeyUrl.toString(), { method: 'GET' });
+    if (cache) {
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit;
+    }
+
+    // 2. Per-IP rate limit (5 requests / 60s)
+    const clientIp = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown';
+    if (isRateLimited(clientIp)) {
+      return new Response(
+        JSON.stringify({
+          message: null,
+          fallback: true,
+          rateLimited: true,
+          error: 'Too many AI requests. Please wait a minute.',
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60' } }
+      );
     }
 
     const useGroq = !!env.GROQ_API_KEY;
@@ -111,15 +161,23 @@ export async function onRequestPost({ request, env }) {
       const data = await res.json();
       const message = data.choices?.[0]?.message?.content?.trim() || null;
       if (message) {
-        return new Response(
+        const resObj = new Response(
           JSON.stringify({
             message,
             provider: useOpenRouter ? 'openrouter' : 'groq',
             model,
             fallback: false,
           }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': `public, max-age=${AI_CACHE_TTL_SECONDS}`,
+            },
+          }
         );
+        if (cache && waitUntil) waitUntil(cache.put(cacheKey, resObj.clone()));
+        return resObj;
       }
     }
 
