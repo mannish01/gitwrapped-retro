@@ -72,6 +72,14 @@ export default function App() {
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Sync procedural synth vibe whenever active theme changes
   useEffect(() => {
@@ -298,12 +306,13 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Sticky Top Navbar */}
+      {/* Seamless Sticky Top Navbar (blurs only on scroll) */}
       <header
-        className="sticky top-0 z-40 w-full backdrop-blur-md border-b"
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-md' : ''}`}
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-color) 82%, transparent)',
-          borderColor: 'color-mix(in srgb, var(--border-color) 65%, transparent)',
+          backgroundColor: scrolled
+            ? 'color-mix(in srgb, var(--bg-color) 72%, transparent)'
+            : 'transparent',
         }}
       >
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -579,12 +588,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Sticky Bottom Info Bar */}
+      {/* Seamless Sticky Bottom Info Bar (blurs only on scroll) */}
       <footer
-        className="sticky bottom-0 z-40 w-full backdrop-blur-md border-t"
+        className={`sticky bottom-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-md' : ''}`}
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-color) 82%, transparent)',
-          borderColor: 'color-mix(in srgb, var(--border-color) 65%, transparent)',
+          backgroundColor: scrolled
+            ? 'color-mix(in srgb, var(--bg-color) 72%, transparent)'
+            : 'transparent',
           color: 'var(--sub-color)',
         }}
       >
