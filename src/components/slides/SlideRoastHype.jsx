@@ -38,62 +38,71 @@ export default function SlideRoastHype({ data }) {
   const [mode, setMode] = useState('roast');
   const [typed, setTyped] = useState('');
   const [copied, setCopied] = useState(false);
-  const [replayKey, setReplayKey] = useState(0);
   const [aiText, setAiText] = useState('');
   const [aiProvider, setAiProvider] = useState(null);
+  const [loadingAi, setLoadingAi] = useState(false);
 
   const fallbackText = useMemo(() => generateVerdict(data, mode), [data, mode]);
   const fullText = aiText || fallbackText;
 
-  // Attempt live OpenRouter/Groq generation via /api/ai on Cloudflare Pages
+  // Reset to clean default local verdict whenever mode or user changes (zero jump!)
   useEffect(() => {
-    let cancelled = false;
     setAiText('');
     setAiProvider(null);
+    setLoadingAi(false);
+  }, [data, mode]);
 
+  const handleGenerateAi = async () => {
+    setLoadingAi(true);
+    setTyped('');
     const s = data.stats || {};
     const pr = data.prAnalytics || {};
     const repo = data.repoAnalytics || {};
     const g = data.gamified || {};
     const topLang = data.languages?.[0]?.name || 'Unknown';
 
-    fetch('/api/ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: data.username,
-        mode,
-        stats: {
-          commits: s.totalCommits,
-          activeDays: s.activeDays,
-          streak: s.longestStreak,
-          maxDaily: s.maxDaily,
-          weekendPct: s.weekendPct,
-          prMergeRate: pr.mergeRate,
-          prArchetype: pr.prArchetype,
-          totalStars: repo.totalStars,
-          topLang,
-          archetype: g.archetype,
-          tier: g.tier,
-        },
-      }),
-    })
-      .then((res) => (res.ok && (res.headers.get('content-type') || '').includes('application/json') ? res.json() : null))
-      .then((json) => {
-        if (cancelled || !json?.message) return;
-        setAiText(`> scanning @${data.username} via ${json.provider}...\n\n${json.message}`);
-        setAiProvider(json.provider);
-      })
-      .catch(() => {
-        // Silently keep deterministic local verdict
+    try {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: data.username,
+          mode,
+          stats: {
+            commits: s.totalCommits,
+            activeDays: s.activeDays,
+            streak: s.longestStreak,
+            maxDaily: s.maxDaily,
+            weekendPct: s.weekendPct,
+            prMergeRate: pr.mergeRate,
+            prArchetype: pr.prArchetype,
+            totalStars: repo.totalStars,
+            topLang,
+            archetype: g.archetype,
+            tier: g.tier,
+          },
+        }),
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [data, mode, replayKey]);
+      const ctype = res.headers.get('content-type') || '';
+      if (res.ok && ctype.includes('application/json')) {
+        const json = await res.json();
+        if (json?.message) {
+          setAiText(`> scanning @${data.username} via ${json.provider}...\n\n${json.message}`);
+          setAiProvider(json.provider);
+          setLoadingAi(false);
+          return;
+        }
+      }
+    } catch {
+      // Fall back to replaying default verdict cleanly
+    }
+    setAiText('');
+    setAiProvider(null);
+    setLoadingAi(false);
+  };
 
   useEffect(() => {
+    if (loadingAi) return;
     setTyped('');
     let idx = 0;
     const step = 3;
@@ -108,7 +117,7 @@ export default function SlideRoastHype({ data }) {
       }
     }, 18);
     return () => clearInterval(id);
-  }, [fullText, replayKey, sfxEnabled]);
+  }, [fullText, loadingAi, sfxEnabled]);
 
   const handleCopy = async () => {
     try {
@@ -181,11 +190,14 @@ export default function SlideRoastHype({ data }) {
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setReplayKey((k) => k + 1)}
-              className="hover:opacity-100 opacity-75 flex items-center gap-1 cursor-pointer"
-              style={{ color: 'var(--text-color)' }}
+              onClick={handleGenerateAi}
+              disabled={loadingAi}
+              className="hover:opacity-100 opacity-85 flex items-center gap-1 cursor-pointer disabled:opacity-40"
+              style={{ color: 'var(--main-color)' }}
+              title="Generate fresh AI readout via Groq"
             >
-              <RotateCcw className="w-3 h-3" /> replay
+              <RotateCcw className={`w-3 h-3 ${loadingAi ? 'animate-spin' : ''}`} />
+              {loadingAi ? 'generating...' : 'replay (ai)'}
             </button>
             <button
               onClick={handleCopy}
@@ -201,8 +213,8 @@ export default function SlideRoastHype({ data }) {
           className="p-6 sm:p-7 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap min-h-[190px] font-mono"
           style={{ color: 'var(--text-color)' }}
         >
-          {typed}
-          {typed.length < fullText.length && <span className="retro-caret ml-0.5" />}
+          {loadingAi ? `> connecting to groq ai for @${data.username}...` : typed}
+          {(loadingAi || typed.length < fullText.length) && <span className="retro-caret ml-0.5" />}
         </pre>
       </div>
     </motion.div>
