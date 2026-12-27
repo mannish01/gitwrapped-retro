@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Play, Pause, Sparkles, Compass, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Play, Pause, Sparkles, Compass, RotateCcw, ZoomIn, ZoomOut, X } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
 function hexToRgb(hex) {
@@ -40,7 +40,13 @@ export default function SlideCodeCity({ data }) {
     yaw: DEFAULT_YAW,
     pitch: DEFAULT_PITCH,
     zoom: DEFAULT_ZOOM,
+    focusX: 0,
+    focusZ: 0,
+    targetFocusX: 0,
+    targetFocusZ: 0,
+    targetZoom: DEFAULT_ZOOM,
     dragging: false,
+    moved: 0,
     lastX: 0,
     lastY: 0,
   });
@@ -49,6 +55,7 @@ export default function SlideCodeCity({ data }) {
   const [autoOrbit, setAutoOrbit] = useState(false);
   const [beacon, setBeacon] = useState(true);
   const [hovered, setHovered] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [displayAngles, setDisplayAngles] = useState({
     yaw: Math.round((DEFAULT_YAW * 180) / Math.PI),
@@ -102,6 +109,13 @@ export default function SlideCodeCity({ data }) {
         cam.yaw += 0.0045;
       }
 
+      // Smoothly lerp focus/zoom when inspecting a selected tower
+      cam.focusX += (cam.targetFocusX - cam.focusX) * 0.1;
+      cam.focusZ += (cam.targetFocusZ - cam.focusZ) * 0.1;
+      if (!cam.dragging) {
+        cam.zoom += (cam.targetZoom - cam.zoom) * 0.08;
+      }
+
       if (now - lastHudSync > 120) {
         lastHudSync = now;
         const normYaw = ((((cam.yaw * 180) / Math.PI) % 360) + 360) % 360;
@@ -141,8 +155,10 @@ export default function SlideCodeCity({ data }) {
 
       // Project a 3D point (x, y-up, z) -> screen (sx, sy, depth)
       const project = (x, y, z) => {
-        const rx = x * cosY - z * sinY;
-        const rz = x * sinY + z * cosY;
+        const px = x - cam.focusX;
+        const pz = z - cam.focusZ;
+        const rx = px * cosY - pz * sinY;
+        const rz = px * sinY + pz * cosY;
         const ry = y * cosP - rz * sinP;
         const depth = y * sinP + rz * cosP;
         return {
@@ -203,11 +219,16 @@ export default function SlideCodeCity({ data }) {
 
         const isPeak = peakDay && cell.date === peakDay.date && cell.count > 0;
         const isHover = hovered && hovered.date === cell.date;
+        const isSelected = selected && selected.date === cell.date;
 
         let topC;
         let sideA;
         let sideB;
-        if (cell.count === 0) {
+        if (isSelected) {
+          topC = mixRgb(caretRgb, { r: 255, g: 255, b: 255 }, 0.35);
+          sideA = mixRgb(caretRgb, bgRgb, 0.14);
+          sideB = mixRgb(caretRgb, bgRgb, 0.32);
+        } else if (cell.count === 0) {
           topC = mixRgb(bgRgb, subRgb, 0.28);
           sideA = mixRgb(bgRgb, subRgb, 0.17);
           sideB = mixRgb(bgRgb, subRgb, 0.22);
@@ -251,20 +272,20 @@ export default function SlideCodeCity({ data }) {
         // Top face
         drawFace([t0, t1, t2, t3], topC);
 
-        // Peak beacon beam
-        if (beacon && isPeak) {
+        // Peak beacon beam or selected tower inspection pin
+        if ((beacon && isPeak) || isSelected) {
           const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4);
-          const tip = project(cell.x, h + 2.2 + pulse * 0.6, cell.z);
+          const tip = project(cell.x, h + (isSelected ? 2.8 : 2.2) + pulse * 0.5, cell.z);
           const baseTop = project(cell.x, h, cell.z);
           ctx.beginPath();
           ctx.moveTo(baseTop.sx, baseTop.sy);
           ctx.lineTo(tip.sx, tip.sy);
-          ctx.strokeStyle = rgb(caretRgb, 0.78);
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = rgb(caretRgb, isSelected ? 0.95 : 0.78);
+          ctx.lineWidth = isSelected ? 2 : 1.5;
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(tip.sx, tip.sy, 2.5 + pulse * 1.4, 0, Math.PI * 2);
+          ctx.arc(tip.sx, tip.sy, (isSelected ? 3.5 : 2.5) + pulse * 1.4, 0, Math.PI * 2);
           ctx.fillStyle = rgb(caretRgb, 0.98);
           ctx.fill();
         }
@@ -278,6 +299,10 @@ export default function SlideCodeCity({ data }) {
           date: cell.date,
           count: cell.count,
           weekday: cell.weekday,
+          w: cell.w,
+          d: cell.d,
+          x: cell.x,
+          z: cell.z,
           minX,
           maxX,
           minY,
@@ -291,11 +316,12 @@ export default function SlideCodeCity({ data }) {
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [grid, weeks, maxCount, peakDay, animateWave, autoOrbit, beacon, hovered, activeTheme]);
+  }, [grid, weeks, maxCount, peakDay, animateWave, autoOrbit, beacon, hovered, selected, activeTheme]);
 
   const handlePointerDown = (e) => {
     e.currentTarget.setPointerCapture?.(e.pointerId);
     camRef.current.dragging = true;
+    camRef.current.moved = 0;
     camRef.current.lastX = e.clientX;
     camRef.current.lastY = e.clientY;
     setIsDragging(true);
@@ -306,6 +332,7 @@ export default function SlideCodeCity({ data }) {
     if (cam.dragging) {
       const dx = e.clientX - cam.lastX;
       const dy = e.clientY - cam.lastY;
+      cam.moved += Math.hypot(dx, dy);
       cam.lastX = e.clientX;
       cam.lastY = e.clientY;
       cam.yaw += dx * 0.0085;
@@ -330,26 +357,78 @@ export default function SlideCodeCity({ data }) {
     setHovered(found);
   };
 
-  const handlePointerUp = () => {
-    camRef.current.dragging = false;
+  const handlePointerUp = (e) => {
+    const cam = camRef.current;
+    const wasTap = cam.dragging && cam.moved < 6;
+    cam.dragging = false;
     setIsDragging(false);
+
+    if (wasTap && e?.clientX !== undefined) {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const targets = hitTargetsRef.current;
+      let found = null;
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const t = targets[i];
+        if (mx >= t.minX && mx <= t.maxX && my >= t.minY && my <= t.maxY) {
+          found = t;
+          break;
+        }
+      }
+      if (found) {
+        setSelected(found);
+        cam.targetFocusX = found.x;
+        cam.targetFocusZ = found.z;
+        cam.targetZoom = Math.max(cam.zoom, 1.38);
+      } else {
+        setSelected(null);
+        cam.targetFocusX = 0;
+        cam.targetFocusZ = 0;
+        cam.targetZoom = DEFAULT_ZOOM;
+      }
+    }
   };
 
   const handleWheel = (e) => {
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.08 : 0.08;
-    camRef.current.zoom = Math.max(0.55, Math.min(1.9, camRef.current.zoom + delta));
+    const nextZoom = Math.max(0.55, Math.min(1.9, camRef.current.zoom + delta));
+    camRef.current.zoom = nextZoom;
+    camRef.current.targetZoom = nextZoom;
+  };
+
+  const clearSelection = () => {
+    setSelected(null);
+    camRef.current.targetFocusX = 0;
+    camRef.current.targetFocusZ = 0;
+    camRef.current.targetZoom = DEFAULT_ZOOM;
   };
 
   const resetCamera = () => {
     camRef.current.yaw = DEFAULT_YAW;
     camRef.current.pitch = DEFAULT_PITCH;
     camRef.current.zoom = DEFAULT_ZOOM;
+    camRef.current.targetZoom = DEFAULT_ZOOM;
+    camRef.current.targetFocusX = 0;
+    camRef.current.targetFocusZ = 0;
+    setSelected(null);
   };
 
   const zoomBy = (delta) => {
-    camRef.current.zoom = Math.max(0.55, Math.min(1.9, camRef.current.zoom + delta));
+    const nextZoom = Math.max(0.55, Math.min(1.9, camRef.current.zoom + delta));
+    camRef.current.zoom = nextZoom;
+    camRef.current.targetZoom = nextZoom;
   };
+
+  // Compute week breakdown for the selected tower inspector
+  const selectedWeekDays = useMemo(() => {
+    if (!selected) return [];
+    return grid.filter((c) => c.w === selected.w).sort((a, b) => a.d - b.d);
+  }, [grid, selected]);
+  const selectedWeekTotal = selectedWeekDays.reduce((acc, c) => acc + c.count, 0);
+  const selectedWeekMax = Math.max(1, ...selectedWeekDays.map((c) => c.count));
 
   return (
     <motion.div
@@ -361,7 +440,7 @@ export default function SlideCodeCity({ data }) {
         Drag to Explore Your <span style={{ color: 'var(--main-color)' }}>Code City</span>
       </h2>
       <p className="text-xs max-w-lg" style={{ color: 'var(--sub-color)' }}>
-        click &amp; drag freely to orbit 360° and tilt · scroll to zoom · hover any tower to inspect
+        drag to orbit 360° · scroll to zoom · <span style={{ color: 'var(--main-color)' }}>click any tower</span> to zoom &amp; inspect
       </p>
 
       {/* Free-flowing unboxed 3D canvas stage — zero clipping when orbiting */}
@@ -397,8 +476,73 @@ export default function SlideCodeCity({ data }) {
           </div>
         </div>
 
+        {/* Selected Tower Inspector Popup */}
+        {selected && (
+          <div
+            className="absolute top-2 right-2 sm:right-6 w-56 text-left text-[11px] p-3 rounded-xl border"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--bg-color) 92%, transparent)',
+              borderColor: 'var(--caret-color)',
+              color: 'var(--text-color)',
+            }}
+          >
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <div className="font-bold text-sm leading-tight" style={{ color: 'var(--caret-color)' }}>
+                  {selected.count} {selected.count === 1 ? 'commit' : 'commits'}
+                </div>
+                <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
+                  {WEEKDAYS[selected.weekday]} · {selected.date}
+                </div>
+              </div>
+              <button
+                onClick={clearSelection}
+                className="p-0.5 rounded cursor-pointer hover:opacity-80"
+                style={{ color: 'var(--sub-color)' }}
+                title="Close inspector"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-[10px] py-1.5 border-y my-1.5" style={{ borderColor: 'var(--border-color)' }}>
+              <div>
+                <span style={{ color: 'var(--sub-color)' }}>% of peak</span>
+                <div className="font-bold tabular-nums">{Math.round((selected.count / maxCount) * 100)}%</div>
+              </div>
+              <div>
+                <span style={{ color: 'var(--sub-color)' }}>% of year</span>
+                <div className="font-bold tabular-nums">{total > 0 ? ((selected.count / total) * 100).toFixed(1) : '0.0'}%</div>
+              </div>
+            </div>
+
+            <div className="text-[10px] mb-1 flex justify-between" style={{ color: 'var(--sub-color)' }}>
+              <span>week total</span>
+              <span style={{ color: 'var(--text-color)' }}>{selectedWeekTotal} ({(selectedWeekTotal / 7).toFixed(1)}/d)</span>
+            </div>
+            <div className="flex items-end gap-1 h-7">
+              {selectedWeekDays.map((day) => {
+                const isThis = day.date === selected.date;
+                const bh = Math.max(12, Math.round((day.count / selectedWeekMax) * 100));
+                return (
+                  <div
+                    key={day.date}
+                    className="flex-1 rounded-sm"
+                    title={`${WEEKDAYS[day.weekday]}: ${day.count}`}
+                    style={{
+                      height: `${bh}%`,
+                      backgroundColor: isThis ? 'var(--caret-color)' : day.count > 0 ? 'var(--main-color)' : 'var(--border-color)',
+                      opacity: isThis ? 1 : 0.55,
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Subtle Floating HUD right */}
-        {hovered ? (
+        {!selected && hovered ? (
           <div
             className="absolute top-2 right-2 sm:right-6 text-right text-[10px] sm:text-xs px-2.5 py-1.5 rounded-lg border pointer-events-none"
             style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 85%, transparent)', borderColor: 'var(--main-color)', color: 'var(--text-color)' }}
@@ -410,7 +554,7 @@ export default function SlideCodeCity({ data }) {
               {WEEKDAYS[hovered.weekday]} · {hovered.date}
             </div>
           </div>
-        ) : peakDay ? (
+        ) : !selected && peakDay ? (
           <div
             className="absolute top-2 right-2 sm:right-6 text-right text-[10px] sm:text-xs px-2.5 py-1.5 rounded-lg border pointer-events-none"
             style={{ backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 75%, transparent)', borderColor: 'var(--border-color)', color: 'var(--sub-color)' }}

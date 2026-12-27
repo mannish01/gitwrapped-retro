@@ -1,10 +1,11 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng, toBlob } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, Sparkles, Star, Copy, Share2, Trophy } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, Sparkles, Star, Copy, Share2, Trophy, Film } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
+import { exportStoryReel } from '../../lib/reelExporter';
 import ThemePicker from '../ThemePicker';
 
 const STYLES = [
@@ -33,6 +34,7 @@ export default function SlideCardExport({ data }) {
   const [style, setStyle] = useState('trading');
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [reelProgress, setReelProgress] = useState(null);
   const [copiedImg, setCopiedImg] = useState(false);
   const [lbStatus, setLbStatus] = useState(''); // '', 'loading', '#rank', or 'error'
 
@@ -67,6 +69,31 @@ export default function SlideCardExport({ data }) {
       setLbStatus('unavailable');
     }
     setTimeout(() => setLbStatus(''), 4000);
+  };
+
+  const handleExportReel = async () => {
+    if (reelProgress !== null) return;
+    setReelProgress(0);
+    try {
+      const blob = await exportStoryReel({
+        data,
+        theme: activeTheme,
+        onProgress: (p) => setReelProgress(p),
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `gitwrapped-${data.username}-reel.webm`;
+      link.href = url;
+      link.click();
+      URL.revokeObjectURL(url);
+      setShareTip('10s story reel downloaded (.webm) — ready for X, LinkedIn or Reels!');
+      setTimeout(() => setShareTip(''), 4500);
+    } catch (err) {
+      setShareTip(err.message || 'Reel export failed in this browser.');
+      setTimeout(() => setShareTip(''), 4000);
+    } finally {
+      setReelProgress(null);
+    }
   };
 
   const handleCopyPng = async () => {
@@ -694,6 +721,15 @@ export default function SlideCardExport({ data }) {
           >
             {copiedImg ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />}
             {copiedImg ? 'copied png' : 'copy png'}
+          </button>
+          <button
+            onClick={handleExportReel}
+            disabled={reelProgress !== null}
+            className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-70"
+            title="Render a 10-second animated vertical video recap (.webm)"
+          >
+            <Film className="w-3.5 h-3.5" style={{ color: 'var(--caret-color)' }} />
+            {reelProgress !== null ? `reel ${reelProgress}%` : '10s reel'}
           </button>
           <button
             onClick={() => handleSmartShare('x')}

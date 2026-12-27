@@ -81,6 +81,7 @@ export default function App() {
 
   const [wrapped, setWrapped] = useState(null);
   const [battleMode, setBattleMode] = useState(false);
+  const [battlePreset, setBattlePreset] = useState(null);
   const [orgMode, setOrgMode] = useState(false);
   const [lbMode, setLbMode] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
@@ -380,7 +381,18 @@ export default function App() {
       case 4:
         return <SlideRhythm data={wrapped} />;
       case 5:
-        return <SlideArchetype data={wrapped} />;
+        return (
+          <SlideArchetype
+            data={wrapped}
+            onBattle={(opponent) => {
+              setBattlePreset({ user1: wrapped.username, user2: opponent });
+              setWrapped(null);
+              setOrgMode(false);
+              setLbMode(false);
+              setBattleMode(true);
+            }}
+          />
+        );
       case 6:
         return <SlideAchievements data={wrapped} />;
       case 7:
@@ -651,7 +663,14 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-6 z-10 w-full max-w-6xl mx-auto">
         {battleMode ? (
-          <BattleView token={token} onBack={() => setBattleMode(false)} />
+          <BattleView
+            token={token}
+            initialUsers={battlePreset}
+            onBack={() => {
+              setBattleMode(false);
+              setBattlePreset(null);
+            }}
+          />
         ) : orgMode ? (
           <OrgView token={token} onBack={() => setOrgMode(false)} />
         ) : lbMode ? (

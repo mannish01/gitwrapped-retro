@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
@@ -7,16 +7,47 @@ import { fetchGitHubWrapped } from '../lib/githubApi';
 import { useTheme } from '../lib/ThemeContext';
 import { playWarp } from '../lib/sfx';
 
-export default function BattleView({ token, onBack }) {
+export default function BattleView({ token, onBack, initialUsers = null }) {
   const { activeTheme, sfxEnabled } = useTheme();
   const posterRef = useRef(null);
-  const [user1, setUser1] = useState('');
-  const [user2, setUser2] = useState('');
+  const [user1, setUser1] = useState(initialUsers?.user1 || '');
+  const [user2, setUser2] = useState(initialUsers?.user2 || '');
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [savedPoster, setSavedPoster] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+
+  const runBattleWith = async (u1Raw, u2Raw) => {
+    const u1 = String(u1Raw || '').trim();
+    const u2 = String(u2Raw || '').trim();
+    if (!u1 || !u2) {
+      setError('Enter two GitHub usernames (or use "demo").');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const [a, b] = await Promise.all([
+        fetchGitHubWrapped(u1, { token }),
+        fetchGitHubWrapped(u2, { token }),
+      ]);
+      setResult({ a, b });
+      if (sfxEnabled) playWarp();
+    } catch (err) {
+      setError(err.message || 'Battle fetch failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialUsers?.user1 && initialUsers?.user2) {
+      setUser1(initialUsers.user1);
+      setUser2(initialUsers.user2);
+      runBattleWith(initialUsers.user1, initialUsers.user2);
+    }
+  }, [initialUsers?.user1, initialUsers?.user2]);
 
   const downloadPoster = async () => {
     if (!posterRef.current || !result) return;
@@ -38,26 +69,7 @@ export default function BattleView({ token, onBack }) {
 
   const runBattle = async (e) => {
     e?.preventDefault();
-    const u1 = user1.trim();
-    const u2 = user2.trim();
-    if (!u1 || !u2) {
-      setError('Enter two GitHub usernames (or use "demo").');
-      return;
-    }
-    setLoading(true);
-    setError('');
-    try {
-      const [a, b] = await Promise.all([
-        fetchGitHubWrapped(u1, { token }),
-        fetchGitHubWrapped(u2, { token }),
-      ]);
-      setResult({ a, b });
-      if (sfxEnabled) playWarp();
-    } catch (err) {
-      setError(err.message || 'Battle fetch failed.');
-    } finally {
-      setLoading(false);
-    }
+    await runBattleWith(user1, user2);
   };
 
   const rows = result
