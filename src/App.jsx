@@ -401,6 +401,9 @@ export default function App() {
                   onClick={() => {
                     try {
                       sessionStorage.clear();
+                      Object.keys(localStorage)
+                        .filter((k) => k.startsWith('gw_cache_'))
+                        .forEach((k) => localStorage.removeItem(k));
                       localStorage.removeItem('gw_snake_hi');
                       localStorage.removeItem('gw_recent_users');
                       localStorage.removeItem('gw_custom_theme');

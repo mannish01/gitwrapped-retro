@@ -240,15 +240,15 @@ export function buildDemoData(year = null) {
   };
 }
 
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 60 * 60 * 1000;
 
 function readCache(key) {
   try {
-    const raw = sessionStorage.getItem(key);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (Date.now() - parsed.ts > CACHE_TTL_MS) {
-      sessionStorage.removeItem(key);
+      localStorage.removeItem(key);
       return null;
     }
     return parsed.data;
@@ -259,7 +259,7 @@ function readCache(key) {
 
 function writeCache(key, data) {
   try {
-    sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+    localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
   } catch {
     // ignore quota errors
   }
@@ -270,7 +270,7 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   if (!cleanUser) throw new Error('Enter a GitHub username');
   if (cleanUser.toLowerCase() === 'demo') return buildDemoData(year);
 
-  const cacheKey = `gw_cache_${cleanUser.toLowerCase()}_${year || '365d'}_${token ? 'auth' : 'pub'}`;
+  const cacheKey = `gw_cache_v2_${cleanUser.toLowerCase()}_${year || '365d'}_${token ? 'auth' : 'pub'}`;
   const cached = readCache(cacheKey);
   if (cached) return cached;
 
@@ -288,8 +288,11 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   ]);
 
   if (userRes.status === 404) throw new Error(`GitHub user "@${cleanUser}" not found.`);
-  if (userRes.status === 403) {
-    throw new Error('GitHub API rate limit hit. Try "demo" or add an optional GitHub token in settings.');
+  if (userRes.status === 403 || userRes.status === 429) {
+    const resetUnix = Number(userRes.headers.get('x-ratelimit-reset') || 0);
+    const minsLeft = resetUnix ? Math.max(1, Math.ceil((resetUnix * 1000 - Date.now()) / 60000)) : null;
+    const waitMsg = minsLeft ? ` Resets in ~${minsLeft} min.` : '';
+    throw new Error(`GitHub API rate limit reached.${waitMsg} Click "try demo" or add a free GitHub token for 5,000 req/hr.`);
   }
   if (!userRes.ok) throw new Error(`GitHub API error (HTTP ${userRes.status}).`);
 
