@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
-import { History, TrendingUp, TrendingDown, Minus, GitCompareArrows } from 'lucide-react';
+import { History, TrendingUp, TrendingDown, Minus, GitCompareArrows, Crown, Layers } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { playWarp } from '../../lib/sfx';
 
@@ -33,65 +33,69 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        03 // time machine
-      </p>
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
         Year-over-Year <span style={{ color: 'var(--main-color)' }}>Evolution</span>
       </h2>
 
-      {/* Highlight metrics (airy open dividers instead of boxy cards) */}
-      <div className="grid grid-cols-3 gap-6 w-full max-w-2xl py-1">
-        <div className="pb-3 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}>
-          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
-            peak year
+      {/* Glowing Telemetry Highlight Cards */}
+      <div className="grid grid-cols-3 gap-3 w-full max-w-2xl">
+        <div className="retro-panel rounded-2xl p-4 text-left flex flex-col gap-2">
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'color-mix(in srgb, var(--main-color) 16%, transparent)' }}>
+            <Crown className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold mt-1" style={{ color: 'var(--main-color)' }}>
+          <div className="text-2xl sm:text-3xl font-extrabold leading-none" style={{ color: 'var(--main-color)' }}>
             {peakYear ? peakYear.year : '—'}
           </div>
-          <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
-            {peakYear ? `${peakYear.commits.toLocaleString()} commits` : ''}
+          <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
+            peak · {peakYear ? `${peakYear.commits.toLocaleString()}` : '0'}
           </div>
         </div>
 
-        <div className="pb-3 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}>
-          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
-            yoy delta
+        <div className="retro-panel rounded-2xl p-4 text-left flex flex-col gap-2">
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center"
+            style={{
+              backgroundColor:
+                yoyPct !== null && yoyPct < 0
+                  ? 'color-mix(in srgb, var(--error-color) 16%, transparent)'
+                  : 'color-mix(in srgb, var(--caret-color) 16%, transparent)',
+            }}
+          >
+            {yoyPct === null ? (
+              <Minus className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
+            ) : yoyPct >= 0 ? (
+              <TrendingUp className="w-3.5 h-3.5" style={{ color: 'var(--caret-color)' }} />
+            ) : (
+              <TrendingDown className="w-3.5 h-3.5" style={{ color: 'var(--error-color)' }} />
+            )}
           </div>
           <div
-            className="text-2xl sm:text-3xl font-bold mt-1 flex items-center justify-center gap-1"
+            className="text-2xl sm:text-3xl font-extrabold leading-none"
             style={{
               color:
                 yoyPct === null
                   ? 'var(--sub-color)'
                   : yoyPct >= 0
-                  ? 'var(--main-color)'
+                  ? 'var(--caret-color)'
                   : 'var(--error-color)',
             }}
           >
-            {yoyPct === null ? (
-              <Minus className="w-4 h-4" />
-            ) : yoyPct >= 0 ? (
-              <TrendingUp className="w-4 h-4" />
-            ) : (
-              <TrendingDown className="w-4 h-4" />
-            )}
             {yoyPct === null ? 'n/a' : `${yoyPct > 0 ? '+' : ''}${yoyPct}%`}
           </div>
-          <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
-            {prev && last ? `${prev.year} → ${last.year}` : 'need 2+ yrs'}
+          <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
+            yoy · {prev && last ? `${prev.year}→${last.year}` : '2+ yrs'}
           </div>
         </div>
 
-        <div className="pb-3 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}>
-          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--sub-color)' }}>
-            active eras
+        <div className="retro-panel rounded-2xl p-4 text-left flex flex-col gap-2">
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'color-mix(in srgb, var(--main-color) 16%, transparent)' }}>
+            <Layers className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold mt-1" style={{ color: 'var(--text-color)' }}>
+          <div className="text-2xl sm:text-3xl font-extrabold leading-none" style={{ color: 'var(--text-color)' }}>
             {rows.length}
           </div>
-          <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
-            years tracked
+          <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
+            active eras
           </div>
         </div>
       </div>

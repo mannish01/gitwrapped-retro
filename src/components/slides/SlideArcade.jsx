@@ -188,9 +188,6 @@ export default function SlideArcade({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        arcade // commit snake
-      </p>
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
         Eat Your <span style={{ color: 'var(--main-color)' }}>Contributions</span>
       </h2>

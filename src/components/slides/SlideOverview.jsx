@@ -60,10 +60,6 @@ export default function SlideOverview({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-5 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        01 // {label}
-      </p>
-
       <div className="flex flex-col items-center gap-3">
         {data.avatarUrl && (
           <motion.div

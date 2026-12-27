@@ -29,9 +29,6 @@ export default function SlideRhythm({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        05 // rhythm & heatmap
-      </p>
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
         Peak Day: <span style={{ color: 'var(--main-color)' }}>{s.mostActiveDay}</span>
       </h2>
@@ -148,18 +145,18 @@ export default function SlideRhythm({ data }) {
           </div>
         </div>
 
-        <div className="retro-panel rounded-xl p-4 flex flex-col justify-center gap-3 text-left">
-          <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>busiest month</div>
-            <div className="text-xl font-bold" style={{ color: 'var(--main-color)' }}>{s.busiestMonth}</div>
+        <div className="retro-panel rounded-2xl p-5 flex flex-col justify-center gap-4 text-left">
+          <div className="pb-2 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 50%, transparent)' }}>
+            <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>busiest month</div>
+            <div className="text-2xl font-extrabold mt-0.5" style={{ color: 'var(--main-color)' }}>{s.busiestMonth}</div>
+          </div>
+          <div className="pb-2 border-b" style={{ borderColor: 'color-mix(in srgb, var(--border-color) 50%, transparent)' }}>
+            <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>single-day record</div>
+            <div className="text-2xl font-extrabold mt-0.5" style={{ color: 'var(--text-color)' }}>{s.maxDaily} commits</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>single-day record</div>
-            <div className="text-xl font-bold" style={{ color: 'var(--text-color)' }}>{s.maxDaily} commits</div>
-          </div>
-          <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>weekend share</div>
-            <div className="text-xl font-bold" style={{ color: 'var(--caret-color)' }}>{s.weekendPct}%</div>
+            <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>weekend share</div>
+            <div className="text-2xl font-extrabold mt-0.5" style={{ color: 'var(--caret-color)' }}>{s.weekendPct}%</div>
           </div>
         </div>
       </div>

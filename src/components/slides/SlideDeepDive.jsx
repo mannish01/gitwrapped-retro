@@ -18,9 +18,6 @@ export default function SlideDeepDive({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        04 // deep analysis
-      </p>
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
         PR Velocity & <span style={{ color: 'var(--main-color)' }}>Repo Intel</span>
       </h2>
@@ -92,45 +89,45 @@ export default function SlideDeepDive({ data }) {
             </span>
           </div>
           {/* Metric strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="retro-panel rounded-lg p-3">
-              <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>merge rate</div>
-              <div className="text-2xl font-bold mt-1" style={{ color: 'var(--main-color)' }}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="retro-panel rounded-2xl p-4">
+              <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>merge rate</div>
+              <div className="text-2xl font-extrabold mt-1" style={{ color: 'var(--main-color)' }}>
                 {pr.mergeRate ?? 0}%
               </div>
-              <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
-                {pr.mergedCount}/{pr.totalSampled} sampled
+              <div className="h-1 rounded-full overflow-hidden mt-2" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 70%, transparent)' }}>
+                <div className="h-full rounded-full" style={{ width: `${Math.max(8, pr.mergeRate ?? 0)}%`, backgroundColor: 'var(--main-color)', boxShadow: '0 0 8px color-mix(in srgb, var(--main-color) 60%, transparent)' }} />
               </div>
             </div>
 
-            <div className="retro-panel rounded-lg p-3">
-              <div className="text-[10px] uppercase flex items-center gap-1" style={{ color: 'var(--sub-color)' }}>
+            <div className="retro-panel rounded-2xl p-4">
+              <div className="text-[9px] uppercase tracking-[0.18em] flex items-center gap-1" style={{ color: 'var(--sub-color)' }}>
                 <Clock className="w-3 h-3" /> avg cycle
               </div>
-              <div className="text-2xl font-bold mt-1" style={{ color: 'var(--text-color)' }}>
+              <div className="text-2xl font-extrabold mt-1" style={{ color: 'var(--text-color)' }}>
                 {pr.avgMergeHours ? `${pr.avgMergeHours}h` : '—'}
               </div>
-              <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
+              <div className="text-[10px] mt-1" style={{ color: 'var(--sub-color)' }}>
                 median {pr.medianMergeHours || 0}h
               </div>
             </div>
 
-            <div className="retro-panel rounded-lg p-3">
-              <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>pr archetype</div>
-              <div className="text-lg font-bold mt-1 truncate" style={{ color: 'var(--caret-color)' }}>
+            <div className="retro-panel rounded-2xl p-4">
+              <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>pr archetype</div>
+              <div className="text-lg font-extrabold mt-1 truncate" style={{ color: 'var(--caret-color)' }}>
                 {pr.prArchetype || '—'}
               </div>
-              <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>
+              <div className="text-[10px] mt-1" style={{ color: 'var(--sub-color)' }}>
                 {pr.detailed ? `avg ${pr.avgPRSize} lines` : 'add token for diff'}
               </div>
             </div>
 
-            <div className="retro-panel rounded-lg p-3">
-              <div className="text-[10px] uppercase" style={{ color: 'var(--sub-color)' }}>discussion</div>
-              <div className="text-2xl font-bold mt-1" style={{ color: 'var(--text-color)' }}>
+            <div className="retro-panel rounded-2xl p-4">
+              <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>discussion</div>
+              <div className="text-2xl font-extrabold mt-1" style={{ color: 'var(--text-color)' }}>
                 {pr.totalComments ?? 0}
               </div>
-              <div className="text-[10px]" style={{ color: 'var(--sub-color)' }}>comments across PRs</div>
+              <div className="text-[10px] mt-1" style={{ color: 'var(--sub-color)' }}>comments across PRs</div>
             </div>
           </div>
 

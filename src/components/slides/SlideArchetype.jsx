@@ -28,55 +28,65 @@ export default function SlideArchetype({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-5 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        06 // developer archetype
-      </p>
+      <div
+        className="w-full max-w-2xl rounded-[22px] p-[2px]"
+        style={{
+          background: 'linear-gradient(135deg, var(--main-color), var(--caret-color), transparent 70%)',
+          boxShadow: '0 18px 48px -20px color-mix(in srgb, var(--main-color) 55%, transparent)',
+        }}
+      >
+        <div className="retro-panel rounded-[20px] p-7 sm:p-9 w-full">
+          <div className="text-[10px] uppercase tracking-[0.26em] mb-2" style={{ color: 'var(--sub-color)' }}>
+            class assigned
+          </div>
+          <h2
+            className="font-pixel text-2xl sm:text-4xl tracking-tight"
+            style={{
+              color: 'var(--main-color)',
+              textShadow: '0 0 28px color-mix(in srgb, var(--main-color) 45%, transparent)',
+            }}
+          >
+            {g.archetype || 'The Developer'}
+          </h2>
+          <div className="mt-4 flex items-center justify-center gap-6 text-sm">
+            <div>
+              <span style={{ color: 'var(--sub-color)' }}>tier: </span>
+              <span className="font-bold" style={{ color: 'var(--caret-color)' }}>{g.tier}</span>
+            </div>
+            <div>
+              <span style={{ color: 'var(--sub-color)' }}>power: </span>
+              <span className="font-bold" style={{ color: 'var(--text-color)' }}>{score.toLocaleString()}</span>
+            </div>
+          </div>
 
-      <div className="retro-panel rounded-2xl p-6 sm:p-8 w-full max-w-2xl">
-        <div className="text-[11px] uppercase tracking-widest mb-2" style={{ color: 'var(--sub-color)' }}>
-          class assigned
-        </div>
-        <h2
-          className="font-pixel text-2xl sm:text-4xl tracking-tight"
-          style={{ color: 'var(--main-color)' }}
-        >
-          {g.archetype || 'The Developer'}
-        </h2>
-        <div className="mt-4 flex items-center justify-center gap-6 text-sm">
-          <div>
-            <span style={{ color: 'var(--sub-color)' }}>tier: </span>
-            <span className="font-bold" style={{ color: 'var(--caret-color)' }}>{g.tier}</span>
-          </div>
-          <div>
-            <span style={{ color: 'var(--sub-color)' }}>power: </span>
-            <span className="font-bold" style={{ color: 'var(--text-color)' }}>{score.toLocaleString()}</span>
-          </div>
-        </div>
-
-        {/* Tier Progress Bar */}
-        <div className="mt-6">
-          <div className="h-3 rounded overflow-hidden" style={{ backgroundColor: 'var(--bg-color)' }}>
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.max(4, pct)}%` }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full rounded"
-              style={{ backgroundColor: 'var(--main-color)' }}
-            />
-          </div>
-          <div className="grid grid-cols-7 gap-1 mt-2 text-[9px] sm:text-[10px]">
-            {TIERS.map((t) => {
-              const reached = score >= t.min;
-              return (
-                <div
-                  key={t.name}
-                  className="truncate"
-                  style={{ color: reached ? 'var(--main-color)' : 'var(--sub-color)' }}
-                >
-                  {t.name}
-                </div>
-              );
-            })}
+          {/* Tier Progress Bar */}
+          <div className="mt-6">
+            <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 75%, transparent)' }}>
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.max(4, pct)}%` }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full rounded-full"
+                style={{
+                  background: 'linear-gradient(90deg, var(--main-color), var(--caret-color))',
+                  boxShadow: '0 0 14px color-mix(in srgb, var(--main-color) 55%, transparent)',
+                }}
+              />
+            </div>
+            <div className="grid grid-cols-7 gap-1 mt-2 text-[9px] sm:text-[10px]">
+              {TIERS.map((t) => {
+                const reached = score >= t.min;
+                return (
+                  <div
+                    key={t.name}
+                    className="truncate"
+                    style={{ color: reached ? 'var(--main-color)' : 'var(--sub-color)' }}
+                  >
+                    {t.name}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

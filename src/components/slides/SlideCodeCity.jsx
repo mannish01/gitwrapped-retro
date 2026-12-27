@@ -357,9 +357,6 @@ export default function SlideCodeCity({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-3 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        02 // interactive 3d skyline
-      </p>
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
         Drag to Explore Your <span style={{ color: 'var(--main-color)' }}>Code City</span>
       </h2>

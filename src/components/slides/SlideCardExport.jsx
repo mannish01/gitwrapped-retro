@@ -156,10 +156,6 @@ export default function SlideCardExport({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        card studio // share-ready collectibles
-      </p>
-
       {/* Style Switcher */}
       <div
         className="inline-flex p-1 rounded-lg border gap-1"
