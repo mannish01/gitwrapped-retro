@@ -58,6 +58,7 @@ export async function onRequestPost({ request, env }) {
     };
 
     let lastStatus = 0;
+    let lastError = '';
     for (const model of modelsToTry) {
       const res = await fetch(apiUrl, {
         method: 'POST',
@@ -70,7 +71,15 @@ export async function onRequestPost({ request, env }) {
         }),
       });
       lastStatus = res.status;
-      if (!res.ok) continue;
+      if (!res.ok) {
+        try {
+          const errJson = await res.json();
+          lastError = errJson?.error?.message || `HTTP ${res.status}`;
+        } catch {
+          lastError = `HTTP ${res.status}`;
+        }
+        continue;
+      }
 
       const data = await res.json();
       const message = data.choices?.[0]?.message?.content?.trim() || null;
@@ -87,7 +96,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    return new Response(JSON.stringify({ message: null, fallback: true, status: lastStatus }), {
+    return new Response(JSON.stringify({ message: null, fallback: true, status: lastStatus, errorDetail: lastError }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
