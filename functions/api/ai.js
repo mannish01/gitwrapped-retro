@@ -44,7 +44,14 @@ export async function onRequestPost({ request, env }) {
           'meta-llama/llama-3.2-3b-instruct:free',
           'google/gemma-3-4b-it:free',
         ]
-      : ['llama-3.1-8b-instant'];
+      : [
+          ...(env.GROQ_MODEL ? [env.GROQ_MODEL] : []),
+          'llama-3.3-70b-versatile',
+          'openai/gpt-oss-20b',
+          'openai/gpt-oss-120b',
+          'qwen/qwen3-32b',
+          'meta-llama/llama-4-scout-17b-16e-instruct',
+        ];
 
     const headers = {
       Authorization: `Bearer ${apiKey}`,
