@@ -1,9 +1,10 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
+import { launchPixelConfetti } from '../../lib/confetti';
 import ThemePicker from '../ThemePicker';
 
 function buildReadmeSvg({ username, year, commits, streak, topLang, archetype, tier, powerScore, theme }) {
@@ -82,6 +83,7 @@ export default function SlideCardExport({ data }) {
       link.href = dataUrl;
       link.click();
       setSaved(true);
+      launchPixelConfetti({ colors: [activeTheme.main, activeTheme.caret, activeTheme.text], count: 52 });
       setTimeout(() => setSaved(false), 2200);
     } catch (err) {
       console.error('Export failed:', err);
@@ -611,6 +613,14 @@ export default function SlideCardExport({ data }) {
         >
           <FileCode2 className="w-3.5 h-3.5" style={{ color: 'var(--caret-color)' }} />
           svg widget
+        </button>
+        <button
+          onClick={() => window.print()}
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          title="Print or save as PDF"
+        >
+          <Printer className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
+          print / pdf
         </button>
         <button
           onClick={() => setShowCardThemes((v) => !v)}

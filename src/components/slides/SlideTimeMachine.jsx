@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
-import { History, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { History, TrendingUp, TrendingDown, Minus, GitCompareArrows } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { playWarp } from '../../lib/sfx';
 
@@ -9,6 +9,11 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
   const { activeTheme, sfxEnabled } = useTheme();
   const rows = data.yearOverYear || [];
   const activeYear = data.stats?.selectedYear;
+  const [diffA, setDiffA] = useState(rows.length >= 2 ? rows[rows.length - 2]?.year : rows[0]?.year);
+  const [diffB, setDiffB] = useState(rows[rows.length - 1]?.year);
+  const rowA = rows.find((r) => r.year === Number(diffA));
+  const rowB = rows.find((r) => r.year === Number(diffB));
+  const commitDelta = rowA && rowB ? rowB.commits - rowA.commits : 0;
 
   const peakYear = rows.reduce(
     (best, row) => (!best || row.commits > best.commits ? row : best),
@@ -181,6 +186,50 @@ export default function SlideTimeMachine({ data, onWarpYear }) {
           365d
         </button>
       </div>
+
+      {/* Git-Diff Year Comparison */}
+      {rows.length >= 2 && rowA && rowB && (
+        <div className="retro-panel rounded-xl p-3.5 w-full max-w-2xl text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest" style={{ color: 'var(--sub-color)' }}>
+              <GitCompareArrows className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> git diff
+            </span>
+            <div className="flex items-center gap-2">
+              <select
+                value={diffA}
+                onChange={(e) => setDiffA(Number(e.target.value))}
+                className="px-2 py-0.5 rounded border text-[11px] outline-none"
+                style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', color: 'var(--text-color)' }}
+              >
+                {rows.map((r) => (
+                  <option key={r.year} value={r.year}>{r.year}</option>
+                ))}
+              </select>
+              <span style={{ color: 'var(--sub-color)' }}>..</span>
+              <select
+                value={diffB}
+                onChange={(e) => setDiffB(Number(e.target.value))}
+                className="px-2 py-0.5 rounded border text-[11px] outline-none"
+                style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', color: 'var(--text-color)' }}
+              >
+                {rows.map((r) => (
+                  <option key={r.year} value={r.year}>{r.year}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-[11px]" style={{ borderColor: 'var(--border-color)' }}>
+            <span style={{ color: 'var(--error-color)' }}>- {rowA.year}: {rowA.commits.toLocaleString()} commits</span>
+            <span style={{ color: 'var(--main-color)' }}>+ {rowB.year}: {rowB.commits.toLocaleString()} commits</span>
+            <span
+              className="font-bold"
+              style={{ color: commitDelta >= 0 ? 'var(--main-color)' : 'var(--error-color)' }}
+            >
+              {commitDelta >= 0 ? '+' : ''}{commitDelta.toLocaleString()} net
+            </span>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }

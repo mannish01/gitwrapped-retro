@@ -192,3 +192,35 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--main-color);
 }
+
+/* Smooth retro marquee ticker */
+@keyframes retro-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.retro-marquee {
+  display: inline-flex;
+  animation: retro-marquee 22s linear infinite;
+}
+
+.retro-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Clean printable PDF report mode */
+@media print {
+  header,
+  footer,
+  button,
+  .retro-bg::after {
+    display: none !important;
+  }
+  body::before {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}

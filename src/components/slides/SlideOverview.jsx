@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTheme } from '../../lib/ThemeContext';
+import { launchPixelConfetti } from '../../lib/confetti';
 
 function Counter({ value }) {
   const [display, setDisplay] = useState(0);
@@ -21,8 +23,26 @@ function Counter({ value }) {
 }
 
 export default function SlideOverview({ data }) {
+  const { activeTheme } = useTheme();
   const s = data.stats || {};
   const label = s.selectedYear ? `year ${s.selectedYear}` : 'last 365 days';
+  const topLang = data.languages?.[0]?.name || null;
+  const [guess, setGuess] = useState(null);
+
+  const quizOptions = useMemo(() => {
+    if (!topLang) return [];
+    const pool = ['TypeScript', 'Python', 'JavaScript', 'Rust', 'Go', 'Java', 'C++'];
+    const distractors = pool.filter((l) => l !== topLang).slice(0, 3);
+    return [topLang, ...distractors].sort((a, b) => a.localeCompare(b));
+  }, [topLang]);
+
+  const wins = [
+    s.peakDay ? `peak day: ${s.peakDay.count} commits (${s.peakDay.date})` : null,
+    data.repoAnalytics?.topRepos?.[0] ? `top repo: ${data.repoAnalytics.topRepos[0].name} (★${data.repoAnalytics.topRepos[0].stars})` : null,
+    s.longestStreak ? `best streak: ${s.longestStreak} days` : null,
+    data.prAnalytics?.mergeRate ? `pr merge rate: ${data.prAnalytics.mergeRate}%` : null,
+    s.busiestMonth ? `busiest month: ${s.busiestMonth}` : null,
+  ].filter(Boolean);
 
   const metrics = [
     { key: 'commits', val: s.totalCommits || 0, accent: true },
@@ -84,6 +104,57 @@ export default function SlideOverview({ data }) {
           </motion.div>
         ))}
       </div>
+
+      {/* Guess Your Top Language Mini-Quiz */}
+      {topLang && (
+        <div className="retro-panel rounded-xl px-4 py-3 w-full max-w-2xl">
+          <div className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'var(--sub-color)' }}>
+            {guess
+              ? guess === topLang
+                ? `nailed it! #1 language is ${topLang}`
+                : `plot twist — #1 language is ${topLang}`
+              : 'quick guess: what is your #1 language?'}
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {quizOptions.map((opt) => {
+              const isCorrect = guess && opt === topLang;
+              const isWrong = guess === opt && opt !== topLang;
+              return (
+                <button
+                  key={opt}
+                  onClick={() => {
+                    setGuess(opt);
+                    if (opt === topLang) {
+                      launchPixelConfetti({ colors: [activeTheme.main, activeTheme.caret, activeTheme.text], count: 44 });
+                    }
+                  }}
+                  className="px-3 py-1 rounded text-xs border cursor-pointer"
+                  style={{
+                    backgroundColor: isCorrect ? 'var(--main-color)' : 'var(--bg-color)',
+                    color: isCorrect ? 'var(--bg-color)' : isWrong ? 'var(--error-color)' : 'var(--text-color)',
+                    borderColor: isCorrect ? 'var(--main-color)' : isWrong ? 'var(--error-color)' : 'var(--border-color)',
+                  }}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Retro Recent Wins Ticker */}
+      {wins.length > 0 && (
+        <div className="w-full max-w-2xl overflow-hidden rounded-lg border py-1.5" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--sub-alt-color)' }}>
+          <div className="retro-marquee text-[10px] uppercase tracking-widest whitespace-nowrap flex gap-8" style={{ color: 'var(--sub-color)' }}>
+            {[...wins, ...wins].map((item, idx) => (
+              <span key={idx}>
+                <span style={{ color: 'var(--main-color)' }}>✦</span> {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }

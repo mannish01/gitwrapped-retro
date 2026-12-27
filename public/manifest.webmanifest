@@ -1,0 +1,16 @@
+{
+  "name": "gitwrapped — by @mannish01",
+  "short_name": "gitwrapped",
+  "description": "Enter any GitHub username to visualize your commits, streaks, PR velocity, and top repos.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#323437",
+  "theme_color": "#e2b714",
+  "icons": [
+    {
+      "src": "./og-card.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
