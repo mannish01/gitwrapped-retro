@@ -141,6 +141,14 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const rawUser = (url.searchParams.get('username') || '').trim().replace(/^@/, '');
   const yearParam = url.searchParams.get('year');
   const year = yearParam && /^\d{4}$/.test(yearParam) ? parseInt(yearParam, 10) : null;
+  const rawTz = url.searchParams.get('tz') || request.cf?.timezone || 'UTC';
+  let tz = 'UTC';
+  try {
+    Intl.DateTimeFormat('en-US', { timeZone: rawTz });
+    tz = rawTz;
+  } catch {
+    tz = 'UTC';
+  }
 
   if (!rawUser || !USERNAME_RE.test(rawUser)) {
     return json({ error: 'Valid GitHub username is required.' }, 400);
@@ -151,6 +159,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const cacheKeyUrl = new URL(url.origin);
   cacheKeyUrl.pathname = '/api/stats';
   cacheKeyUrl.searchParams.set('username', rawUser.toLowerCase());
+  cacheKeyUrl.searchParams.set('tz', tz);
   if (year) cacheKeyUrl.searchParams.set('year', String(year));
   const cacheKey = new Request(cacheKeyUrl.toString(), { method: 'GET' });
 
@@ -339,14 +348,20 @@ export async function onRequestGet({ request, env, waitUntil }) {
       detailed: detailedCount > 0,
     };
 
-    // Commit craft & hourly chronotype
+    // Commit craft & hourly chronotype (in user's local timezone!)
+    const hourFormatter = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone: tz,
+    });
     const headlines = [];
     const hourCounts = new Array(24).fill(0);
     if (Array.isArray(publicEvents)) {
       publicEvents.forEach((ev) => {
         if (ev.type === 'PushEvent') {
           if (ev.created_at) {
-            const hr = new Date(ev.created_at).getHours();
+            const formatted = parseInt(hourFormatter.format(new Date(ev.created_at)), 10);
+            const hr = Number.isNaN(formatted) ? -1 : formatted % 24;
             if (hr >= 0 && hr < 24) hourCounts[hr] += Math.max(1, ev.payload?.commits?.length || 1);
           }
           if (Array.isArray(ev.payload?.commits)) {

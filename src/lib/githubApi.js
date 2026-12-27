@@ -270,7 +270,8 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   if (!cleanUser) throw new Error('Enter a GitHub username');
   if (cleanUser.toLowerCase() === 'demo') return buildDemoData(year);
 
-  const cacheKey = `gw_cache_v2_${cleanUser.toLowerCase()}_${year || '365d'}_${token ? 'auth' : 'pub'}`;
+  const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const cacheKey = `gw_cache_v3_${cleanUser.toLowerCase()}_${year || '365d'}_${userTz}_${token ? 'auth' : 'pub'}`;
   const cached = readCache(cacheKey);
   if (cached) return cached;
 
@@ -278,7 +279,7 @@ export async function fetchGitHubWrapped(username, { year = null, token = '' } =
   // Automatically falls back to direct browser fetches on static hosts (e.g. GitHub Pages).
   if (!token?.trim()) {
     try {
-      const apiParams = new URLSearchParams({ username: cleanUser });
+      const apiParams = new URLSearchParams({ username: cleanUser, tz: userTz });
       if (year) apiParams.set('year', String(year));
       const edgeRes = await fetch(`/api/stats?${apiParams.toString()}`);
       const ctype = edgeRes.headers.get('content-type') || '';
