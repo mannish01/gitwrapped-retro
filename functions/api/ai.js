@@ -56,8 +56,11 @@ export async function onRequestPost({ request, env }) {
           const modelsJson = await modelsRes.json();
           const ids = (modelsJson.data || [])
             .map((m) => m.id)
-            .filter((id) => !/whisper|tts|guard|embed|playai|orpheus/i.test(id));
-          discovered = ids.slice(0, 6);
+            .filter((id) => !/whisper|tts|guard|embed|playai|orpheus|allam|safeguard|compound/i.test(id));
+          // Prefer strong English general chat models first
+          const score = (id) =>
+            /llama-3\.3|llama-3\.1|llama-4/i.test(id) ? 0 : /gpt-oss|qwen|gemma|mixtral|deepseek/i.test(id) ? 1 : 2;
+          discovered = ids.sort((a, b) => score(a) - score(b)).slice(0, 6);
         }
       } catch {
         // ignore discovery error and fall back to static list
