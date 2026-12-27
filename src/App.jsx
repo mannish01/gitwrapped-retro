@@ -116,6 +116,11 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Smooth scroll to top whenever the active slide changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [slideIndex]);
+
   // Sync document title dynamically with active user/mode
   useEffect(() => {
     if (wrapped) {
@@ -454,6 +459,21 @@ export default function App() {
             by @mannish01
           </span>
         </button>
+
+        {wrapped && (
+          <div
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono"
+            style={{
+              backgroundColor: 'var(--sub-alt-color)',
+              borderColor: 'var(--border-color)',
+              color: 'var(--text-color)',
+            }}
+          >
+            <span style={{ color: 'var(--main-color)' }}>@{wrapped.username}</span>
+            <span style={{ color: 'var(--sub-color)' }}>·</span>
+            <span style={{ color: 'var(--sub-color)' }}>{wrapped.stats?.selectedYear || '365d'}</span>
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           {(wrapped || battleMode || orgMode) && (
