@@ -535,34 +535,19 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            {/* Bottom Navigation */}
-            <div className="w-full max-w-3xl flex flex-col items-center gap-3 pt-2">
-              {/* Clickable segment tabs */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {SLIDE_LABELS.map((label, idx) => {
-                  const active = idx === slideIndex;
-                  return (
-                    <button
-                      key={label}
-                      onClick={() => {
-                        setSlideIndex(idx);
-                        if (sfxEnabled) playSwitch();
-                      }}
-                      className="px-2.5 py-1 rounded text-[10px] sm:text-[11px] uppercase tracking-wider border cursor-pointer"
-                      style={{
-                        backgroundColor: active ? 'var(--main-color)' : 'var(--sub-alt-color)',
-                        borderColor: active ? 'var(--main-color)' : 'var(--border-color)',
-                        color: active ? 'var(--bg-color)' : 'var(--sub-color)',
-                        fontWeight: active ? 700 : 500,
-                      }}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+            {/* Bottom Navigation (Sequential Prev / Next Only) */}
+            <div className="w-full max-w-md flex flex-col items-center gap-3 pt-2">
+              {/* Progress Bar */}
+              <div className="w-full h-1 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--sub-alt-color)' }}>
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ backgroundColor: 'var(--main-color)' }}
+                  animate={{ width: `${((slideIndex + 1) / SLIDE_LABELS.length) * 100}%` }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                />
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between w-full gap-3">
                 <button
                   onClick={prevSlide}
                   disabled={slideIndex === 0}
@@ -578,7 +563,7 @@ export default function App() {
                   disabled={slideIndex === SLIDE_LABELS.length - 1}
                   className="retro-btn-primary px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
                 >
-                  next <ArrowRight className="w-3.5 h-3.5" />
+                  {slideIndex === SLIDE_LABELS.length - 1 ? 'done' : 'next'} <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
