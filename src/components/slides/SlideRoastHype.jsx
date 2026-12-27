@@ -1,0 +1,153 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { Flame, Sparkles, Briefcase, Copy, Check, RotateCcw } from 'lucide-react';
+import { useTheme } from '../../lib/ThemeContext';
+import { playBeep } from '../../lib/sfx';
+
+function generateVerdict(data, mode) {
+  const user = `@${data.username}`;
+  const s = data.stats || {};
+  const pr = data.prAnalytics || {};
+  const repo = data.repoAnalytics || {};
+  const g = data.gamified || {};
+  const topLang = data.languages?.[0]?.name || 'mystery syntax';
+
+  if (mode === 'roast') {
+    if ((s.totalCommits || 0) < 120) {
+      return `> scanning ${user}...\n> found ${s.totalCommits || 0} commits across ${s.activeDays || 0} active days.\n\nyour contribution graph looks like a minimalist art piece titled "i swear i code locally". a ${s.longestStreak || 0}-day streak isn't consistency—it's a brief panic before a deadline. at least ${topLang} keeps your README company.`;
+    }
+    if ((s.weekendPct || 0) >= 35) {
+      return `> scanning ${user}...\n> weekend_ratio=${s.weekendPct}%  streak=${s.longestStreak}d\n\n${s.weekendPct}% of your commits happened on weekends. while normal humans touch grass, ${user} argues with ${topLang} compilers on sunday nights. class "${g.archetype}" checks out—please log off.`;
+    }
+    if ((pr.mergeRate || 0) < 60 && (pr.totalSampled || 0) >= 5) {
+      return `> scanning ${user}...\n> pr_merge_rate=${pr.mergeRate}%  sampled=${pr.totalSampled}\n\n${user} opens pull requests like lottery tickets—only ${pr.mergeRate}% made it across the finish line. ${s.totalCommits} commits later, someone is still reviewing that ${pr.prArchetype.toLowerCase()} diff.`;
+    }
+    return `> scanning ${user}...\n> commits=${s.totalCommits}  stars=${repo.totalStars}  class="${g.archetype}"\n\n${s.totalCommits} commits, ${s.activeDays} active days, and a peak of ${s.maxDaily} commits in one day. half of those were definitely "fix typo" and "final final build". calling yourself ${g.tier} tier in ${topLang} is bold—respect.`;
+  }
+
+  if (mode === 'hype') {
+    return `> scanning ${user}...\n> verdict: Certified Shipper (${g.tier} Tier)\n\n${user} dropped ${(s.totalCommits || 0).toLocaleString()} commits across ${s.activeDays || 0} active days, peaked at ${s.maxDaily || 0} commits in a single burst, and held a ${s.longestStreak || 0}-day streak.\n\nwith ${topLang} leading the stack, ${pr.mergeRate ?? 0}% PR merge velocity, and ${(repo.totalStars || 0).toLocaleString()} stars earned, ${user} didn't just write code—they built momentum.`;
+  }
+
+  // recruiter / tldr mode
+  return `> executive summary // ${user}\n\n• output: ${(s.totalCommits || 0).toLocaleString()} contributions (${s.activeDays || 0} active days, max streak ${s.longestStreak || 0}d)\n• velocity: ${pr.mergeRate ?? 0}% PR merge rate, ${pr.avgMergeHours ? `${pr.avgMergeHours}h avg cycle` : 'active contributor'}, style: ${pr.prArchetype || 'balanced'}\n• stack: ${topLang} primary · ${repo.totalRepos || 0} public repos · ${(repo.totalStars || 0).toLocaleString()} stars\n• archetype: ${g.archetype} (${g.tier}, power ${(g.powerScore || 0).toLocaleString()})`;
+}
+
+export default function SlideRoastHype({ data }) {
+  const { sfxEnabled } = useTheme();
+  const [mode, setMode] = useState('roast');
+  const [typed, setTyped] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
+
+  const fullText = useMemo(() => generateVerdict(data, mode), [data, mode]);
+
+  useEffect(() => {
+    setTyped('');
+    let idx = 0;
+    const step = 3;
+    const id = setInterval(() => {
+      idx += step;
+      if (idx >= fullText.length) {
+        setTyped(fullText);
+        clearInterval(id);
+      } else {
+        setTyped(fullText.slice(0, idx));
+        if (sfxEnabled && idx % 12 === 0) playBeep(460, 0.015, 'square', 0.01);
+      }
+    }, 18);
+    return () => clearInterval(id);
+  }, [fullText, replayKey, sfxEnabled]);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  const modes = [
+    { id: 'roast', label: 'roast', icon: Flame },
+    { id: 'hype', label: 'hype', icon: Sparkles },
+    { id: 'tldr', label: 'tl;dr', icon: Briefcase },
+  ];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
+    >
+      <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
+        terminal // verdict engine
+      </p>
+      <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
+        The <span style={{ color: 'var(--main-color)' }}>Roast & Hype</span> Readout
+      </h2>
+
+      {/* Mode Switcher */}
+      <div
+        className="inline-flex p-1 rounded-lg border gap-1"
+        style={{ backgroundColor: 'var(--sub-alt-color)', borderColor: 'var(--border-color)' }}
+      >
+        {modes.map((m) => {
+          const Icon = m.icon;
+          const active = mode === m.id;
+          return (
+            <button
+              key={m.id}
+              onClick={() => setMode(m.id)}
+              className="px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              style={{
+                backgroundColor: active ? 'var(--main-color)' : 'transparent',
+                color: active ? 'var(--bg-color)' : 'var(--sub-color)',
+              }}
+            >
+              <Icon className="w-3.5 h-3.5" /> {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Retro Terminal Output Box */}
+      <div
+        className="retro-panel rounded-xl w-full max-w-2xl text-left overflow-hidden"
+        style={{ backgroundColor: 'var(--bg-color)' }}
+      >
+        <div
+          className="flex items-center justify-between px-4 py-2 border-b text-[10px]"
+          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--sub-alt-color)', color: 'var(--sub-color)' }}
+        >
+          <span>gitwrapped://verdict/{data.username}/{mode}.sh</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setReplayKey((k) => k + 1)}
+              className="hover:opacity-100 opacity-75 flex items-center gap-1 cursor-pointer"
+              style={{ color: 'var(--text-color)' }}
+            >
+              <RotateCcw className="w-3 h-3" /> replay
+            </button>
+            <button
+              onClick={handleCopy}
+              className="hover:opacity-100 opacity-75 flex items-center gap-1 cursor-pointer"
+              style={{ color: 'var(--main-color)' }}
+            >
+              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              {copied ? 'copied' : 'copy'}
+            </button>
+          </div>
+        </div>
+        <pre
+          className="p-5 sm:p-6 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap min-h-[190px] font-mono"
+          style={{ color: 'var(--text-color)' }}
+        >
+          {typed}
+          {typed.length < fullText.length && <span className="retro-caret ml-0.5" />}
+        </pre>
+      </div>
+    </motion.div>
+  );
+}
