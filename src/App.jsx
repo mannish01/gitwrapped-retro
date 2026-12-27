@@ -257,6 +257,7 @@ export default function App() {
     const onKey = (e) => {
       const tag = e.target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea') return;
+      if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'ArrowRight') nextSlide();
       else if (e.key === 'ArrowLeft') prevSlide();
       else if (e.key === 'Escape') setWrapped(null);
