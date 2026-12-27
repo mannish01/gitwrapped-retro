@@ -14,12 +14,17 @@ import {
   Swords,
   Share2,
   Check,
+  Building2,
+  Music,
+  VolumeX,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
 import { playSwitch, playWarp } from './lib/sfx';
+import { retroSynth } from './lib/synth';
 import ThemePicker from './components/ThemePicker';
 import BattleView from './components/BattleView';
+import OrgView from './components/OrgView';
 import SlideOverview from './components/slides/SlideOverview';
 import SlideCodeCity from './components/slides/SlideCodeCity';
 import SlideTimeMachine from './components/slides/SlideTimeMachine';
@@ -27,6 +32,7 @@ import SlideDeepDive from './components/slides/SlideDeepDive';
 import SlideRhythm from './components/slides/SlideRhythm';
 import SlideArchetype from './components/slides/SlideArchetype';
 import SlideAchievements from './components/slides/SlideAchievements';
+import SlideArcade from './components/slides/SlideArcade';
 import SlideRoastHype from './components/slides/SlideRoastHype';
 import SlideCardExport from './components/slides/SlideCardExport';
 
@@ -38,6 +44,7 @@ const SLIDE_LABELS = [
   'rhythm',
   'archetype',
   'trophies',
+  'arcade',
   'roast/hype',
   'card',
 ];
@@ -59,10 +66,27 @@ export default function App() {
 
   const [wrapped, setWrapped] = useState(null);
   const [battleMode, setBattleMode] = useState(false);
+  const [orgMode, setOrgMode] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
   const [linkCopied, setLinkCopied] = useState(false);
+
+  // Sync procedural synth vibe whenever active theme changes
+  useEffect(() => {
+    retroSynth.setTheme(savedTheme.id);
+  }, [savedTheme.id]);
+
+  // Stop synth cleanly on unmount
+  useEffect(() => {
+    return () => retroSynth.stop();
+  }, []);
+
+  const toggleMusic = () => {
+    const playing = retroSynth.toggle(savedTheme.id);
+    setMusicOn(playing);
+  };
 
   const saveToken = (val) => {
     setToken(val);
@@ -192,8 +216,10 @@ export default function App() {
       case 6:
         return <SlideAchievements data={wrapped} />;
       case 7:
-        return <SlideRoastHype data={wrapped} />;
+        return <SlideArcade data={wrapped} />;
       case 8:
+        return <SlideRoastHype data={wrapped} />;
+      case 9:
         return <SlideCardExport data={wrapped} />;
       default:
         return <SlideOverview data={wrapped} />;
@@ -290,11 +316,12 @@ export default function App() {
         </button>
 
         <div className="flex items-center gap-2">
-          {(wrapped || battleMode) && (
+          {(wrapped || battleMode || orgMode) && (
             <button
               onClick={() => {
                 setWrapped(null);
                 setBattleMode(false);
+                setOrgMode(false);
               }}
               className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
               title="Back to home (Esc)"
@@ -303,6 +330,14 @@ export default function App() {
               <span className="hidden sm:inline">home</span>
             </button>
           )}
+          <button
+            onClick={toggleMusic}
+            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            style={musicOn ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+            title="Toggle procedural theme-aware soundtrack"
+          >
+            {musicOn ? <Music className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
           {wrapped && (
             <button
               onClick={copyShareLink}
@@ -316,6 +351,20 @@ export default function App() {
           <button
             onClick={() => {
               setWrapped(null);
+              setBattleMode(false);
+              setOrgMode(true);
+            }}
+            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            style={orgMode ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+            title="Team / Org Wrapped"
+          >
+            <Building2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">org</span>
+          </button>
+          <button
+            onClick={() => {
+              setWrapped(null);
+              setOrgMode(false);
               setBattleMode(true);
             }}
             className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
@@ -349,6 +398,8 @@ export default function App() {
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-6 z-10 w-full max-w-6xl mx-auto">
         {battleMode ? (
           <BattleView token={token} onBack={() => setBattleMode(false)} />
+        ) : orgMode ? (
+          <OrgView token={token} onBack={() => setOrgMode(false)} />
         ) : !wrapped ? (
           <motion.div
             initial={{ opacity: 0, y: 18 }}
