@@ -298,8 +298,15 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Top Header */}
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3 z-20">
+      {/* Sticky Top Navbar */}
+      <header
+        className="sticky top-0 z-40 w-full backdrop-blur-md border-b"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--bg-color) 82%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--border-color) 65%, transparent)',
+        }}
+      >
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
         <button
           onClick={() => setWrapped(null)}
           className="flex flex-col items-start leading-none cursor-pointer group"
@@ -388,6 +395,7 @@ export default function App() {
             <Palette className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
             <span>{savedTheme.name}</span>
           </button>
+        </div>
         </div>
       </header>
 
@@ -571,19 +579,25 @@ export default function App() {
         )}
       </main>
 
-      {/* Subtle Monkeytype-style footer hints */}
+      {/* Sticky Bottom Info Bar */}
       <footer
-        className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[10px] z-10"
-        style={{ color: 'var(--sub-color)' }}
+        className="sticky bottom-0 z-40 w-full backdrop-blur-md border-t"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--bg-color) 82%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--border-color) 65%, transparent)',
+          color: 'var(--sub-color)',
+        }}
       >
-        <div className="flex items-center gap-3">
-          <span>[t] / [ctrl+k] theme</span>
-          <span>[←/→] slide</span>
-          <span>[esc] home</span>
-        </div>
-        <div>
-          theme: <span style={{ color: 'var(--main-color)' }}>{savedTheme.name}</span>
-          {wrapped?.isDemo && <span className="ml-2">· demo mode</span>}
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <div className="flex items-center gap-3">
+            <span>[t] / [ctrl+k] theme</span>
+            <span>[←/→] slide</span>
+            <span>[esc] home</span>
+          </div>
+          <div>
+            theme: <span style={{ color: 'var(--main-color)' }}>{savedTheme.name}</span>
+            {wrapped?.isDemo && <span className="ml-2">· demo mode</span>}
+          </div>
         </div>
       </footer>
     </div>
