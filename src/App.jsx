@@ -404,15 +404,12 @@ export default function App() {
             className="w-full max-w-2xl text-center flex flex-col items-center gap-6 py-8"
           >
             <div className="space-y-3">
-              <p className="text-[11px] uppercase tracking-[0.35em]" style={{ color: 'var(--main-color)' }}>
-                terminal edition // 3d skyline · time machine · pr intel
-              </p>
               <h1 className="font-pixel text-3xl sm:text-5xl leading-tight" style={{ color: 'var(--text-color)' }}>
                 your year in <span style={{ color: 'var(--main-color)' }}>code</span>
                 <span className="retro-caret ml-1" />
               </h1>
-              <p className="text-xs sm:text-sm max-w-lg mx-auto" style={{ color: 'var(--sub-color)' }}>
-                unwrap any github profile with an interactive 3d contribution city, year-over-year time machine, deep pr analytics, and 14 monkeytype-inspired themes.
+              <p className="text-xs sm:text-sm max-w-md mx-auto" style={{ color: 'var(--sub-color)' }}>
+                enter any github username to view your commits, streaks, pull requests, and top repositories.
               </p>
             </div>
 
