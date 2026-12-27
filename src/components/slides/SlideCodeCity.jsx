@@ -355,7 +355,7 @@ export default function SlideCodeCity({ data }) {
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-4xl mx-auto flex flex-col items-center gap-3 text-center"
+      className="w-full max-w-6xl mx-auto flex flex-col items-center gap-2 text-center"
     >
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
         Drag to Explore Your <span style={{ color: 'var(--main-color)' }}>Code City</span>
@@ -364,9 +364,10 @@ export default function SlideCodeCity({ data }) {
         click &amp; drag freely to orbit 360° and tilt · scroll to zoom · hover any tower to inspect
       </p>
 
+      {/* Free-flowing unboxed 3D canvas stage — zero clipping when orbiting */}
       <div
-        className="relative w-full retro-panel rounded-xl overflow-hidden mt-1 select-none touch-none"
-        style={{ height: 'clamp(310px, 49vh, 440px)' }}
+        className="relative w-full mt-1 select-none touch-none"
+        style={{ height: 'clamp(340px, 56vh, 520px)' }}
       >
         <canvas
           ref={canvasRef}
@@ -382,10 +383,10 @@ export default function SlideCodeCity({ data }) {
           className={`w-full h-full block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         />
 
-        {/* HUD left */}
+        {/* Subtle Floating HUD left */}
         <div
-          className="absolute top-3 left-3 text-left text-[10px] sm:text-xs px-2.5 py-1.5 rounded border pointer-events-none"
-          style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', color: 'var(--sub-color)' }}
+          className="absolute top-2 left-2 sm:left-6 text-left text-[10px] sm:text-xs px-2.5 py-1.5 rounded-lg border pointer-events-none"
+          style={{ backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 75%, transparent)', borderColor: 'var(--border-color)', color: 'var(--sub-color)' }}
         >
           <div>
             total: <span style={{ color: 'var(--text-color)' }}>{total.toLocaleString()}</span> commits
@@ -396,11 +397,11 @@ export default function SlideCodeCity({ data }) {
           </div>
         </div>
 
-        {/* HUD right */}
+        {/* Subtle Floating HUD right */}
         {hovered ? (
           <div
-            className="absolute top-3 right-3 text-right text-[10px] sm:text-xs px-2.5 py-1.5 rounded border pointer-events-none"
-            style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--main-color)', color: 'var(--text-color)' }}
+            className="absolute top-2 right-2 sm:right-6 text-right text-[10px] sm:text-xs px-2.5 py-1.5 rounded-lg border pointer-events-none"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 85%, transparent)', borderColor: 'var(--main-color)', color: 'var(--text-color)' }}
           >
             <div className="font-bold" style={{ color: 'var(--main-color)' }}>
               {hovered.count} {hovered.count === 1 ? 'commit' : 'commits'}
@@ -411,8 +412,8 @@ export default function SlideCodeCity({ data }) {
           </div>
         ) : peakDay ? (
           <div
-            className="absolute top-3 right-3 text-right text-[10px] sm:text-xs px-2.5 py-1.5 rounded border pointer-events-none"
-            style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', color: 'var(--sub-color)' }}
+            className="absolute top-2 right-2 sm:right-6 text-right text-[10px] sm:text-xs px-2.5 py-1.5 rounded-lg border pointer-events-none"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 75%, transparent)', borderColor: 'var(--border-color)', color: 'var(--sub-color)' }}
           >
             <div>
               peak: <span style={{ color: 'var(--caret-color)' }}>{peakDay.count}</span> commits
@@ -421,8 +422,8 @@ export default function SlideCodeCity({ data }) {
           </div>
         ) : null}
 
-        {/* Controls */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 flex-wrap justify-center">
+        {/* Floating Controls */}
+        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1.5 flex-wrap justify-center">
           <button
             onClick={() => setAutoOrbit((o) => !o)}
             className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
