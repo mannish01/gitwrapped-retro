@@ -518,7 +518,7 @@ export default function App() {
           onClick={() => setWrapped(null)}
           className="flex flex-col items-start leading-none cursor-pointer group shrink-0"
         >
-          <span className="font-pixel font-bold text-lg sm:text-2xl md:text-3xl tracking-tight leading-none" style={{ color: 'var(--main-color)' }}>
+          <span className="font-pixel font-bold text-base sm:text-2xl md:text-3xl tracking-tight leading-none" style={{ color: 'var(--main-color)' }}>
             gitwrapped
           </span>
           <span className="text-[9px] sm:text-[11px] mt-0.5 sm:mt-1 tracking-wider font-medium" style={{ color: 'var(--sub-color)' }}>
@@ -541,7 +541,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+        <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
           {(wrapped || battleMode || orgMode || lbMode) && (
             <button
               onClick={() => {
@@ -550,7 +550,7 @@ export default function App() {
                 setOrgMode(false);
                 setLbMode(false);
               }}
-              className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+              className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
               title="Back to home (Esc)"
             >
               <Home className="w-3.5 h-3.5" />
@@ -564,7 +564,7 @@ export default function App() {
               setOrgMode(false);
               setLbMode(true);
             }}
-            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
             style={lbMode ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
             title="Public Leaderboard"
           >
@@ -578,7 +578,7 @@ export default function App() {
               setLbMode(false);
               setOrgMode(true);
             }}
-            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
             style={orgMode ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
             title="Team / Org Wrapped"
           >
@@ -591,7 +591,7 @@ export default function App() {
               setOrgMode(false);
               setBattleMode(true);
             }}
-            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
             style={battleMode ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
             title="1v1 Code Battle"
           >
@@ -603,7 +603,7 @@ export default function App() {
 
           <button
             onClick={toggleMusic}
-            className="retro-btn p-1.5 rounded-lg text-[11px] flex items-center justify-center cursor-pointer"
+            className="hidden sm:flex retro-btn p-1.5 rounded-lg text-[11px] items-center justify-center cursor-pointer"
             style={musicOn ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
             title="Toggle procedural theme-aware soundtrack"
           >
@@ -620,7 +620,7 @@ export default function App() {
           )}
           <button
             onClick={() => setShowTokenModal(true)}
-            className="retro-btn p-1.5 rounded-lg text-[11px] flex items-center justify-center cursor-pointer relative"
+            className="hidden sm:flex retro-btn p-1.5 rounded-lg text-[11px] items-center justify-center cursor-pointer relative"
             style={token ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
             title={token ? 'GitHub Token set' : 'Optional GitHub Token'}
           >
@@ -628,7 +628,7 @@ export default function App() {
           </button>
           <button
             onClick={openPicker}
-            className="retro-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
             title={`Switch theme: ${savedTheme.name} (T or Ctrl+K)`}
           >
             <Palette className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--main-color)' }} />
