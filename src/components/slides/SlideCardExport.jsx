@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toPng, toBlob } from 'html-to-image';
-import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson, Share2 } from 'lucide-react';
+import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson, Share2, Trophy } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
 import { launchPixelConfetti } from '../../lib/confetti';
@@ -54,6 +54,40 @@ export default function SlideCardExport({ data }) {
   const [saved, setSaved] = useState(false);
   const [copiedMd, setCopiedMd] = useState(false);
   const [copiedImg, setCopiedImg] = useState(false);
+  const [lbStatus, setLbStatus] = useState(''); // '', 'loading', '#rank', or 'error'
+
+  const handleSubmitLeaderboard = async () => {
+    if (data.isDemo) {
+      setLbStatus('real profile only');
+      setTimeout(() => setLbStatus(''), 2500);
+      return;
+    }
+    setLbStatus('loading');
+    try {
+      const res = await fetch('/api/leaderboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: data.username,
+          avatarUrl: data.avatarUrl || '',
+          powerScore: g.powerScore || 0,
+          commits: s.totalCommits || 0,
+          streak: s.longestStreak || 0,
+          tier: g.tier || 'Builder',
+          topLang,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        setLbStatus(json.rank ? `ranked #${json.rank}!` : 'submitted!');
+      } else {
+        setLbStatus('unavailable');
+      }
+    } catch {
+      setLbStatus('unavailable');
+    }
+    setTimeout(() => setLbStatus(''), 4000);
+  };
 
   const handleCopyPng = async () => {
     if (!cardRef.current || typeof ClipboardItem === 'undefined') return;
@@ -767,6 +801,16 @@ export default function SlideCardExport({ data }) {
           title="Opens curated LinkedIn post & copies your card PNG to clipboard"
         >
           linkedin
+        </button>
+        <button
+          onClick={handleSubmitLeaderboard}
+          disabled={lbStatus === 'loading'}
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          style={lbStatus.startsWith('ranked') ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+          title="Opt-in submit your score to the public leaderboard"
+        >
+          <Trophy className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+          {lbStatus === 'loading' ? 'submitting...' : lbStatus || 'submit rank'}
         </button>
         <button
           onClick={() => setShowCardThemes((v) => !v)}

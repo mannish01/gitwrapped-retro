@@ -20,6 +20,7 @@ import {
   Play,
   Pause,
   Star,
+  Trophy,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
@@ -30,6 +31,7 @@ import ShortcutModal from './components/ShortcutModal';
 import WrappedBackdrop from './components/WrappedBackdrop';
 import BattleView from './components/BattleView';
 import OrgView from './components/OrgView';
+import LeaderboardView from './components/LeaderboardView';
 import SlideOverview from './components/slides/SlideOverview';
 import SlideCodeCity from './components/slides/SlideCodeCity';
 import SlideTimeMachine from './components/slides/SlideTimeMachine';
@@ -80,6 +82,7 @@ export default function App() {
   const [wrapped, setWrapped] = useState(null);
   const [battleMode, setBattleMode] = useState(false);
   const [orgMode, setOrgMode] = useState(false);
+  const [lbMode, setLbMode] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -199,6 +202,8 @@ export default function App() {
         const result = await fetchGitHubWrapped(clean, { year, token });
         setWrapped(result);
         setBattleMode(false);
+        setOrgMode(false);
+        setLbMode(false);
         if (resetSlide) setSlideIndex(0);
         if (sfxEnabled) playWarp();
         if (!result.isDemo) {
@@ -525,12 +530,13 @@ export default function App() {
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
-          {(wrapped || battleMode || orgMode) && (
+          {(wrapped || battleMode || orgMode || lbMode) && (
             <button
               onClick={() => {
                 setWrapped(null);
                 setBattleMode(false);
                 setOrgMode(false);
+                setLbMode(false);
               }}
               className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
               title="Back to home (Esc)"
@@ -561,6 +567,21 @@ export default function App() {
             onClick={() => {
               setWrapped(null);
               setBattleMode(false);
+              setOrgMode(false);
+              setLbMode(true);
+            }}
+            className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
+            style={lbMode ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+            title="Public Leaderboard"
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">ranks</span>
+          </button>
+          <button
+            onClick={() => {
+              setWrapped(null);
+              setBattleMode(false);
+              setLbMode(false);
               setOrgMode(true);
             }}
             className="retro-btn px-2.5 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
@@ -628,6 +649,15 @@ export default function App() {
           <BattleView token={token} onBack={() => setBattleMode(false)} />
         ) : orgMode ? (
           <OrgView token={token} onBack={() => setOrgMode(false)} />
+        ) : lbMode ? (
+          <LeaderboardView
+            onBack={() => setLbMode(false)}
+            onSelectUser={(u) => {
+              setLbMode(false);
+              setUsernameInput(u);
+              loadUser(u);
+            }}
+          />
         ) : !wrapped ? (
           <motion.div
             initial={{ opacity: 0, y: 18 }}

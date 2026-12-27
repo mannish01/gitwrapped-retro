@@ -1,6 +1,7 @@
 import { onRequestGet as statsGet } from './functions/api/stats.js';
 import { onRequestGet as orgGet } from './functions/api/org.js';
 import { onRequestPost as aiPost } from './functions/api/ai.js';
+import { onRequestGet as lbGet, onRequestPost as lbPost } from './functions/api/leaderboard.js';
 
 function escapeAttr(str) {
   return String(str || '')
@@ -23,6 +24,12 @@ export default {
     }
     if (url.pathname === '/api/ai' && request.method === 'POST') {
       return aiPost({ request, env, waitUntil });
+    }
+    if (url.pathname === '/api/leaderboard' && request.method === 'GET') {
+      return lbGet({ request, env, waitUntil });
+    }
+    if (url.pathname === '/api/leaderboard' && request.method === 'POST') {
+      return lbPost({ request, env, waitUntil });
     }
 
     const assetRes = await env.ASSETS.fetch(request);
