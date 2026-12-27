@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Palette,
@@ -71,8 +71,30 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState(1); // 1 = forward, -1 = backward
   const [linkCopied, setLinkCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [bootStep, setBootStep] = useState(0);
+  const touchStartRef = useRef(null);
+
+  const BOOT_LINES = [
+    'initializing retro terminal...',
+    'fetching profile & repositories...',
+    'building multi-year timeline...',
+    'assembling 3d contribution skyline...',
+    'ready to unwrap.',
+  ];
+
+  useEffect(() => {
+    if (!loading) {
+      setBootStep(0);
+      return;
+    }
+    const id = setInterval(() => {
+      setBootStep((s) => Math.min(BOOT_LINES.length - 1, s + 1));
+    }, 320);
+    return () => clearInterval(id);
+  }, [loading]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -178,6 +200,7 @@ export default function App() {
   );
 
   const nextSlide = useCallback(() => {
+    setSlideDir(1);
     setSlideIndex((i) => {
       const n = Math.min(SLIDE_LABELS.length - 1, i + 1);
       if (n !== i && sfxEnabled) playSwitch();
@@ -186,12 +209,29 @@ export default function App() {
   }, [sfxEnabled]);
 
   const prevSlide = useCallback(() => {
+    setSlideDir(-1);
     setSlideIndex((i) => {
       const n = Math.max(0, i - 1);
       if (n !== i && sfxEnabled) playSwitch();
       return n;
     });
   }, [sfxEnabled]);
+
+  const handleTouchStart = (e) => {
+    if (e.target?.closest?.('canvas')) return;
+    touchStartRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartRef.current;
+    const dx = endX - touchStartRef.current;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 65) {
+      if (dx < 0) nextSlide();
+      else prevSlide();
+    }
+  };
 
   useEffect(() => {
     if (!wrapped) return;
@@ -458,17 +498,57 @@ export default function App() {
                 </button>
               </div>
 
+              {loading && (
+                <div
+                  className="retro-panel rounded-lg p-3 text-left text-[11px] space-y-1 font-mono"
+                  style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}
+                >
+                  {BOOT_LINES.slice(0, bootStep + 1).map((line, idx) => (
+                    <div key={line} className="flex items-center justify-between gap-2">
+                      <span style={{ color: idx === bootStep ? 'var(--text-color)' : 'var(--sub-color)' }}>
+                        &gt; {line}
+                      </span>
+                      <span style={{ color: idx < bootStep ? 'var(--main-color)' : 'var(--caret-color)' }}>
+                        {idx < bootStep ? '[OK]' : '...'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {error && (
                 <div
-                  className="text-xs flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border"
+                  className="text-xs flex flex-col gap-2 px-3 py-2.5 rounded-lg border text-left"
                   style={{
                     color: 'var(--error-color)',
                     borderColor: 'var(--error-color)',
                     backgroundColor: 'var(--sub-alt-color)',
                   }}
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{error}</span>
+                  <div className="flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError('');
+                        setUsernameInput('demo');
+                        loadUser('demo');
+                      }}
+                      className="retro-btn px-2.5 py-1 rounded text-[10px] cursor-pointer"
+                    >
+                      try demo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowTokenModal(true)}
+                      className="retro-btn px-2.5 py-1 rounded text-[10px] cursor-pointer"
+                    >
+                      add token
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -543,12 +623,23 @@ export default function App() {
               </div>
             )}
 
-            {/* Active Slide */}
-            <div className="w-full min-h-[420px] flex items-center justify-center py-2">
-              <AnimatePresence mode="wait">
-                <div key={`${wrapped.username}-${wrapped.stats?.selectedYear || '365d'}-${slideIndex}`} className="w-full">
+            {/* Active Slide with directional transition + touch swipe */}
+            <div
+              className="w-full min-h-[420px] flex items-center justify-center py-2 overflow-hidden"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`${wrapped.username}-${wrapped.stats?.selectedYear || '365d'}-${slideIndex}`}
+                  initial={{ opacity: 0, x: slideDir * 36 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: slideDir * -36 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full"
+                >
                   {renderSlide()}
-                </div>
+                </motion.div>
               </AnimatePresence>
             </div>
 
