@@ -24,7 +24,7 @@ const TIER_STARS = {
   Mythic: 5,
 };
 
-export default function SlideCardExport({ data }) {
+export default function SlideCardExport({ data, rank = null, onOpenLeaderboard }) {
   const cardRef = useRef(null);
   const { activeTheme: pageTheme } = useTheme();
   const [cardThemeId, setCardThemeId] = useState(null);
@@ -36,40 +36,6 @@ export default function SlideCardExport({ data }) {
   const [saved, setSaved] = useState(false);
   const [reelProgress, setReelProgress] = useState(null);
   const [copiedImg, setCopiedImg] = useState(false);
-  const [lbStatus, setLbStatus] = useState(''); // '', 'loading', '#rank', or 'error'
-
-  const handleSubmitLeaderboard = async () => {
-    if (data.isDemo) {
-      setLbStatus('real profile only');
-      setTimeout(() => setLbStatus(''), 2500);
-      return;
-    }
-    setLbStatus('loading');
-    try {
-      const res = await fetch('/api/leaderboard', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: data.username,
-          avatarUrl: data.avatarUrl || '',
-          powerScore: g.powerScore || 0,
-          commits: s.totalCommits || 0,
-          streak: s.longestStreak || 0,
-          tier: g.tier || 'Builder',
-          topLang,
-        }),
-      });
-      const json = await res.json();
-      if (res.ok && json.ok) {
-        setLbStatus(json.rank ? `ranked #${json.rank}!` : 'submitted!');
-      } else {
-        setLbStatus('unavailable');
-      }
-    } catch {
-      setLbStatus('unavailable');
-    }
-    setTimeout(() => setLbStatus(''), 4000);
-  };
 
   const handleExportReel = async () => {
     if (reelProgress !== null) return;
@@ -694,15 +660,16 @@ export default function SlideCardExport({ data }) {
 
       {/* Primary spotlight CTA */}
       <div className="flex flex-col items-center gap-3 pt-2 w-full">
-        <button
-          onClick={handleSubmitLeaderboard}
-          disabled={lbStatus === 'loading'}
-          className="retro-btn-primary px-6 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 tracking-wide transition-transform active:scale-[0.98]"
-          title="Opt-in submit your score to the public leaderboard"
-        >
-          {lbStatus.startsWith('ranked') ? <Check className="w-4 h-4" /> : <Trophy className="w-4 h-4" />}
-          {lbStatus === 'loading' ? 'submitting...' : lbStatus || 'submit rank to leaderboard'}
-        </button>
+        {onOpenLeaderboard && (
+          <button
+            onClick={onOpenLeaderboard}
+            className="retro-btn-primary px-6 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 cursor-pointer tracking-wide transition-transform active:scale-[0.98]"
+            title="View the global GitWrapped leaderboard"
+          >
+            <Trophy className="w-4 h-4" />
+            {rank ? `ranked #${rank} · view leaderboard` : 'view leaderboard'}
+          </button>
+        )}
 
         {/* Essential card actions */}
         <div className="flex flex-wrap items-center justify-center gap-2">

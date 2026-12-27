@@ -84,6 +84,7 @@ export default function App() {
   const [battlePreset, setBattlePreset] = useState(null);
   const [orgMode, setOrgMode] = useState(false);
   const [lbMode, setLbMode] = useState(false);
+  const [userRank, setUserRank] = useState(null);
   const [musicOn, setMusicOn] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -217,6 +218,32 @@ export default function App() {
             }
             return next;
           });
+
+          // Auto-record real 365d profiles onto the global leaderboard
+          if (!year) {
+            fetch('/api/leaderboard', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                username: result.username,
+                avatarUrl: result.avatarUrl || '',
+                powerScore: result.gamified?.powerScore || 0,
+                commits: result.stats?.totalCommits || 0,
+                streak: result.stats?.longestStreak || 0,
+                tier: result.gamified?.tier || 'Builder',
+                topLang: result.languages?.[0]?.name || 'Code',
+              }),
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((json) => {
+                if (json?.ok && typeof json.rank === 'number') setUserRank(json.rank);
+              })
+              .catch(() => {
+                // silent — never block user experience
+              });
+          }
+        } else {
+          setUserRank(null);
         }
         const url = new URL(window.location.href);
         url.searchParams.set('user', result.username);
@@ -400,7 +427,18 @@ export default function App() {
       case 8:
         return <SlideRoastHype data={wrapped} />;
       case 9:
-        return <SlideCardExport data={wrapped} />;
+        return (
+          <SlideCardExport
+            data={wrapped}
+            rank={userRank}
+            onOpenLeaderboard={() => {
+              setWrapped(null);
+              setBattleMode(false);
+              setOrgMode(false);
+              setLbMode(true);
+            }}
+          />
+        );
       default:
         return <SlideOverview data={wrapped} />;
     }
