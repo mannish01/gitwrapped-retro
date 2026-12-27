@@ -306,12 +306,12 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Seamless Sticky Top Navbar (blurs only on scroll) */}
+      {/* Seamless Sticky Top Navbar (subtle blur only on scroll) */}
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-md' : ''}`}
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-[6px]' : ''}`}
         style={{
           backgroundColor: scrolled
-            ? 'color-mix(in srgb, var(--bg-color) 72%, transparent)'
+            ? 'color-mix(in srgb, var(--bg-color) 45%, transparent)'
             : 'transparent',
         }}
       >
@@ -588,16 +588,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Seamless Sticky Bottom Info Bar (blurs only on scroll) */}
-      <footer
-        className={`sticky bottom-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-md' : ''}`}
-        style={{
-          backgroundColor: scrolled
-            ? 'color-mix(in srgb, var(--bg-color) 72%, transparent)'
-            : 'transparent',
-          color: 'var(--sub-color)',
-        }}
-      >
+      {/* Minimal Footer Info Bar */}
+      <footer className="w-full z-10" style={{ color: 'var(--sub-color)' }}>
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px]">
           <div className="flex items-center gap-3">
             <span>[t] / [ctrl+k] theme</span>
