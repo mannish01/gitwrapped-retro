@@ -1,6 +1,6 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { toPng } from 'html-to-image';
+import { toPng, toBlob } from 'html-to-image';
 import { Download, Palette, Check, CreditCard, Receipt, Shield, FileCode2, Sparkles, Star, Printer, Copy, FileJson, Share2 } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 import { getThemeById } from '../../lib/themes';
@@ -53,6 +53,20 @@ export default function SlideCardExport({ data }) {
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copiedMd, setCopiedMd] = useState(false);
+  const [copiedImg, setCopiedImg] = useState(false);
+
+  const handleCopyPng = async () => {
+    if (!cardRef.current || typeof ClipboardItem === 'undefined') return;
+    try {
+      const blob = await toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true });
+      if (!blob) return;
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      setCopiedImg(true);
+      setTimeout(() => setCopiedImg(false), 2000);
+    } catch (err) {
+      console.error('Copy image failed:', err);
+    }
+  };
 
   const s = data.stats || {};
   const g = data.gamified || {};
@@ -638,6 +652,14 @@ export default function SlideCardExport({ data }) {
         >
           {saved ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
           {exporting ? 'exporting...' : saved ? 'downloaded' : `download ${style}`}
+        </button>
+        <button
+          onClick={handleCopyPng}
+          className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          title="Copy card PNG image directly to clipboard"
+        >
+          {copiedImg ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />}
+          {copiedImg ? 'copied png' : 'copy png'}
         </button>
         <button
           onClick={handleDownloadSvg}

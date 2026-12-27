@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { GitPullRequest, FolderGit2, Star, GitFork, ExternalLink, Clock, MessageSquareCode, Copy, Check, X } from 'lucide-react';
+import { useTheme } from '../../lib/ThemeContext';
 
 export default function SlideDeepDive({ data }) {
+  const { activeTheme } = useTheme();
   const [tab, setTab] = useState('pr'); // 'pr' | 'repo' | 'craft'
   const [prFilter, setPrFilter] = useState('all'); // 'all' | 'merged' | 'open'
   const [selectedRepo, setSelectedRepo] = useState(null);
@@ -282,29 +285,61 @@ export default function SlideDeepDive({ data }) {
             </div>
           </div>
 
-          {/* Language DNA bar */}
+          {/* Language DNA Donut + Legend */}
           {langs.length > 0 && (
-            <div className="retro-panel rounded-xl p-4">
-              <div className="text-[10px] uppercase tracking-widest mb-2.5" style={{ color: 'var(--sub-color)' }}>
-                language dna
+            <div className="retro-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+              <div className="w-28 h-28 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={langs}
+                      dataKey="pct"
+                      nameKey="name"
+                      innerRadius={30}
+                      outerRadius={48}
+                      paddingAngle={2}
+                      stroke="none"
+                    >
+                      {langs.map((l) => (
+                        <Cell key={l.name} fill={l.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: activeTheme.bg,
+                        border: `1px solid ${activeTheme.border}`,
+                        borderRadius: '8px',
+                        fontFamily: 'JetBrains Mono',
+                        fontSize: '11px',
+                        color: activeTheme.text,
+                      }}
+                      formatter={(value, name) => [`${value}%`, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
-              <div className="flex h-3 rounded overflow-hidden gap-0.5 mb-3">
-                {langs.map((l) => (
-                  <div
-                    key={l.name}
-                    style={{ width: `${l.pct}%`, backgroundColor: l.color }}
-                    title={`${l.name}: ${l.pct}%`}
-                  />
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
-                {langs.map((l) => (
-                  <span key={l.name} className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: l.color }} />
-                    <span style={{ color: 'var(--text-color)' }}>{l.name}</span>
-                    <span style={{ color: 'var(--sub-color)' }}>{l.pct}%</span>
-                  </span>
-                ))}
+              <div className="flex-1 w-full">
+                <div className="text-[10px] uppercase tracking-widest mb-2.5" style={{ color: 'var(--sub-color)' }}>
+                  language dna
+                </div>
+                <div className="flex h-2.5 rounded overflow-hidden gap-0.5 mb-3">
+                  {langs.map((l) => (
+                    <div
+                      key={l.name}
+                      style={{ width: `${l.pct}%`, backgroundColor: l.color }}
+                      title={`${l.name}: ${l.pct}%`}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+                  {langs.map((l) => (
+                    <span key={l.name} className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: l.color }} />
+                      <span style={{ color: 'var(--text-color)' }}>{l.name}</span>
+                      <span style={{ color: 'var(--sub-color)' }}>{l.pct}%</span>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           )}

@@ -792,18 +792,30 @@ export default function App() {
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={`${wrapped.username}-${wrapped.stats?.selectedYear || '365d'}-${slideIndex}`}
-                  initial={{ opacity: 0, x: slideDir * 48, scale: 0.96, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, x: slideDir * -48, scale: 0.96, filter: 'blur(6px)' }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full"
-                >
-                  {renderSlide()}
-                </motion.div>
-              </AnimatePresence>
+              {loading ? (
+                <div className="w-full max-w-3xl mx-auto space-y-4 animate-pulse py-6">
+                  <div className="h-8 w-56 mx-auto rounded-lg" style={{ backgroundColor: 'var(--sub-alt-color)' }} />
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="h-24 rounded-2xl" style={{ backgroundColor: 'var(--sub-alt-color)' }} />
+                    <div className="h-24 rounded-2xl" style={{ backgroundColor: 'var(--sub-alt-color)' }} />
+                    <div className="h-24 rounded-2xl" style={{ backgroundColor: 'var(--sub-alt-color)' }} />
+                  </div>
+                  <div className="h-48 w-full rounded-2xl" style={{ backgroundColor: 'var(--sub-alt-color)' }} />
+                </div>
+              ) : (
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${wrapped.username}-${wrapped.stats?.selectedYear || '365d'}-${slideIndex}`}
+                    initial={{ opacity: 0, x: slideDir * 48, scale: 0.96, filter: 'blur(6px)' }}
+                    animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+                    exit={{ opacity: 0, x: slideDir * -48, scale: 0.96, filter: 'blur(6px)' }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full"
+                  >
+                    {renderSlide()}
+                  </motion.div>
+                </AnimatePresence>
+              )}
             </div>
 
             {/* Fixed Side Prev / Next Buttons (Desktop — never shifts with content height) */}
