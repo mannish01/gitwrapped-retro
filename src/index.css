@@ -59,7 +59,7 @@ html,
 body {
   margin: 0;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -68,7 +68,7 @@ body {
   color: var(--text-color);
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   caret-color: var(--caret-color);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .font-pixel {

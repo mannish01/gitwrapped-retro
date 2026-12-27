@@ -492,9 +492,9 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Seamless Sticky Top Navbar (subtle blur only on scroll) */}
+      {/* Fixed Top Navbar (subtle blur only on scroll) */}
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-[6px]' : ''}`}
+        className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${scrolled ? 'backdrop-blur-[6px]' : ''}`}
         style={{
           backgroundColor: scrolled
             ? 'color-mix(in srgb, var(--bg-color) 45%, transparent)'
@@ -626,8 +626,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Top-right floating Star button just below navbar */}
-      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 flex justify-end pt-1 pb-2 z-20">
+      {/* Top-right Star button just below fixed navbar */}
+      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 flex justify-end pt-[62px] sm:pt-[74px] pb-2 z-20">
         <a
           href="https://github.com/mannish01/gitwrapped-retro"
           target="_blank"
