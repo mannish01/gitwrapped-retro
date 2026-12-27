@@ -28,23 +28,13 @@ export default function SlideArchetype({ data }) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-5 text-center"
     >
-      <div
-        className="w-full max-w-2xl rounded-[22px] p-[2px]"
-        style={{
-          background: 'linear-gradient(135deg, var(--main-color), var(--caret-color), transparent 70%)',
-          boxShadow: '0 18px 48px -20px color-mix(in srgb, var(--main-color) 55%, transparent)',
-        }}
-      >
-        <div className="retro-panel rounded-[20px] p-7 sm:p-9 w-full">
+      <div className="retro-panel rounded-2xl p-7 sm:p-9 w-full max-w-2xl" style={{ borderColor: 'var(--main-color)' }}>
           <div className="text-[10px] uppercase tracking-[0.26em] mb-2" style={{ color: 'var(--sub-color)' }}>
             class assigned
           </div>
           <h2
             className="font-pixel text-2xl sm:text-4xl tracking-tight"
-            style={{
-              color: 'var(--main-color)',
-              textShadow: '0 0 28px color-mix(in srgb, var(--main-color) 45%, transparent)',
-            }}
+            style={{ color: 'var(--main-color)' }}
           >
             {g.archetype || 'The Developer'}
           </h2>
@@ -61,16 +51,13 @@ export default function SlideArchetype({ data }) {
 
           {/* Tier Progress Bar */}
           <div className="mt-6">
-            <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 75%, transparent)' }}>
+            <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-color)' }}>
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.max(4, pct)}%` }}
                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
                 className="h-full rounded-full"
-                style={{
-                  background: 'linear-gradient(90deg, var(--main-color), var(--caret-color))',
-                  boxShadow: '0 0 14px color-mix(in srgb, var(--main-color) 55%, transparent)',
-                }}
+                style={{ backgroundColor: 'var(--main-color)' }}
               />
             </div>
             <div className="grid grid-cols-7 gap-1 mt-2 text-[9px] sm:text-[10px]">
@@ -88,7 +75,6 @@ export default function SlideArchetype({ data }) {
               })}
             </div>
           </div>
-        </div>
       </div>
 
       <p className="text-[11px] max-w-lg" style={{ color: 'var(--sub-color)' }}>

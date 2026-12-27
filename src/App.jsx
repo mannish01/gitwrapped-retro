@@ -771,21 +771,19 @@ export default function App() {
               </div>
             )}
 
-            {/* Chapter Pill Stamp */}
+            {/* Clean Chapter Label */}
             <motion.div
               key={`chap-${slideIndex}`}
-              initial={{ opacity: 0, y: -8, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border text-[10px] uppercase tracking-[0.26em] font-bold backdrop-blur-md"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] uppercase tracking-[0.24em] font-bold"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--sub-alt-color) 55%, transparent)',
-                borderColor: 'color-mix(in srgb, var(--main-color) 45%, transparent)',
+                backgroundColor: 'var(--sub-alt-color)',
+                borderColor: 'var(--border-color)',
                 color: 'var(--main-color)',
-                boxShadow: '0 0 22px -6px color-mix(in srgb, var(--main-color) 55%, transparent)',
               }}
             >
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--main-color)' }} />
-              chapter {String(slideIndex + 1).padStart(2, '0')} / {SLIDE_LABELS.length} · {SLIDE_LABELS[slideIndex]}
+              {String(slideIndex + 1).padStart(2, '0')} / {SLIDE_LABELS.length} · {SLIDE_LABELS[slideIndex]}
             </motion.div>
 
             {/* Active Slide with cinematic blur-scale directional transition + touch swipe */}

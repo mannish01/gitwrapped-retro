@@ -96,7 +96,7 @@ export default function SlideDeepDive({ data }) {
                 {pr.mergeRate ?? 0}%
               </div>
               <div className="h-1 rounded-full overflow-hidden mt-2" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-color) 70%, transparent)' }}>
-                <div className="h-full rounded-full" style={{ width: `${Math.max(8, pr.mergeRate ?? 0)}%`, backgroundColor: 'var(--main-color)', boxShadow: '0 0 8px color-mix(in srgb, var(--main-color) 60%, transparent)' }} />
+                <div className="h-full rounded-full" style={{ width: `${Math.max(8, pr.mergeRate ?? 0)}%`, backgroundColor: 'var(--main-color)' }} />
               </div>
             </div>
 

@@ -65,10 +65,9 @@ export default function SlideOverview({ data }) {
           <motion.div
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="p-[3px] rounded-full"
+            className="p-[2px] rounded-full"
             style={{
-              background: 'linear-gradient(135deg, var(--main-color), var(--caret-color))',
-              boxShadow: '0 0 38px -8px color-mix(in srgb, var(--main-color) 65%, transparent)',
+              backgroundColor: 'var(--main-color)',
             }}
           >
             <img
@@ -99,7 +98,6 @@ export default function SlideOverview({ data }) {
           className="font-pixel text-5xl sm:text-7xl leading-none tracking-tight"
           style={{
             color: 'var(--main-color)',
-            textShadow: '0 0 42px color-mix(in srgb, var(--main-color) 55%, transparent)',
           }}
         >
           <Counter value={s.totalCommits || 0} />
@@ -154,7 +152,6 @@ export default function SlideOverview({ data }) {
                   className="h-full rounded-full"
                   style={{
                     backgroundColor: m.tint,
-                    boxShadow: `0 0 8px color-mix(in srgb, ${m.tint} 65%, transparent)`,
                   }}
                 />
               </div>
@@ -211,7 +208,7 @@ export default function SlideOverview({ data }) {
                       : 'color-mix(in srgb, var(--border-color) 70%, transparent)',
                     color: isCorrect ? 'var(--main-color)' : isWrong ? 'var(--error-color)' : 'var(--text-color)',
                     opacity: isDim ? 0.45 : 1,
-                    boxShadow: isCorrect ? '0 0 18px -6px color-mix(in srgb, var(--main-color) 60%, transparent)' : 'none',
+                    boxShadow: 'none',
                   }}
                 >
                   <span className="inline-flex items-center gap-2.5 truncate">

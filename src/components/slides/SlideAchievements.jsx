@@ -26,8 +26,7 @@ export default function SlideAchievements({ data }) {
             className="retro-panel rounded-2xl p-4 flex flex-col gap-2 transition-transform hover:-translate-y-0.5"
             style={{
               opacity: a.unlocked ? 1 : 0.4,
-              borderColor: a.unlocked ? 'color-mix(in srgb, var(--main-color) 65%, transparent)' : 'color-mix(in srgb, var(--border-color) 55%, transparent)',
-              boxShadow: a.unlocked ? '0 10px 28px -16px color-mix(in srgb, var(--main-color) 45%, transparent)' : 'none',
+              borderColor: a.unlocked ? 'var(--main-color)' : 'color-mix(in srgb, var(--border-color) 65%, transparent)',
             }}
           >
             <div className="flex items-center justify-between">
