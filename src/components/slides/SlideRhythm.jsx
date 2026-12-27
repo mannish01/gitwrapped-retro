@@ -34,7 +34,10 @@ export default function SlideRhythm({ data }) {
       </h2>
 
       {/* Retro 52-week Heatmap with Pointer-Following Custom Tooltip */}
-      <div className="relative retro-panel rounded-xl p-4 w-full overflow-x-auto custom-scrollbar">
+      <div
+        data-no-swipe="true"
+        className="relative retro-panel rounded-xl p-4 w-full overflow-x-auto custom-scrollbar"
+      >
         <div
           className="inline-flex gap-[3px] min-w-max mx-auto"
           onMouseMove={(e) => setPointer({ x: e.clientX, y: e.clientY })}

@@ -290,7 +290,7 @@ export default function App() {
   }, [sfxEnabled]);
 
   const handleTouchStart = (e) => {
-    if (e.target?.closest?.('canvas')) return;
+    if (e.target?.closest?.('canvas, [data-no-swipe], .overflow-x-auto')) return;
     touchStartRef.current = e.touches[0]?.clientX ?? null;
   };
 
