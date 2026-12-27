@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, RotateCw, Play, Pause, Sparkles } from 'lucide-react';
+import { Play, Pause, Sparkles, Compass, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
-import { playSwitch } from '../../lib/sfx';
 
 function hexToRgb(hex) {
   if (!hex || typeof hex !== 'string') return { r: 226, g: 183, b: 20 };
@@ -27,22 +26,40 @@ function rgb({ r, g, b }, a = 1) {
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DEFAULT_YAW = -0.62;
+const DEFAULT_PITCH = 0.52;
+const DEFAULT_ZOOM = 1;
 
 export default function SlideCodeCity({ data }) {
-  const { activeTheme, sfxEnabled } = useTheme();
+  const { activeTheme } = useTheme();
   const canvasRef = useRef(null);
   const hitTargetsRef = useRef([]);
 
-  const [rotation, setRotation] = useState(0);
+  // Camera state stored in ref for silky 60fps dragging without React re-renders
+  const camRef = useRef({
+    yaw: DEFAULT_YAW,
+    pitch: DEFAULT_PITCH,
+    zoom: DEFAULT_ZOOM,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+  });
+
   const [animateWave, setAnimateWave] = useState(true);
+  const [autoOrbit, setAutoOrbit] = useState(false);
   const [beacon, setBeacon] = useState(true);
   const [hovered, setHovered] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [displayAngles, setDisplayAngles] = useState({
+    yaw: Math.round((DEFAULT_YAW * 180) / Math.PI),
+    pitch: Math.round((DEFAULT_PITCH * 180) / Math.PI),
+  });
 
   const { grid, weeks, maxCount, peakDay, total } = useMemo(() => {
     const days = data.calendar || [];
     const cols = [];
     for (let i = 0; i < days.length; i += 7) cols.push(days.slice(i, i + 7));
-    const trimmed = cols.slice(Math.max(0, cols.length - 53));
+    const trimmed = cols.slice(Math.max(0, cols.length - 44));
 
     let max = 1;
     let peak = null;
@@ -75,13 +92,31 @@ export default function SlideCodeCity({ data }) {
 
     let rafId;
     const startTime = performance.now();
+    let lastHudSync = 0;
 
     const draw = (now) => {
       const elapsed = (now - startTime) / 1000;
+      const cam = camRef.current;
+
+      if (autoOrbit && !cam.dragging) {
+        cam.yaw += 0.0045;
+      }
+
+      if (now - lastHudSync > 120) {
+        lastHudSync = now;
+        const normYaw = ((((cam.yaw * 180) / Math.PI) % 360) + 360) % 360;
+        setDisplayAngles({
+          yaw: Math.round(normYaw),
+          pitch: Math.round((cam.pitch * 180) / Math.PI),
+        });
+      }
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
+      if (!rect.width || !rect.height) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
       if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
@@ -92,146 +127,193 @@ export default function SlideCodeCity({ data }) {
       const H = rect.height;
       ctx.clearRect(0, 0, W, H);
 
-      const isRot = rotation % 2 === 1;
-      const cols = isRot ? 7 : weeks;
-      const rows = isRot ? weeks : 7;
-      const span = cols + rows;
-      const tileW = Math.min((W * 0.9) / (span * 0.55), 18);
-      const tileH = tileW * 0.52;
-      const maxTowerH = Math.min(H * 0.5, 145);
+      const cosY = Math.cos(cam.yaw);
+      const sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch);
+      const sinP = Math.sin(cam.pitch);
 
-      const cx = (cols - 1) / 2;
-      const cy = (rows - 1) / 2;
-      const originX = W * 0.5;
-      const originY = H * 0.69 - (rows - cols) * tileH * 0.11;
+      const scale = Math.min(W / (weeks + 12), H / 16) * 0.92 * cam.zoom;
+      const centerX = W * 0.5;
+      const centerY = H * 0.58;
 
-      const project = (x, y) => ({
-        sx: originX + (x - cx - (y - cy)) * tileW * 0.55,
-        sy: originY + (x - cx + (y - cy)) * tileH * 0.55,
-      });
+      const halfW = (weeks - 1) / 2;
+      const halfD = 3;
 
-      // Baseplate
-      const p0 = project(-0.6, -0.6);
-      const p1 = project(cols - 0.4, -0.6);
-      const p2 = project(cols - 0.4, rows - 0.4);
-      const p3 = project(-0.6, rows - 0.4);
+      // Project a 3D point (x, y-up, z) -> screen (sx, sy, depth)
+      const project = (x, y, z) => {
+        const rx = x * cosY - z * sinY;
+        const rz = x * sinY + z * cosY;
+        const ry = y * cosP - rz * sinP;
+        const depth = y * sinP + rz * cosP;
+        return {
+          sx: centerX + rx * scale,
+          sy: centerY - ry * scale,
+          depth,
+        };
+      };
+
+      // Draw baseplate
+      const bPad = 0.7;
+      const bp = [
+        project(-halfW - bPad, 0, -halfD - bPad),
+        project(halfW + bPad, 0, -halfD - bPad),
+        project(halfW + bPad, 0, halfD + bPad),
+        project(-halfW - bPad, 0, halfD + bPad),
+      ];
       ctx.beginPath();
-      ctx.moveTo(p0.sx, p0.sy + 4);
-      ctx.lineTo(p1.sx, p1.sy + 4);
-      ctx.lineTo(p2.sx, p2.sy + 4);
-      ctx.lineTo(p3.sx, p3.sy + 4);
+      ctx.moveTo(bp[0].sx, bp[0].sy);
+      for (let i = 1; i < 4; i++) ctx.lineTo(bp[i].sx, bp[i].sy);
       ctx.closePath();
       ctx.fillStyle = rgb(subAltRgb, 0.92);
       ctx.fill();
-      ctx.strokeStyle = rgb(subRgb, 0.45);
+      ctx.strokeStyle = rgb(subRgb, 0.48);
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      const mapped = grid.map((cell) => {
-        let gx = cell.w;
-        let gy = cell.d;
-        if (rotation === 1) {
-          gx = 6 - cell.d;
-          gy = cell.w;
-        } else if (rotation === 2) {
-          gx = weeks - 1 - cell.w;
-          gy = 6 - cell.d;
-        } else if (rotation === 3) {
-          gx = cell.d;
-          gy = weeks - 1 - cell.w;
-        }
-        return { ...cell, gx, gy, depth: gx + gy };
+      // Build sortable towers
+      const towers = grid.map((cell) => {
+        const x = cell.w - halfW;
+        const z = cell.d - halfD;
+        const centerProj = project(x, 0, z);
+        return { ...cell, x, z, depth: centerProj.depth };
       });
-      mapped.sort((a, b) => a.depth - b.depth || a.gx - b.gx);
+      // Painter's algorithm: draw farthest (smallest depth) first
+      towers.sort((a, b) => a.depth - b.depth);
 
+      const hw = 0.42;
       const hits = [];
-      mapped.forEach((cell) => {
-        const { sx, sy } = project(cell.gx, cell.gy);
+
+      const drawFace = (pts, color) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].sx, pts[0].sy);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+        ctx.closePath();
+        ctx.fillStyle = rgb(color);
+        ctx.fill();
+      };
+
+      // Signed area check for backface culling (only draw visible outward faces)
+      const isFront = (a, b, c) => (b.sx - a.sx) * (c.sy - a.sy) - (b.sy - a.sy) * (c.sx - a.sx) > 0;
+
+      towers.forEach((cell) => {
         const norm = cell.count > 0 ? Math.pow(cell.count / maxCount, 0.72) : 0;
-        const wave = Math.sin(elapsed * 2.2 - cell.w * 0.25 + cell.d * 0.4) * 0.5 + 0.5;
-        const baseH = cell.count === 0 ? 2 : 5 + norm * maxTowerH;
-        const towerH = animateWave && cell.count > 0 ? baseH + wave * 4 * norm : baseH;
+        const wave = Math.sin(elapsed * 2.2 - cell.w * 0.28 + cell.d * 0.45) * 0.5 + 0.5;
+        const baseH = cell.count === 0 ? 0.14 : 0.4 + norm * 8.5;
+        const h = animateWave && cell.count > 0 ? baseH + wave * 0.32 * norm : baseH;
+
         const isPeak = peakDay && cell.date === peakDay.date && cell.count > 0;
         const isHover = hovered && hovered.date === cell.date;
 
-        const hw = tileW * 0.48;
-        const hh = tileH * 0.48;
-
         let topC;
-        let leftC;
-        let rightC;
+        let sideA;
+        let sideB;
         if (cell.count === 0) {
           topC = mixRgb(bgRgb, subRgb, 0.28);
-          leftC = mixRgb(bgRgb, subRgb, 0.16);
-          rightC = mixRgb(bgRgb, subRgb, 0.22);
+          sideA = mixRgb(bgRgb, subRgb, 0.17);
+          sideB = mixRgb(bgRgb, subRgb, 0.22);
         } else if (isHover || (beacon && isPeak)) {
-          topC = mixRgb(caretRgb, { r: 255, g: 255, b: 255 }, 0.25);
-          leftC = mixRgb(caretRgb, bgRgb, 0.24);
-          rightC = mixRgb(caretRgb, bgRgb, 0.42);
+          topC = mixRgb(caretRgb, { r: 255, g: 255, b: 255 }, 0.24);
+          sideA = mixRgb(caretRgb, bgRgb, 0.22);
+          sideB = mixRgb(caretRgb, bgRgb, 0.4);
         } else {
           const base = mixRgb(subRgb, mainRgb, 0.25 + norm * 0.75);
-          topC = mixRgb(base, { r: 255, g: 255, b: 255 }, 0.18 * norm);
-          leftC = mixRgb(base, bgRgb, 0.26);
-          rightC = mixRgb(base, bgRgb, 0.46);
+          topC = mixRgb(base, { r: 255, g: 255, b: 255 }, 0.2 * norm);
+          sideA = mixRgb(base, bgRgb, 0.26);
+          sideB = mixRgb(base, bgRgb, 0.46);
         }
 
-        // Top
-        ctx.beginPath();
-        ctx.moveTo(sx, sy - towerH - hh);
-        ctx.lineTo(sx + hw, sy - towerH);
-        ctx.lineTo(sx, sy - towerH + hh);
-        ctx.lineTo(sx - hw, sy - towerH);
-        ctx.closePath();
-        ctx.fillStyle = rgb(topC);
-        ctx.fill();
+        const x0 = cell.x - hw;
+        const x1 = cell.x + hw;
+        const z0 = cell.z - hw;
+        const z1 = cell.z + hw;
 
-        // Left
-        ctx.beginPath();
-        ctx.moveTo(sx - hw, sy - towerH);
-        ctx.lineTo(sx, sy - towerH + hh);
-        ctx.lineTo(sx, sy + hh);
-        ctx.lineTo(sx - hw, sy);
-        ctx.closePath();
-        ctx.fillStyle = rgb(leftC);
-        ctx.fill();
+        const b0 = project(x0, 0, z0);
+        const b1 = project(x1, 0, z0);
+        const b2 = project(x1, 0, z1);
+        const b3 = project(x0, 0, z1);
 
-        // Right
-        ctx.beginPath();
-        ctx.moveTo(sx + hw, sy - towerH);
-        ctx.lineTo(sx, sy - towerH + hh);
-        ctx.lineTo(sx, sy + hh);
-        ctx.lineTo(sx + hw, sy);
-        ctx.closePath();
-        ctx.fillStyle = rgb(rightC);
-        ctx.fill();
+        const t0 = project(x0, h, z0);
+        const t1 = project(x1, h, z0);
+        const t2 = project(x1, h, z1);
+        const t3 = project(x0, h, z1);
 
+        // 4 side faces — draw whichever face the camera sees
+        const fFront = [t3, t2, b2, b3];
+        const fBack = [t1, t0, b0, b1];
+        const fRight = [t2, t1, b1, b2];
+        const fLeft = [t0, t3, b3, b0];
+
+        if (isFront(fFront[0], fFront[1], fFront[2])) drawFace(fFront, sideA);
+        if (isFront(fBack[0], fBack[1], fBack[2])) drawFace(fBack, sideA);
+        if (isFront(fRight[0], fRight[1], fRight[2])) drawFace(fRight, sideB);
+        if (isFront(fLeft[0], fLeft[1], fLeft[2])) drawFace(fLeft, sideB);
+
+        // Top face
+        drawFace([t0, t1, t2, t3], topC);
+
+        // Peak beacon beam
         if (beacon && isPeak) {
           const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4);
+          const tip = project(cell.x, h + 2.2 + pulse * 0.6, cell.z);
+          const baseTop = project(cell.x, h, cell.z);
           ctx.beginPath();
-          ctx.moveTo(sx, sy - towerH - hh);
-          ctx.lineTo(sx, sy - towerH - hh - 26 - pulse * 9);
-          ctx.strokeStyle = rgb(caretRgb, 0.7);
+          ctx.moveTo(baseTop.sx, baseTop.sy);
+          ctx.lineTo(tip.sx, tip.sy);
+          ctx.strokeStyle = rgb(caretRgb, 0.78);
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(sx, sy - towerH - hh - 28 - pulse * 9, 2.5 + pulse * 1.2, 0, Math.PI * 2);
-          ctx.fillStyle = rgb(caretRgb, 0.95);
+          ctx.arc(tip.sx, tip.sy, 2.5 + pulse * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = rgb(caretRgb, 0.98);
           ctx.fill();
         }
 
-        hits.push({ ...cell, sx, topY: sy - towerH - hh, bottomY: sy + hh, hw: Math.max(hw, 5) });
+        const minX = Math.min(t0.sx, t1.sx, t2.sx, t3.sx, b0.sx, b1.sx, b2.sx, b3.sx);
+        const maxX = Math.max(t0.sx, t1.sx, t2.sx, t3.sx, b0.sx, b1.sx, b2.sx, b3.sx);
+        const minY = Math.min(t0.sy, t1.sy, t2.sy, t3.sy);
+        const maxY = Math.max(b0.sy, b1.sy, b2.sy, b3.sy);
+
+        hits.push({
+          date: cell.date,
+          count: cell.count,
+          weekday: cell.weekday,
+          minX,
+          maxX,
+          minY,
+          maxY,
+        });
       });
 
       hitTargetsRef.current = hits;
-      if (animateWave || beacon) rafId = requestAnimationFrame(draw);
+      rafId = requestAnimationFrame(draw);
     };
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [grid, weeks, maxCount, peakDay, rotation, animateWave, beacon, hovered, activeTheme]);
+  }, [grid, weeks, maxCount, peakDay, animateWave, autoOrbit, beacon, hovered, activeTheme]);
 
-  const handleMove = (e) => {
+  const handlePointerDown = (e) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    camRef.current.dragging = true;
+    camRef.current.lastX = e.clientX;
+    camRef.current.lastY = e.clientY;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e) => {
+    const cam = camRef.current;
+    if (cam.dragging) {
+      const dx = e.clientX - cam.lastX;
+      const dy = e.clientY - cam.lastY;
+      cam.lastX = e.clientX;
+      cam.lastY = e.clientY;
+      cam.yaw += dx * 0.0085;
+      cam.pitch = Math.max(0.18, Math.min(1.22, cam.pitch + dy * 0.0065));
+      setHovered(null);
+      return;
+    }
+
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const mx = e.clientX - rect.left;
@@ -240,12 +322,33 @@ export default function SlideCodeCity({ data }) {
     let found = null;
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
-      if (Math.abs(mx - t.sx) <= t.hw && my >= t.topY - 6 && my <= t.bottomY + 2) {
+      if (mx >= t.minX && mx <= t.maxX && my >= t.minY && my <= t.maxY) {
         found = t;
         break;
       }
     }
     setHovered(found);
+  };
+
+  const handlePointerUp = () => {
+    camRef.current.dragging = false;
+    setIsDragging(false);
+  };
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.08 : 0.08;
+    camRef.current.zoom = Math.max(0.55, Math.min(1.9, camRef.current.zoom + delta));
+  };
+
+  const resetCamera = () => {
+    camRef.current.yaw = DEFAULT_YAW;
+    camRef.current.pitch = DEFAULT_PITCH;
+    camRef.current.zoom = DEFAULT_ZOOM;
+  };
+
+  const zoomBy = (delta) => {
+    camRef.current.zoom = Math.max(0.55, Math.min(1.9, camRef.current.zoom + delta));
   };
 
   return (
@@ -255,24 +358,31 @@ export default function SlideCodeCity({ data }) {
       className="w-full max-w-4xl mx-auto flex flex-col items-center gap-3 text-center"
     >
       <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color: 'var(--main-color)' }}>
-        02 // contribution skyline
+        02 // interactive 3d skyline
       </p>
       <h2 className="text-2xl sm:text-4xl font-bold tracking-tight" style={{ color: 'var(--text-color)' }}>
-        Your Year as a <span style={{ color: 'var(--main-color)' }}>3D Code City</span>
+        Drag to Explore Your <span style={{ color: 'var(--main-color)' }}>Code City</span>
       </h2>
       <p className="text-xs max-w-lg" style={{ color: 'var(--sub-color)' }}>
-        each tower is one day of commits. hover any building to inspect, or press <span style={{ color: 'var(--text-color)' }}>[t]</span> to repaint the skyline live.
+        click &amp; drag freely to orbit 360° and tilt · scroll to zoom · hover any tower to inspect
       </p>
 
       <div
-        className="relative w-full retro-panel rounded-xl overflow-hidden mt-1"
-        style={{ height: 'clamp(290px, 47vh, 420px)' }}
+        className="relative w-full retro-panel rounded-xl overflow-hidden mt-1 select-none touch-none"
+        style={{ height: 'clamp(310px, 49vh, 440px)' }}
       >
         <canvas
           ref={canvasRef}
-          onMouseMove={handleMove}
-          onMouseLeave={() => setHovered(null)}
-          className="w-full h-full block cursor-crosshair"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={() => {
+            handlePointerUp();
+            setHovered(null);
+          }}
+          onWheel={handleWheel}
+          className={`w-full h-full block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         />
 
         {/* HUD left */}
@@ -284,7 +394,8 @@ export default function SlideCodeCity({ data }) {
             total: <span style={{ color: 'var(--text-color)' }}>{total.toLocaleString()}</span> commits
           </div>
           <div>
-            angle: <span style={{ color: 'var(--main-color)' }}>{rotation * 90}°</span> iso
+            yaw <span style={{ color: 'var(--main-color)' }}>{displayAngles.yaw}°</span> · tilt{' '}
+            <span style={{ color: 'var(--caret-color)' }}>{displayAngles.pitch}°</span>
           </div>
         </div>
 
@@ -314,24 +425,14 @@ export default function SlideCodeCity({ data }) {
         ) : null}
 
         {/* Controls */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 flex-wrap justify-center">
           <button
-            onClick={() => {
-              setRotation((r) => (r + 3) % 4);
-              if (sfxEnabled) playSwitch();
-            }}
+            onClick={() => setAutoOrbit((o) => !o)}
             className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+            style={autoOrbit ? { borderColor: 'var(--main-color)', color: 'var(--main-color)' } : undefined}
+            title="Auto-orbit camera"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> -90°
-          </button>
-          <button
-            onClick={() => {
-              setRotation((r) => (r + 1) % 4);
-              if (sfxEnabled) playSwitch();
-            }}
-            className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
-          >
-            <RotateCw className="w-3.5 h-3.5" /> +90°
+            <Compass className="w-3.5 h-3.5" /> orbit
           </button>
           <button
             onClick={() => setAnimateWave((w) => !w)}
@@ -346,6 +447,27 @@ export default function SlideCodeCity({ data }) {
             style={beacon ? { borderColor: 'var(--caret-color)', color: 'var(--caret-color)' } : undefined}
           >
             <Sparkles className="w-3.5 h-3.5" /> beacon
+          </button>
+          <button
+            onClick={() => zoomBy(0.18)}
+            className="retro-btn px-2 py-1 rounded text-[11px] cursor-pointer"
+            title="Zoom in"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => zoomBy(-0.18)}
+            className="retro-btn px-2 py-1 rounded text-[11px] cursor-pointer"
+            title="Zoom out"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={resetCamera}
+            className="retro-btn px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+            title="Reset camera angle"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> reset
           </button>
         </div>
       </div>
