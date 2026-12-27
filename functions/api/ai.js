@@ -17,8 +17,8 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    const useOpenRouter = !!env.OPENROUTER_API_KEY;
-    const useGroq = !useOpenRouter && !!env.GROQ_API_KEY;
+    const useGroq = !!env.GROQ_API_KEY;
+    const useOpenRouter = !useGroq && !!env.OPENROUTER_API_KEY;
 
     if (!useOpenRouter && !useGroq) {
       return new Response(
