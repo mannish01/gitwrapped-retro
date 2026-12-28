@@ -21,6 +21,7 @@ import {
   Pause,
   Star,
   Trophy,
+  Grid3X3,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
@@ -32,12 +33,12 @@ import WrappedBackdrop from './components/WrappedBackdrop';
 import BattleView from './components/BattleView';
 import OrgView from './components/OrgView';
 import LeaderboardView from './components/LeaderboardView';
+import HeatmapView from './components/HeatmapView';
 import SlideOverview from './components/slides/SlideOverview';
 import SlideCodeCity from './components/slides/SlideCodeCity';
 import SlideTimeMachine from './components/slides/SlideTimeMachine';
 import SlideDeepDive from './components/slides/SlideDeepDive';
 import SlideRhythm from './components/slides/SlideRhythm';
-import SlideHeatmapWall from './components/slides/SlideHeatmapWall';
 import SlideArchetype from './components/slides/SlideArchetype';
 import SlideAchievements from './components/slides/SlideAchievements';
 import SlideArcade from './components/slides/SlideArcade';
@@ -50,7 +51,6 @@ const SLIDE_LABELS = [
   'time machine',
   'pr & repos',
   'rhythm',
-  'all years',
   'archetype',
   'trophies',
   'arcade',
@@ -86,6 +86,8 @@ export default function App() {
   const [battlePreset, setBattlePreset] = useState(null);
   const [orgMode, setOrgMode] = useState(false);
   const [lbMode, setLbMode] = useState(false);
+  const [heatmapMode, setHeatmapMode] = useState(false);
+  const [heatmapPreset, setHeatmapPreset] = useState('');
   const [userRank, setUserRank] = useState(null);
   const [musicOn, setMusicOn] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
@@ -166,10 +168,12 @@ export default function App() {
       document.title = `1v1 battle — gitwrapped`;
     } else if (orgMode) {
       document.title = `org wrapped — gitwrapped`;
+    } else if (heatmapMode) {
+      document.title = `all years heatmap — gitwrapped`;
     } else {
       document.title = `gitwrapped — by @mannish01`;
     }
-  }, [wrapped, battleMode, orgMode]);
+  }, [wrapped, battleMode, orgMode, heatmapMode]);
 
   // Sync procedural synth vibe whenever active theme changes
   useEffect(() => {
@@ -208,6 +212,7 @@ export default function App() {
         setBattleMode(false);
         setOrgMode(false);
         setLbMode(false);
+        setHeatmapMode(false);
         if (resetSlide) setSlideIndex(0);
         if (sfxEnabled) playWarp();
         if (!result.isDemo) {
@@ -281,6 +286,7 @@ export default function App() {
     const urlUser = params.get('user');
     const urlYear = params.get('year');
     const urlBattle = params.get('battle');
+    const urlHeatmap = params.get('heatmap');
     let hasSavedTheme = false;
     try {
       hasSavedTheme = !!localStorage.getItem('gw_retro_theme');
@@ -288,6 +294,11 @@ export default function App() {
       // ignore
     }
     if (urlTheme && !hasSavedTheme) selectTheme(urlTheme);
+    if (urlHeatmap) {
+      setHeatmapPreset(urlHeatmap.trim());
+      setHeatmapMode(true);
+      return;
+    }
     if (urlBattle) {
       const [u1, u2] = urlBattle.split(',').map((v) => v.trim()).filter(Boolean);
       if (u1 && u2) {
@@ -422,8 +433,6 @@ export default function App() {
       case 4:
         return <SlideRhythm data={wrapped} />;
       case 5:
-        return <SlideHeatmapWall data={wrapped} />;
-      case 6:
         return (
           <SlideArchetype
             data={wrapped}
@@ -432,17 +441,18 @@ export default function App() {
               setWrapped(null);
               setOrgMode(false);
               setLbMode(false);
+              setHeatmapMode(false);
               setBattleMode(true);
             }}
           />
         );
-      case 7:
+      case 6:
         return <SlideAchievements data={wrapped} />;
-      case 8:
+      case 7:
         return <SlideArcade data={wrapped} />;
-      case 9:
+      case 8:
         return <SlideRoastHype data={wrapped} />;
-      case 10:
+      case 9:
         return (
           <SlideCardExport
             data={wrapped}
@@ -451,6 +461,7 @@ export default function App() {
               setWrapped(null);
               setBattleMode(false);
               setOrgMode(false);
+              setHeatmapMode(false);
               setLbMode(true);
             }}
           />
@@ -596,13 +607,15 @@ export default function App() {
         )}
 
         <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
-          {(wrapped || battleMode || orgMode || lbMode) && (
+          {(wrapped || battleMode || orgMode || lbMode || heatmapMode) && (
             <button
               onClick={() => {
                 setWrapped(null);
                 setBattleMode(false);
                 setOrgMode(false);
                 setLbMode(false);
+                setHeatmapMode(false);
+                setHeatmapPreset('');
               }}
               className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
               title="Back to home (Esc)"
@@ -616,6 +629,7 @@ export default function App() {
               setWrapped(null);
               setBattleMode(false);
               setOrgMode(false);
+              setHeatmapMode(false);
               setLbMode(true);
             }}
             className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
@@ -630,6 +644,7 @@ export default function App() {
               setWrapped(null);
               setBattleMode(false);
               setLbMode(false);
+              setHeatmapMode(false);
               setOrgMode(true);
             }}
             className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
@@ -643,6 +658,7 @@ export default function App() {
             onClick={() => {
               setWrapped(null);
               setOrgMode(false);
+              setHeatmapMode(false);
               setBattleMode(true);
             }}
             className="retro-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer"
@@ -727,6 +743,14 @@ export default function App() {
           />
         ) : orgMode ? (
           <OrgView token={token} onBack={() => setOrgMode(false)} />
+        ) : heatmapMode ? (
+          <HeatmapView
+            initialUser={heatmapPreset}
+            onBack={() => {
+              setHeatmapMode(false);
+              setHeatmapPreset('');
+            }}
+          />
         ) : lbMode ? (
           <LeaderboardView
             onBack={() => setLbMode(false)}
@@ -869,6 +893,14 @@ export default function App() {
                 >
                   <Building2 className="w-3.5 h-3.5" style={{ color: 'var(--sub-color)' }} />
                   org wrapped
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHeatmapMode(true)}
+                  className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Grid3X3 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+                  heatmaps
                 </button>
               </div>
 
