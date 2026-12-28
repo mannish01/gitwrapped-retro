@@ -11,12 +11,12 @@ const USERNAME_RE = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 // Isolate-level fallback if KV isn't bound yet
 let memoryBoard = [];
 
-function json(body, status = 200) {
+function json(body, status = 200, cacheControl = 'no-store') {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
+      'Cache-Control': cacheControl,
     },
   });
 }
@@ -53,10 +53,14 @@ async function writeBoard(env, entries) {
 export async function onRequestGet({ env }) {
   try {
     const entries = await readBoard(env);
-    return json({
-      entries,
-      persistent: !!env.LEADERBOARD_KV,
-    });
+    return json(
+      {
+        entries,
+        persistent: !!env.LEADERBOARD_KV,
+      },
+      200,
+      'public, max-age=30, stale-while-revalidate=60'
+    );
   } catch (err) {
     return json({ error: err.message || 'Failed to read leaderboard' }, 500);
   }

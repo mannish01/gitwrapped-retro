@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://gitwrapped-retro.mannish01.workers.dev/sitemap.xml
