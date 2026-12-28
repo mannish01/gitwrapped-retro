@@ -330,49 +330,58 @@ export default function SlideHeatmapWall({ data }) {
         ) : (
           <div className="w-full flex flex-col gap-5">
             {yearBlocks.map((block) => (
-              <div key={block.year} className="space-y-1.5 w-full">
-                <div className="flex items-baseline justify-between px-0.5">
-                  <span className="font-pixel text-xs sm:text-sm" style={{ color: 'var(--main-color)' }}>
-                    {block.year}
-                  </span>
-                  <span className="text-[11px] tabular-nums" style={{ color: 'var(--sub-color)' }}>
+              <div key={block.year} className="flex items-center gap-2.5 sm:gap-3.5 w-full">
+                {/* Rotated vertical year label on the left */}
+                <span
+                  className="font-pixel text-[11px] sm:text-xs font-bold tracking-[0.18em] shrink-0 select-none leading-none"
+                  style={{
+                    color: 'var(--main-color)',
+                    writingMode: 'vertical-rl',
+                    transform: 'rotate(180deg)',
+                  }}
+                >
+                  {block.year}
+                </span>
+
+                {/* Heatmap grid + subtle right-aligned commit total */}
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                  <div
+                    data-no-swipe="true"
+                    className="w-full overflow-x-auto pb-0.5"
+                    onMouseLeave={() => setTip(null)}
+                  >
+                    <div
+                      className="grid gap-[3px] min-w-[540px] sm:min-w-0 w-full"
+                      style={{
+                        gridTemplateColumns: `repeat(${block.weeks.length}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {block.weeks.map((week, wIdx) => (
+                        <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                          {week.map((day, dIdx) =>
+                            day ? (
+                              <div
+                                key={day.date}
+                                onMouseEnter={(e) => handleCellEnter(e, day)}
+                                onMouseMove={(e) => handleCellMove(e, day)}
+                                className="w-full aspect-square rounded-[2.5px] transition-transform duration-100 hover:scale-125 cursor-crosshair"
+                                style={{
+                                  backgroundColor: levelColor(day.level, day.count),
+                                }}
+                              />
+                            ) : (
+                              <div key={`pad-${wIdx}-${dIdx}`} className="w-full aspect-square opacity-0" />
+                            )
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-[10px] tabular-nums text-right pr-0.5" style={{ color: 'var(--sub-color)' }}>
                     <span className="font-bold" style={{ color: 'var(--text-color)' }}>
                       {block.total.toLocaleString()}
                     </span>{' '}
                     commits
-                  </span>
-                </div>
-
-                <div
-                  data-no-swipe="true"
-                  className="w-full overflow-x-auto pb-1"
-                  onMouseLeave={() => setTip(null)}
-                >
-                  <div
-                    className="grid gap-[3px] min-w-[540px] sm:min-w-0 w-full"
-                    style={{
-                      gridTemplateColumns: `repeat(${block.weeks.length}, minmax(0, 1fr))`,
-                    }}
-                  >
-                    {block.weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
-                        {week.map((day, dIdx) =>
-                          day ? (
-                            <div
-                              key={day.date}
-                              onMouseEnter={(e) => handleCellEnter(e, day)}
-                              onMouseMove={(e) => handleCellMove(e, day)}
-                              className="w-full aspect-square rounded-[2.5px] transition-transform duration-100 hover:scale-125 cursor-crosshair"
-                              style={{
-                                backgroundColor: levelColor(day.level, day.count),
-                              }}
-                            />
-                          ) : (
-                            <div key={`pad-${wIdx}-${dIdx}`} className="w-full aspect-square opacity-0" />
-                          )
-                        )}
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>
