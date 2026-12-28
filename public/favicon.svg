@@ -1,37 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Minimalist flat GitWrapped logo: contribution heatmap grid + subtle gift bow ribbon -->
-  <!-- Clean geometric gift bow loops on top -->
+  <!-- Minimalist retro terminal prompt ">_" mark (transparent, borderless) -->
   <path
-    d="M 32 17 C 27 8, 16 8, 18 15 C 19.5 19, 27 18, 32 17 Z"
+    d="M12 18 L28 32 L12 46"
     fill="none"
-    stroke="#d1d0c5"
-    stroke-width="3.6"
+    stroke="#e2b714"
+    stroke-width="8"
+    stroke-linecap="round"
     stroke-linejoin="round"
   />
-  <path
-    d="M 32 17 C 37 8, 48 8, 46 15 C 44.5 19, 37 18, 32 17 Z"
-    fill="none"
-    stroke="#d1d0c5"
-    stroke-width="3.6"
-    stroke-linejoin="round"
-  />
-
-  <!-- 3x3 GitHub contribution heatmap grid (varying serika-dark gold intensities) -->
-  <!-- Row 1 -->
-  <rect x="11" y="21" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.35"/>
-  <rect x="26" y="21" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.72"/>
-  <rect x="41" y="21" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.45"/>
-
-  <!-- Row 2 -->
-  <rect x="11" y="34.5" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.82"/>
-  <rect x="26" y="34.5" width="12" height="11" rx="2.8" fill="#e2b714"/>
-  <rect x="41" y="34.5" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.92"/>
-
-  <!-- Row 3 -->
-  <rect x="11" y="48" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.52"/>
-  <rect x="26" y="48" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.90"/>
-  <rect x="41" y="48" width="12" height="11" rx="2.8" fill="#e2b714" opacity="0.32"/>
-
-  <!-- Crisp minimal vertical + horizontal ribbon knot accent tying the heatmap together -->
-  <circle cx="32" cy="17" r="2.6" fill="#d1d0c5"/>
+  <rect x="34" y="40" width="20" height="7" rx="3.5" fill="#d1d0c5"/>
 </svg>
