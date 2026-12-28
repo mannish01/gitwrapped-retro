@@ -37,6 +37,7 @@ import SlideCodeCity from './components/slides/SlideCodeCity';
 import SlideTimeMachine from './components/slides/SlideTimeMachine';
 import SlideDeepDive from './components/slides/SlideDeepDive';
 import SlideRhythm from './components/slides/SlideRhythm';
+import SlideHeatmapWall from './components/slides/SlideHeatmapWall';
 import SlideArchetype from './components/slides/SlideArchetype';
 import SlideAchievements from './components/slides/SlideAchievements';
 import SlideArcade from './components/slides/SlideArcade';
@@ -49,6 +50,7 @@ const SLIDE_LABELS = [
   'time machine',
   'pr & repos',
   'rhythm',
+  'all years',
   'archetype',
   'trophies',
   'arcade',
@@ -420,6 +422,8 @@ export default function App() {
       case 4:
         return <SlideRhythm data={wrapped} />;
       case 5:
+        return <SlideHeatmapWall data={wrapped} />;
+      case 6:
         return (
           <SlideArchetype
             data={wrapped}
@@ -432,13 +436,13 @@ export default function App() {
             }}
           />
         );
-      case 6:
-        return <SlideAchievements data={wrapped} />;
       case 7:
-        return <SlideArcade data={wrapped} />;
+        return <SlideAchievements data={wrapped} />;
       case 8:
-        return <SlideRoastHype data={wrapped} />;
+        return <SlideArcade data={wrapped} />;
       case 9:
+        return <SlideRoastHype data={wrapped} />;
+      case 10:
         return (
           <SlideCardExport
             data={wrapped}
