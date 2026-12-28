@@ -1,10 +1,19 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
 import { Download, Check, Loader2 } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
 const ALL_YEARS_CACHE = new Map();
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const INTENSITY_STOPS = [
+  { level: 0, label: '0' },
+  { level: 1, label: 'low' },
+  { level: 2, label: 'mid' },
+  { level: 3, label: 'high' },
+  { level: 4, label: 'peak' },
+];
 
 function buildDemoAllYears() {
   const currentYear = new Date().getUTCFullYear();
@@ -37,7 +46,7 @@ function buildDemoAllYears() {
 function buildYearWeeks(year, dayMap) {
   const start = new Date(Date.UTC(year, 0, 1));
   const end = new Date(Date.UTC(year, 11, 31));
-  const startPad = start.getUTCDay(); // 0 = Sun
+  const startPad = start.getUTCDay();
   const cells = [];
 
   for (let i = 0; i < startPad; i++) cells.push(null);
@@ -47,6 +56,7 @@ function buildYearWeeks(year, dayMap) {
     const entry = dayMap.get(iso);
     cells.push({
       date: iso,
+      weekday: d.getUTCDay(),
       count: entry?.count || 0,
       level: entry?.level ?? 0,
     });
@@ -62,10 +72,10 @@ function buildYearWeeks(year, dayMap) {
 }
 
 function levelColor(level, count) {
-  if (!count || level === 0) return 'var(--bg-color)';
-  if (level === 1) return 'color-mix(in srgb, var(--main-color) 30%, var(--bg-color))';
-  if (level === 2) return 'color-mix(in srgb, var(--main-color) 55%, var(--bg-color))';
-  if (level === 3) return 'color-mix(in srgb, var(--main-color) 78%, var(--bg-color))';
+  if (!count || level === 0) return 'color-mix(in srgb, var(--sub-alt-color) 90%, var(--bg-color))';
+  if (level === 1) return 'color-mix(in srgb, var(--main-color) 28%, var(--bg-color))';
+  if (level === 2) return 'color-mix(in srgb, var(--main-color) 52%, var(--bg-color))';
+  if (level === 3) return 'color-mix(in srgb, var(--main-color) 76%, var(--bg-color))';
   return 'var(--main-color)';
 }
 
@@ -77,6 +87,7 @@ export default function SlideHeatmapWall({ data }) {
   const [avatarBroken, setAvatarBroken] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [tip, setTip] = useState(null); // { date, weekday, count, x, y }
 
   useEffect(() => {
     let cancelled = false;
@@ -104,7 +115,6 @@ export default function SlideHeatmapWall({ data }) {
           ALL_YEARS_CACHE.set(key, json);
           setRaw(json);
         } else {
-          // Fallback to current wrapped calendar if API fails
           setRaw({
             contributions: data.calendar || [],
             total: { [String(data.stats?.selectedYear || new Date().getUTCFullYear())]: data.stats?.totalCommits || 0 },
@@ -141,13 +151,15 @@ export default function SlideHeatmapWall({ data }) {
       if (!Number.isFinite(yr)) return;
       yearSet.add(yr);
       const cnt = Number(c.count) || 0;
-      dayMap.set(c.date, { count: cnt, level: c.level ?? (cnt === 0 ? 0 : cnt < 3 ? 1 : cnt < 6 ? 2 : cnt < 10 ? 3 : 4) });
+      dayMap.set(c.date, {
+        count: cnt,
+        level: c.level ?? (cnt === 0 ? 0 : cnt < 3 ? 1 : cnt < 6 ? 2 : cnt < 10 ? 3 : 4),
+      });
       yearCounts.set(yr, (yearCounts.get(yr) || 0) + cnt);
       sum += cnt;
       if (cnt > 0) activeDays += 1;
     });
 
-    // Show every year that has activity or is within user's GitHub span
     const sortedYears = Array.from(yearSet).sort((a, b) => a - b);
     const firstActiveIdx = sortedYears.findIndex((y) => (yearCounts.get(y) || 0) > 0);
     const activeSpan = firstActiveIdx >= 0 ? sortedYears.slice(firstActiveIdx) : sortedYears;
@@ -164,7 +176,7 @@ export default function SlideHeatmapWall({ data }) {
     });
 
     return {
-      yearBlocks: blocks.reverse(), // newest year on top
+      yearBlocks: blocks.reverse(),
       allTimeCommits: sum,
       totalActiveDays: activeDays,
       bestYear: best,
@@ -173,6 +185,7 @@ export default function SlideHeatmapWall({ data }) {
 
   const handleDownloadPoster = async () => {
     if (!posterRef.current) return;
+    setTip(null);
     setExporting(true);
     try {
       const dataUrl = await toPng(posterRef.current, {
@@ -198,104 +211,127 @@ export default function SlideHeatmapWall({ data }) {
       ? `${yearBlocks[yearBlocks.length - 1].year} — ${yearBlocks[0].year}`
       : 'all time';
 
+  const handleCellEnter = (e, day) => {
+    setTip({
+      date: day.date,
+      weekday: day.weekday,
+      count: day.count,
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
+
+  const handleCellMove = (e, day) => {
+    setTip({
+      date: day.date,
+      weekday: day.weekday,
+      count: day.count,
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
+
+  // Viewport-clamped portal tooltip coordinates
+  const tipWidth = 170;
+  const tipHeight = 52;
+  const clampedX = tip ? Math.max(10, Math.min(window.innerWidth - tipWidth - 10, tip.x - tipWidth / 2)) : 0;
+  const clampedY = tip ? (tip.y - tipHeight - 14 < 10 ? tip.y + 18 : tip.y - tipHeight - 14) : 0;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 text-center"
+      className="w-full max-w-4xl mx-auto flex flex-col items-center gap-5 text-center"
     >
-      {/* Full exportable All-Years Heatmap Poster */}
+      {/* Free-flowing borderless poster canvas */}
       <div
         ref={posterRef}
-        className="w-full retro-panel rounded-2xl p-5 sm:p-7 flex flex-col gap-5 text-left"
-        style={{ borderColor: 'var(--border-color)' }}
+        className="w-full px-3 sm:px-6 py-4 sm:py-6 flex flex-col items-center gap-6"
       >
-        {/* Header: Profile Picture + Username */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b" style={{ borderColor: 'var(--border-color)' }}>
-          <div className="flex items-center gap-3.5">
-            {data.avatarUrl && !avatarBroken ? (
-              <img
-                src={data.avatarUrl}
-                alt={data.username}
-                onError={() => setAvatarBroken(true)}
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border-2 shrink-0"
-                style={{ borderColor: 'var(--main-color)' }}
-              />
-            ) : (
-              <div
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-pixel text-base sm:text-lg font-bold border-2 shrink-0"
-                style={{
-                  borderColor: 'var(--main-color)',
-                  backgroundColor: 'var(--bg-color)',
-                  color: 'var(--main-color)',
-                }}
-              >
-                {String(data.username || 'GH').slice(0, 2).toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="font-bold text-lg sm:text-2xl leading-tight truncate" style={{ color: 'var(--text-color)' }}>
-                @{data.username}
-              </div>
-              <div className="text-[11px] uppercase tracking-[0.2em] mt-0.5" style={{ color: 'var(--sub-color)' }}>
-                full contribution archive · {spanText}
-              </div>
+        {/* Centered Profile Picture + Username */}
+        <div className="flex flex-col items-center gap-2.5">
+          {data.avatarUrl && !avatarBroken ? (
+            <img
+              src={data.avatarUrl}
+              alt={data.username}
+              onError={() => setAvatarBroken(true)}
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover shrink-0"
+              style={{ boxShadow: `0 0 0 2px var(--main-color)` }}
+            />
+          ) : (
+            <div
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center font-pixel text-xl sm:text-2xl font-bold shrink-0"
+              style={{
+                backgroundColor: 'var(--sub-alt-color)',
+                color: 'var(--main-color)',
+                boxShadow: `0 0 0 2px var(--main-color)`,
+              }}
+            >
+              {String(data.username || 'GH').slice(0, 2).toUpperCase()}
             </div>
-          </div>
+          )}
 
-          <div className="flex items-center gap-1.5 text-[10px] self-start sm:self-center" style={{ color: 'var(--sub-color)' }}>
-            <span>less</span>
-            {[0, 1, 2, 3, 4].map((lvl) => (
-              <span
-                key={lvl}
-                className="w-2.5 h-2.5 rounded-[2px] border"
-                style={{
-                  backgroundColor: levelColor(lvl, lvl === 0 ? 0 : 1),
-                  borderColor: 'var(--border-color)',
-                }}
-              />
-            ))}
-            <span>more</span>
+          <div className="flex flex-col items-center">
+            <div className="font-bold text-xl sm:text-2xl tracking-tight leading-tight" style={{ color: 'var(--text-color)' }}>
+              @{data.username}
+            </div>
+            <div className="text-[11px] tracking-[0.2em] uppercase mt-0.5" style={{ color: 'var(--sub-color)' }}>
+              {spanText}
+            </div>
           </div>
         </div>
 
-        {/* Basic Overall Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {/* Free-flowing typographic stats row (no boxes/borders) */}
+        <div className="flex flex-wrap items-center justify-center gap-x-8 sm:gap-x-12 gap-y-3">
           {[
-            { label: 'all-time commits', value: allTimeCommits.toLocaleString(), accent: 'var(--main-color)' },
-            { label: 'years on github', value: String(yearBlocks.length), accent: 'var(--text-color)' },
-            { label: 'active days', value: totalActiveDays.toLocaleString(), accent: 'var(--text-color)' },
+            { label: 'all-time commits', value: allTimeCommits.toLocaleString(), color: 'var(--main-color)' },
+            { label: 'years active', value: String(yearBlocks.length), color: 'var(--text-color)' },
+            { label: 'active days', value: totalActiveDays.toLocaleString(), color: 'var(--text-color)' },
             {
-              label: 'best year',
-              value: bestYear ? `${bestYear.year} · ${bestYear.commits.toLocaleString()}` : '—',
-              accent: 'var(--caret-color)',
+              label: 'peak year',
+              value: bestYear ? `${bestYear.year} (${bestYear.commits.toLocaleString()})` : '—',
+              color: 'var(--caret-color)',
             },
           ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-xl px-3 py-2.5 border"
-              style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}
-            >
-              <div className="text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
-                {stat.label}
-              </div>
-              <div className="text-sm sm:text-base font-bold tabular-nums mt-0.5 truncate" style={{ color: stat.accent }}>
+            <div key={stat.label} className="flex flex-col items-center">
+              <span className="text-lg sm:text-2xl font-bold tabular-nums leading-none" style={{ color: stat.color }}>
                 {stat.value}
-              </div>
+              </span>
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] mt-1.5" style={{ color: 'var(--sub-color)' }}>
+                {stat.label}
+              </span>
             </div>
           ))}
         </div>
 
-        {/* ALL Years Full Heatmaps */}
+        {/* Custom Heatmap Intensity Scale */}
+        <div className="flex items-center justify-center gap-2 text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--sub-color)' }}>
+          <span>intensity</span>
+          <div className="flex items-center gap-1">
+            {INTENSITY_STOPS.map((stop) => (
+              <div key={stop.level} className="flex flex-col items-center gap-1">
+                <span
+                  className="w-5 sm:w-6 h-2 rounded-full"
+                  style={{ backgroundColor: levelColor(stop.level, stop.level === 0 ? 0 : 1) }}
+                />
+                <span className="text-[8px] leading-none" style={{ color: stop.level === 4 ? 'var(--main-color)' : 'var(--sub-color)' }}>
+                  {stop.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ALL Years Full Heatmaps — open & borderless */}
         {loading ? (
           <div className="py-12 flex items-center justify-center gap-2 text-xs" style={{ color: 'var(--sub-color)' }}>
             <Loader2 className="w-4 h-4 animate-spin" /> loading every year on github...
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="w-full flex flex-col gap-5">
             {yearBlocks.map((block) => (
-              <div key={block.year} className="space-y-1.5">
-                <div className="flex items-baseline justify-between text-xs px-0.5">
+              <div key={block.year} className="space-y-1.5 w-full">
+                <div className="flex items-baseline justify-between px-0.5">
                   <span className="font-pixel text-xs sm:text-sm" style={{ color: 'var(--main-color)' }}>
                     {block.year}
                   </span>
@@ -307,8 +343,11 @@ export default function SlideHeatmapWall({ data }) {
                   </span>
                 </div>
 
-                {/* Scrollable only on tiny mobile screens; fits 100% full width on desktop */}
-                <div data-no-swipe="true" className="w-full overflow-x-auto pb-1">
+                <div
+                  data-no-swipe="true"
+                  className="w-full overflow-x-auto pb-1"
+                  onMouseLeave={() => setTip(null)}
+                >
                   <div
                     className="grid gap-[3px] min-w-[540px] sm:min-w-0 w-full"
                     style={{
@@ -321,8 +360,9 @@ export default function SlideHeatmapWall({ data }) {
                           day ? (
                             <div
                               key={day.date}
-                              title={`${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}`}
-                              className="w-full aspect-square rounded-[2px]"
+                              onMouseEnter={(e) => handleCellEnter(e, day)}
+                              onMouseMove={(e) => handleCellMove(e, day)}
+                              className="w-full aspect-square rounded-[2.5px] transition-transform duration-100 hover:scale-125 cursor-crosshair"
                               style={{
                                 backgroundColor: levelColor(day.level, day.count),
                               }}
@@ -340,11 +380,8 @@ export default function SlideHeatmapWall({ data }) {
           </div>
         )}
 
-        {/* Signature line: every word in a DIFFERENT font */}
-        <div
-          className="pt-4 border-t flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 select-none"
-          style={{ borderColor: 'var(--border-color)' }}
-        >
+        {/* Signature: every word in a DIFFERENT font, zero divider line */}
+        <div className="pt-4 flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 select-none">
           <span
             className="font-pixel text-sm sm:text-base font-bold tracking-tight"
             style={{ color: 'var(--main-color)' }}
@@ -352,7 +389,7 @@ export default function SlideHeatmapWall({ data }) {
             github
           </span>
           <span
-            className="text-lg sm:text-2xl italic font-bold leading-none"
+            className="text-xl sm:text-2xl italic font-bold leading-none"
             style={{
               fontFamily: "'Playfair Display', Georgia, serif",
               color: 'var(--text-color)',
@@ -381,7 +418,7 @@ export default function SlideHeatmapWall({ data }) {
         </div>
       </div>
 
-      {/* Download Poster CTA */}
+      {/* Subtle Download Poster Button */}
       <button
         onClick={handleDownloadPoster}
         disabled={exporting || loading}
@@ -390,6 +427,30 @@ export default function SlideHeatmapWall({ data }) {
         {saved ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Download className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />}
         {exporting ? 'exporting...' : saved ? 'poster saved' : 'download full heatmap png'}
       </button>
+
+      {/* Custom Portal-Rendered Pointer Tooltip */}
+      {tip &&
+        createPortal(
+          <div
+            className="fixed z-[999] pointer-events-none px-3 py-1.5 rounded-lg border font-mono text-[11px]"
+            style={{
+              left: `${clampedX}px`,
+              top: `${clampedY}px`,
+              width: `${tipWidth}px`,
+              backgroundColor: 'var(--sub-alt-color)',
+              borderColor: 'var(--main-color)',
+              color: 'var(--text-color)',
+            }}
+          >
+            <div className="font-bold leading-tight" style={{ color: 'var(--main-color)' }}>
+              {tip.count} {tip.count === 1 ? 'commit' : 'commits'}
+            </div>
+            <div className="text-[10px] leading-tight mt-0.5" style={{ color: 'var(--sub-color)' }}>
+              {WEEKDAYS[tip.weekday]} · {tip.date}
+            </div>
+          </div>,
+          document.body
+        )}
     </motion.div>
   );
 }
