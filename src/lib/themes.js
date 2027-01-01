@@ -42,4 +42,13 @@ export function applyThemeToDocument(theme) {
   root.style.setProperty('--text-color', theme.text);
   root.style.setProperty('--error-color', theme.error);
   root.style.setProperty('--border-color', theme.border);
+
+  // Keep mobile browser / PWA status bar synced with the active theme background
+  let metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (!metaTheme) {
+    metaTheme = document.createElement('meta');
+    metaTheme.setAttribute('name', 'theme-color');
+    document.head.appendChild(metaTheme);
+  }
+  metaTheme.setAttribute('content', theme.bg);
 }
