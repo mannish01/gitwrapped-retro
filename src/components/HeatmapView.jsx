@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Grid3X3, Loader2, AlertTriangle, Link2, Check } from 'lucide-react';
+import { ArrowLeft, CalendarRange, Loader2, AlertTriangle, Link2, Check } from 'lucide-react';
 import SlideHeatmapWall from './slides/SlideHeatmapWall';
 import { useTheme } from '../lib/ThemeContext';
 
@@ -156,7 +156,7 @@ export default function HeatmapView({ onBack, initialUser = '' }) {
           disabled={loading}
           className="retro-btn-primary px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
         >
-          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Grid3X3 className="w-3.5 h-3.5" />}
+          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CalendarRange className="w-3.5 h-3.5" />}
           {loading ? 'loading...' : 'view'}
         </button>
       </form>

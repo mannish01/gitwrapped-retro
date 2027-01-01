@@ -21,7 +21,7 @@ import {
   Pause,
   Star,
   Trophy,
-  Grid3X3,
+  CalendarRange,
 } from 'lucide-react';
 import { useTheme } from './lib/ThemeContext';
 import { fetchGitHubWrapped } from './lib/githubApi';
@@ -900,7 +900,7 @@ export default function App() {
                   onClick={() => setHeatmapMode(true)}
                   className="retro-btn px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Grid3X3 className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
+                  <CalendarRange className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />
                   recap
                 </button>
               </div>

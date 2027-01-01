@@ -246,7 +246,7 @@ export default function SlideHeatmapWall({ data }) {
       {/* Free-flowing borderless poster canvas */}
       <div
         ref={posterRef}
-        className="w-full px-3 sm:px-6 py-4 sm:py-6 flex flex-col items-center gap-6"
+        className="w-full px-0.5 sm:px-6 py-3 sm:py-6 flex flex-col items-center gap-5 sm:gap-6"
       >
         {/* Centered Profile Picture + Username */}
         <div className="flex flex-col items-center gap-2.5">
@@ -330,10 +330,10 @@ export default function SlideHeatmapWall({ data }) {
         ) : (
           <div className="w-full flex flex-col gap-5">
             {yearBlocks.map((block) => (
-              <div key={block.year} className="flex items-center gap-2.5 sm:gap-3.5 w-full">
+              <div key={block.year} className="flex items-center gap-1.5 sm:gap-3.5 w-full">
                 {/* Rotated vertical year label on the left */}
                 <span
-                  className="font-pixel text-[11px] sm:text-xs font-bold tracking-[0.18em] shrink-0 select-none leading-none"
+                  className="font-pixel text-[9px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] shrink-0 select-none leading-none"
                   style={{
                     color: 'var(--main-color)',
                     writingMode: 'vertical-rl',
@@ -343,28 +343,27 @@ export default function SlideHeatmapWall({ data }) {
                   {block.year}
                 </span>
 
-                {/* Heatmap grid + subtle right-aligned commit total */}
+                {/* Heatmap grid zoomed to fit 100% full year on every screen with zero scrolling */}
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
                   <div
-                    data-no-swipe="true"
-                    className="w-full overflow-x-auto pb-0.5"
+                    className="w-full pb-0.5"
                     onMouseLeave={() => setTip(null)}
                   >
                     <div
-                      className="grid gap-[3px] min-w-[540px] sm:min-w-0 w-full"
+                      className="grid gap-[1.5px] sm:gap-[3px] w-full"
                       style={{
                         gridTemplateColumns: `repeat(${block.weeks.length}, minmax(0, 1fr))`,
                       }}
                     >
                       {block.weeks.map((week, wIdx) => (
-                        <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                        <div key={wIdx} className="grid grid-rows-7 gap-[1.5px] sm:gap-[3px]">
                           {week.map((day, dIdx) =>
                             day ? (
                               <div
                                 key={day.date}
                                 onMouseEnter={(e) => handleCellEnter(e, day)}
                                 onMouseMove={(e) => handleCellMove(e, day)}
-                                className="w-full aspect-square rounded-[2.5px] transition-transform duration-100 hover:scale-125 cursor-crosshair"
+                                className="w-full aspect-square rounded-[1px] sm:rounded-[2.5px] transition-transform duration-100 hover:scale-125 cursor-crosshair"
                                 style={{
                                   backgroundColor: levelColor(day.level, day.count),
                                 }}
