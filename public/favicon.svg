@@ -1,29 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e2b24"/>
-      <stop offset="100%" stop-color="#090d0b"/>
-    </linearGradient>
-    <linearGradient id="frim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="#34d399" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#1c2a22"/>
+      <stop offset="100%" stop-color="#080c0a"/>
     </linearGradient>
     <linearGradient id="fgw" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#b8f7cb"/>
+      <stop offset="0%" stop-color="#d1fae5"/>
       <stop offset="50%" stop-color="#4ade80"/>
       <stop offset="100%" stop-color="#16a34a"/>
     </linearGradient>
+    <linearGradient id="frim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.48"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#fbg)"/>
-  <path
-    fill="url(#fgw)"
-    d="
-      M15 18 H27 V22 H15 Z
-      M11 22 H15 V42 H11 Z
-      M19 30 H31 V42 H27 V34 H19 Z
-      M15 42 H27 V46 H15 Z
-      M35 18 H39 V38 H43 V30 H47 V38 H51 V18 H55 V46 H51 V42 H47 V38 H43 V42 H39 V46 H35 Z
-    "
-  />
+  <g transform="scale(0.25) translate(0, 12)">
+    <path
+      fill="rgba(16, 28, 21, 0.8)"
+      stroke="url(#fgw)"
+      stroke-width="10"
+      d="M128 52 C140 52 151 55 161 60 L182 42 C188 37 196 42 194 50 L189 78 C202 91 210 107 210 125 C210 165 176 192 128 192 C80 192 46 165 46 125 C46 107 54 91 67 78 L62 50 C60 42 68 37 74 42 L95 60 C105 55 116 52 128 52 Z"
+    />
+    <g transform="translate(78, 95)">
+      <path
+        fill="url(#fgw)"
+        d="
+          M9 0 H36 V9 H9 Z
+          M0 9 H9 V54 H0 Z
+          M18 27 H45 V54 H36 V36 H18 Z
+          M9 54 H36 V63 H9 Z
+          M54 0 H63 V45 H72 V27 H81 V45 H90 V0 H99 V63 H90 V54 H81 V45 H72 V54 H63 V63 H54 Z
+        "
+      />
+    </g>
+    <path d="M128 50 C116 28 96 28 103 42 C108 51 120 50 128 50 Z" fill="#bbf7d0"/>
+    <path d="M128 50 C140 28 160 28 153 42 C148 51 136 50 128 50 Z" fill="#bbf7d0"/>
+    <circle cx="128" cy="50" r="6" fill="#4ade80"/>
+  </g>
   <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="url(#frim)" stroke-width="1.5"/>
 </svg>

@@ -1,39 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <!-- Smoked obsidian-forest glass squircle background -->
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e2b24"/>
-      <stop offset="50%" stop-color="#111815"/>
-      <stop offset="100%" stop-color="#090d0b"/>
+      <stop offset="0%" stop-color="#1c2a22"/>
+      <stop offset="52%" stop-color="#0f1713"/>
+      <stop offset="100%" stop-color="#080c0a"/>
     </linearGradient>
-    <!-- Soft emerald ambient depth behind pixel GW -->
-    <radialGradient id="aura" cx="0.5" cy="0.44" r="0.52">
-      <stop offset="0%" stop-color="#34d399" stop-opacity="0.30"/>
-      <stop offset="58%" stop-color="#10b981" stop-opacity="0.08"/>
+    <radialGradient id="aura" cx="0.5" cy="0.48" r="0.52">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#10b981" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
     </radialGradient>
-    <!-- Glossy glass top sheen -->
-    <linearGradient id="sheen" x1="0" y1="0" x2="0.7" y2="0.85">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.03"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <!-- Machined glass rim highlight -->
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
-      <stop offset="40%" stop-color="#a7f3d0" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#34d399" stop-opacity="0.44"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+      <stop offset="42%" stop-color="#a7f3d0" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.52"/>
     </linearGradient>
-    <!-- Brushed emerald-mint pixel GW fill -->
-    <linearGradient id="gwFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#b8f7cb"/>
-      <stop offset="45%" stop-color="#4ade80"/>
+    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="48%" stop-color="#4ade80"/>
       <stop offset="100%" stop-color="#16a34a"/>
     </linearGradient>
-    <!-- Crisp inner tile border -->
-    <linearGradient id="innerRim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#34d399" stop-opacity="0.08"/>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0.7" y2="0.82">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="56%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="squircle">
       <rect width="512" height="512" rx="116"/>
@@ -41,69 +30,57 @@
   </defs>
 
   <g clip-path="url(#squircle)">
-    <!-- Base glass layers -->
     <rect width="512" height="512" fill="url(#bg)"/>
     <rect width="512" height="512" fill="url(#aura)"/>
+    <path d="M-20 -20 H532 V188 C356 252 140 136 -20 224 Z" fill="url(#sheen)"/>
 
-    <!-- Recessed frosted inner plate -->
-    <rect x="44" y="44" width="424" height="424" rx="84" fill="#ffffff" fill-opacity="0.025" stroke="url(#innerRim)" stroke-width="3"/>
+    <!-- Original GitHub-inspired cat-ear smoked glass silhouette -->
+    <g transform="scale(2)">
+      <!-- Soft shadow -->
+      <path
+        fill="rgba(0,0,0,0.48)"
+        transform="translate(0, 6)"
+        d="M128 52 C140 52 151 55 161 60 L182 42 C188 37 196 42 194 50 L189 78 C202 91 210 107 210 125 C210 165 176 192 128 192 C80 192 46 165 46 125 C46 107 54 91 67 78 L62 50 C60 42 68 37 74 42 L95 60 C105 55 116 52 128 52 Z"
+      />
+      <!-- Sleek cat-ear glass ring -->
+      <path
+        fill="rgba(16, 28, 21, 0.78)"
+        stroke="url(#gw)"
+        stroke-width="5.5"
+        d="M128 52 C140 52 151 55 161 60 L182 42 C188 37 196 42 194 50 L189 78 C202 91 210 107 210 125 C210 165 176 192 128 192 C80 192 46 165 46 125 C46 107 54 91 67 78 L62 50 C60 42 68 37 74 42 L95 60 C105 55 116 52 128 52 Z"
+      />
+      <!-- Pixel-exact GW monogram centered inside face -->
+      <g transform="translate(78, 95)">
+        <path
+          fill="url(#gw)"
+          d="
+            M9 0 H36 V9 H9 Z
+            M0 9 H9 V54 H0 Z
+            M18 27 H45 V54 H36 V36 H18 Z
+            M9 54 H36 V63 H9 Z
+            M54 0 H63 V45 H72 V27 H81 V45 H90 V0 H99 V63 H90 V54 H81 V45 H72 V54 H63 V63 H54 Z
+          "
+        />
+      </g>
+      <!-- Minimalist green gift bow perched on top -->
+      <path d="M128 50 C118 32 100 32 106 44 C110 51 121 50 128 50 Z" fill="#bbf7d0"/>
+      <path d="M128 50 C138 32 156 32 150 44 C146 51 135 50 128 50 Z" fill="#bbf7d0"/>
+      <circle cx="128" cy="50" r="4.5" fill="#4ade80"/>
+    </g>
 
-    <!-- Subtle curved top specular reflection -->
-    <path d="M-20 -20 H532 V198 C365 256 146 142 -20 228 Z" fill="url(#sheen)"/>
-
-    <!-- Subtle horizontal divider line inside lower glass band -->
-    <rect x="132" y="362" width="248" height="2" rx="1" fill="#86efac" fill-opacity="0.22"/>
-
-    <!-- Seamless pixel-exact "GW" monogram (unit = 28px, G: 5x7, gap: 1, W: 5x7 => 308x196 centered at x=102, y=134) -->
-    <!-- Soft shadow for floating glass depth -->
-    <path
-      fill="#000000"
-      fill-opacity="0.52"
-      transform="translate(0, 14)"
-      d="
-        M130 134 H214 V162 H130 Z
-        M102 162 H130 V302 H102 Z
-        M158 218 H242 V302 H214 V246 H158 Z
-        M130 302 H214 V330 H130 Z
-        M270 134 H298 V274 H326 V218 H354 V274 H382 V134 H410 V330 H382 V302 H354 V274 H326 V302 H298 V330 H270 Z
-      "
-    />
-    <!-- Luminous emerald pixel GW -->
-    <path
-      fill="url(#gwFill)"
-      d="
-        M130 134 H214 V162 H130 Z
-        M102 162 H130 V302 H102 Z
-        M158 218 H242 V302 H214 V246 H158 Z
-        M130 302 H214 V330 H130 Z
-        M270 134 H298 V274 H326 V218 H354 V274 H382 V134 H410 V330 H382 V302 H354 V274 H326 V302 H298 V330 H270 Z
-      "
-    />
-    <!-- Crisp top-edge pixel glass highlight -->
-    <path
-      fill="#ffffff"
-      fill-opacity="0.32"
-      d="
-        M130 134 H214 V142 H130 Z
-        M270 134 H298 V142 H270 Z
-        M382 134 H410 V142 H382 Z
-      "
-    />
-
-    <!-- Clean lower editorial label: "by Manish" -->
+    <!-- Lower signature -->
     <text
       x="256"
-      y="418"
+      y="448"
       text-anchor="middle"
       fill="#d1fae5"
-      fill-opacity="0.88"
+      fill-opacity="0.86"
       font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
-      font-size="34"
+      font-size="28"
       font-weight="600"
-      letter-spacing="5"
+      letter-spacing="6"
     >by Manish</text>
   </g>
 
-  <!-- Crisp outer glass rim -->
   <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="url(#rim)" stroke-width="6"/>
 </svg>
