@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Download, Check, Loader2 } from 'lucide-react';
+import { Download, Check, Loader2, Monitor, Smartphone } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
 const ALL_YEARS_CACHE = new Map();
@@ -87,6 +87,7 @@ export default function SlideHeatmapWall({ data }) {
   const [avatarBroken, setAvatarBroken] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [exportFormat, setExportFormat] = useState('wide'); // 'wide' | 'story'
   const [tip, setTip] = useState(null); // { date, weekday, count, x, y }
 
   useEffect(() => {
@@ -189,13 +190,53 @@ export default function SlideHeatmapWall({ data }) {
     setExporting(true);
     try {
       const dataUrl = await toPng(posterRef.current, {
-        pixelRatio: 2,
+        pixelRatio: 2.5,
         cacheBust: true,
         backgroundColor: activeTheme.bg,
       });
+
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+      });
+
+      // Compose cleanly into chosen aspect ratio (16:9 wide or 9:16 story)
+      const canvas = document.createElement('canvas');
+      let targetW;
+      let targetH;
+      let pad;
+
+      if (exportFormat === 'story') {
+        targetW = 1080;
+        targetH = 1920;
+        pad = 64;
+      } else {
+        targetW = Math.max(1600, img.width + 120);
+        targetH = Math.max(900, Math.round(Math.max(targetW * (9 / 16), img.height + 120)));
+        pad = 64;
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = activeTheme.bg;
+      ctx.fillRect(0, 0, targetW, targetH);
+
+      const maxDrawW = targetW - pad * 2;
+      const maxDrawH = targetH - pad * 2;
+      const scale = Math.min(maxDrawW / img.width, maxDrawH / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const drawX = (targetW - drawW) / 2;
+      const drawY = (targetH - drawH) / 2;
+
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
       const link = document.createElement('a');
-      link.download = `gitwrapped-${data.username}-all-years-heatmap.png`;
-      link.href = dataUrl;
+      link.download = `gitwrapped-${data.username}-recap-${exportFormat}.png`;
+      link.href = canvas.toDataURL('image/png');
       link.click();
       setSaved(true);
       setTimeout(() => setSaved(false), 2200);
@@ -424,17 +465,49 @@ export default function SlideHeatmapWall({ data }) {
             manish
           </span>
         </div>
+        <div className="text-[9px] tracking-[0.22em] uppercase -mt-3 opacity-60" style={{ color: 'var(--sub-color)' }}>
+          gitwrapped-retro.mannish01.workers.dev
+        </div>
       </div>
 
-      {/* Subtle Download Poster Button */}
-      <button
-        onClick={handleDownloadPoster}
-        disabled={exporting || loading}
-        className="retro-btn px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-      >
-        {saved ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Download className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />}
-        {exporting ? 'exporting...' : saved ? 'poster saved' : 'download full heatmap png'}
-      </button>
+      {/* Export Controls: Wide / Story aspect toggle + Download PNG */}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <div
+          className="inline-flex p-0.5 rounded-lg border gap-0.5"
+          style={{ backgroundColor: 'var(--sub-alt-color)', borderColor: 'var(--border-color)' }}
+        >
+          {[
+            { id: 'wide', label: 'wide', Icon: Monitor },
+            { id: 'story', label: 'story', Icon: Smartphone },
+          ].map(({ id, label, Icon }) => {
+            const active = exportFormat === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setExportFormat(id)}
+                className="px-2.5 py-1.5 rounded-md text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--main-color)' : 'transparent',
+                  color: active ? 'var(--bg-color)' : 'var(--sub-color)',
+                }}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          onClick={handleDownloadPoster}
+          disabled={exporting || loading}
+          className="retro-btn px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+        >
+          {saved ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} /> : <Download className="w-3.5 h-3.5" style={{ color: 'var(--main-color)' }} />}
+          {exporting ? 'exporting...' : saved ? `${exportFormat} png saved` : `download ${exportFormat} png`}
+        </button>
+      </div>
 
       {/* Custom Portal-Rendered Pointer Tooltip */}
       {tip &&
