@@ -4,8 +4,8 @@
   "description": "Enter any GitHub username to visualize your commits, streaks, PR velocity, and top repos.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#323437",
-  "theme_color": "#323437",
+  "background_color": "#2d353b",
+  "theme_color": "#2d353b",
   "icons": [
     {
       "src": "./logo.svg",

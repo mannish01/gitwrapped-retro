@@ -943,46 +943,79 @@ export default function App() {
           </motion.div>
         ) : (
           <div className="w-full flex flex-col items-center gap-4">
-            {/* Time Machine Quick Year Bar */}
-            {wrapped.stats?.years?.length > 0 && (
-              <div
-                data-no-swipe="true"
-                className="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 text-[11px] max-w-full overflow-x-auto px-1 pb-0.5"
-              >
-                <span className="flex items-center gap-1 mr-1 shrink-0" style={{ color: 'var(--sub-color)' }}>
-                  <History className="w-3.5 h-3.5" /> era:
-                </span>
-                <button
-                  onClick={() => handleWarpYear(null)}
-                  className="px-2.5 py-0.5 rounded border cursor-pointer"
-                  style={{
-                    backgroundColor: !wrapped.stats.selectedYear ? 'var(--main-color)' : 'transparent',
-                    borderColor: !wrapped.stats.selectedYear ? 'var(--main-color)' : 'var(--border-color)',
-                    color: !wrapped.stats.selectedYear ? 'var(--bg-color)' : 'var(--sub-color)',
-                  }}
-                >
-                  365d
-                </button>
-                {wrapped.stats.years.map((yr) => {
-                  const active = wrapped.stats.selectedYear === yr;
-                  return (
-                    <button
-                      key={yr}
-                      onClick={() => handleWarpYear(yr)}
-                      className="px-2.5 py-0.5 rounded border cursor-pointer"
+            {/* Time Machine Quick Year Bar (zero overflow even for 15+ year accounts) */}
+            {wrapped.stats?.years?.length > 0 && (() => {
+              const allYearsDesc = [...wrapped.stats.years].sort((a, b) => b - a);
+              const quickYears = allYearsDesc.slice(0, 3);
+              const olderYears = allYearsDesc.slice(3);
+              const selectedYr = wrapped.stats.selectedYear;
+              const isOlderActive = selectedYr && olderYears.includes(selectedYr);
+              return (
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] max-w-full px-1">
+                  <span className="flex items-center gap-1 mr-0.5 shrink-0" style={{ color: 'var(--sub-color)' }}>
+                    <History className="w-3.5 h-3.5" /> era:
+                  </span>
+                  <button
+                    onClick={() => handleWarpYear(null)}
+                    className="px-2.5 py-0.5 rounded border cursor-pointer shrink-0"
+                    style={{
+                      backgroundColor: !selectedYr ? 'var(--main-color)' : 'transparent',
+                      borderColor: !selectedYr ? 'var(--main-color)' : 'var(--border-color)',
+                      color: !selectedYr ? 'var(--bg-color)' : 'var(--sub-color)',
+                    }}
+                  >
+                    365d
+                  </button>
+                  {quickYears.map((yr) => {
+                    const active = selectedYr === yr;
+                    return (
+                      <button
+                        key={yr}
+                        onClick={() => handleWarpYear(yr)}
+                        className="px-2.5 py-0.5 rounded border cursor-pointer shrink-0 tabular-nums"
+                        style={{
+                          backgroundColor: active ? 'var(--main-color)' : 'transparent',
+                          borderColor: active ? 'var(--main-color)' : 'var(--border-color)',
+                          color: active ? 'var(--bg-color)' : 'var(--sub-color)',
+                        }}
+                      >
+                        {yr}
+                      </button>
+                    );
+                  })}
+                  {olderYears.length > 0 && (
+                    <select
+                      value={isOlderActive ? String(selectedYr) : ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val) handleWarpYear(Number(val));
+                      }}
+                      aria-label="Select older year"
+                      className="px-2 py-0.5 rounded border cursor-pointer outline-none tabular-nums"
                       style={{
-                        backgroundColor: active ? 'var(--main-color)' : 'transparent',
-                        borderColor: active ? 'var(--main-color)' : 'var(--border-color)',
-                        color: active ? 'var(--bg-color)' : 'var(--sub-color)',
+                        backgroundColor: isOlderActive ? 'var(--main-color)' : 'var(--sub-alt-color)',
+                        borderColor: isOlderActive ? 'var(--main-color)' : 'var(--border-color)',
+                        color: isOlderActive ? 'var(--bg-color)' : 'var(--text-color)',
                       }}
                     >
-                      {yr}
-                    </button>
-                  );
-                })}
-                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin ml-1" style={{ color: 'var(--main-color)' }} />}
-              </div>
-            )}
+                      <option value="" style={{ backgroundColor: 'var(--sub-alt-color)', color: 'var(--text-color)' }}>
+                        older ▾
+                      </option>
+                      {olderYears.map((yr) => (
+                        <option
+                          key={yr}
+                          value={String(yr)}
+                          style={{ backgroundColor: 'var(--sub-alt-color)', color: 'var(--text-color)' }}
+                        >
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {loading && <Loader2 className="w-3.5 h-3.5 animate-spin ml-1 shrink-0" style={{ color: 'var(--main-color)' }} />}
+                </div>
+              );
+            })()}
 
             {/* Clean Chapter Label (no boring numbering) */}
             <motion.div

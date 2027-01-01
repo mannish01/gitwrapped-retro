@@ -93,7 +93,6 @@ export default function ThemePicker({
   useEffect(() => {
     if (isPickerOpen) {
       setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [isPickerOpen]);
 

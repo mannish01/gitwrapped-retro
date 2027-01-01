@@ -23,10 +23,10 @@ export const THEMES = [
   { id: 'retro_9009', name: '9009', mode: 'light', bg: '#e5e1d8', subAlt: '#d6d1c6', main: '#4b6b5c', caret: '#c95d63', sub: '#7b7871', text: '#2d2b28', error: '#c95d63', border: 'rgba(45, 43, 40, 0.16)' },
 ];
 
-export const DEFAULT_THEME_ID = 'serika_dark';
+export const DEFAULT_THEME_ID = 'everforest';
 
 export function getThemeById(id) {
-  return THEMES.find((t) => t.id === id) || THEMES[0];
+  return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === DEFAULT_THEME_ID) || THEMES[0];
 }
 
 export function applyThemeToDocument(theme) {
