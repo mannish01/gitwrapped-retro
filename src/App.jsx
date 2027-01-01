@@ -34,6 +34,7 @@ import BattleView from './components/BattleView';
 import OrgView from './components/OrgView';
 import LeaderboardView from './components/LeaderboardView';
 import HeatmapView from './components/HeatmapView';
+import YearDropdown from './components/YearDropdown';
 import SlideOverview from './components/slides/SlideOverview';
 import SlideCodeCity from './components/slides/SlideCodeCity';
 import SlideTimeMachine from './components/slides/SlideTimeMachine';
@@ -949,7 +950,6 @@ export default function App() {
               const quickYears = allYearsDesc.slice(0, 3);
               const olderYears = allYearsDesc.slice(3);
               const selectedYr = wrapped.stats.selectedYear;
-              const isOlderActive = selectedYr && olderYears.includes(selectedYr);
               return (
                 <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] max-w-full px-1">
                   <span className="flex items-center gap-1 mr-0.5 shrink-0" style={{ color: 'var(--sub-color)' }}>
@@ -984,33 +984,11 @@ export default function App() {
                     );
                   })}
                   {olderYears.length > 0 && (
-                    <select
-                      value={isOlderActive ? String(selectedYr) : ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (val) handleWarpYear(Number(val));
-                      }}
-                      aria-label="Select older year"
-                      className="px-2 py-0.5 rounded border cursor-pointer outline-none tabular-nums"
-                      style={{
-                        backgroundColor: isOlderActive ? 'var(--main-color)' : 'var(--sub-alt-color)',
-                        borderColor: isOlderActive ? 'var(--main-color)' : 'var(--border-color)',
-                        color: isOlderActive ? 'var(--bg-color)' : 'var(--text-color)',
-                      }}
-                    >
-                      <option value="" style={{ backgroundColor: 'var(--sub-alt-color)', color: 'var(--text-color)' }}>
-                        older ▾
-                      </option>
-                      {olderYears.map((yr) => (
-                        <option
-                          key={yr}
-                          value={String(yr)}
-                          style={{ backgroundColor: 'var(--sub-alt-color)', color: 'var(--text-color)' }}
-                        >
-                          {yr}
-                        </option>
-                      ))}
-                    </select>
+                    <YearDropdown
+                      years={olderYears}
+                      selectedYear={selectedYr}
+                      onSelect={(yr) => handleWarpYear(yr)}
+                    />
                   )}
                   {loading && <Loader2 className="w-3.5 h-3.5 animate-spin ml-1 shrink-0" style={{ color: 'var(--main-color)' }} />}
                 </div>
